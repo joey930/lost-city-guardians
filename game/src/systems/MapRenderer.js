@@ -19,7 +19,7 @@ export class MapRenderer {
   drawGrassBackground() {
     const cols = Math.ceil(GAME_WIDTH / 64);
     const rows = Math.ceil(MAP_AREA_HEIGHT / 64);
-    const grassFrames = [23, 23, 23, 23, 23, 23, 23, 23]; // tile024 variants (mostly plain grass)
+    const grassFrames = [24]; // frame 24 = pure green grass tile
 
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
@@ -51,19 +51,19 @@ export class MapRenderer {
     const g = this.scene.add.graphics().setDepth(1);
 
     // Grass-dirt edge (dark brown, widest)
-    g.lineStyle(52, 0x6a5a3a, alpha * 0.7);
+    g.lineStyle(38, 0x6a5a3a, alpha * 0.7);
     this._strokeWaypoints(g, waypoints);
 
     // Main dirt fill
-    g.lineStyle(44, 0xc4a46a, alpha);
+    g.lineStyle(32, 0xc4a46a, alpha);
     this._strokeWaypoints(g, waypoints);
 
     // Lighter center highlight
-    g.lineStyle(28, 0xd8c088, alpha * 0.35);
+    g.lineStyle(18, 0xd8c088, alpha * 0.35);
     this._strokeWaypoints(g, waypoints);
 
     // Very light center line
-    g.lineStyle(8, 0xe8d4a0, alpha * 0.2);
+    g.lineStyle(6, 0xe8d4a0, alpha * 0.2);
     this._strokeWaypoints(g, waypoints);
 
     // Pebbles & dirt detail
@@ -132,72 +132,77 @@ export class MapRenderer {
     }
   }
 
-  // ── Layer 3: Decorations (Kenney tiles + generated) ──
+  // ── Layer 3: Decorations — lush environment ──
   drawDecorations() {
-    // Trees using Kenney tileset frames (tree tiles are around 130-134)
-    const treePositions = [
-      { x: 50, y: 40, f: 131 }, { x: 160, y: 50, f: 132 }, { x: 340, y: 35, f: 130 },
-      { x: 500, y: 45, f: 131 }, { x: 650, y: 30, f: 132 }, { x: 920, y: 40, f: 130 },
-      { x: 40, y: 130, f: 131 }, { x: 30, y: 400, f: 132 },
-      { x: 990, y: 180, f: 130 }, { x: 1000, y: 420, f: 131 },
-      { x: 100, y: 100, f: 130 }, { x: 290, y: 90, f: 132 },
-      { x: 450, y: 100, f: 131 }, { x: 850, y: 120, f: 130 },
-      { x: 180, y: 430, f: 132 }, { x: 40, y: 550, f: 131 },
-      { x: 600, y: 570, f: 130 }, { x: 750, y: 560, f: 132 },
-      { x: 420, y: 590, f: 131 }, { x: 950, y: 580, f: 130 },
-      // Extra background trees
-      { x: 80, y: 600, f: 132 }, { x: 320, y: 610, f: 130 },
-      { x: 700, y: 600, f: 131 }, { x: 870, y: 610, f: 132 },
+    // ── Large tree canopies (frame 130) — edge clusters for dense forest feel ──
+    const bigTrees = [
+      // Top edge — dense row
+      { x: 40, y: 25 }, { x: 120, y: 15 }, { x: 200, y: 30 }, { x: 300, y: 10 },
+      { x: 400, y: 25 }, { x: 520, y: 15 }, { x: 640, y: 30 }, { x: 760, y: 10 },
+      { x: 860, y: 25 }, { x: 950, y: 20 }, { x: 1010, y: 30 },
+      // Bottom edge
+      { x: 50, y: 615 }, { x: 170, y: 625 }, { x: 330, y: 610 },
+      { x: 500, y: 620 }, { x: 650, y: 625 }, { x: 800, y: 615 }, { x: 930, y: 620 },
+      // Left edge
+      { x: 20, y: 100 }, { x: 15, y: 220 }, { x: 25, y: 350 }, { x: 20, y: 500 },
+      // Right edge
+      { x: 1005, y: 120 }, { x: 1010, y: 280 }, { x: 1000, y: 440 },
+      // Inner scattered (away from paths)
+      { x: 100, y: 80 }, { x: 280, y: 70 }, { x: 450, y: 80 },
+      { x: 850, y: 90 }, { x: 180, y: 500 }, { x: 60, y: 450 },
     ];
 
-    treePositions.forEach((pos) => {
-      const isEdge = pos.x < 60 || pos.x > 970 || pos.y < 60 || pos.y > 590;
-      const img = this.scene.add.image(pos.x, pos.y, 'tileset', pos.f)
-        .setDisplaySize(72, 72).setDepth(isEdge ? 3 : 30)
-        .setAlpha(isEdge ? 0.9 : 0.85);
+    bigTrees.forEach((pos) => {
+      const isEdge = pos.x < 50 || pos.x > 980 || pos.y < 50 || pos.y > 600;
+      const size = isEdge ? 110 + Math.random() * 30 : 90 + Math.random() * 20;
+      const img = this.scene.add.image(pos.x, pos.y, 'tileset', 130)
+        .setDisplaySize(size, size).setDepth(isEdge ? 3 : 32)
+        .setAlpha(0.92);
 
       this.scene.tweens.add({
         targets: img,
-        angle: { from: -1.2, to: 1.2 },
-        duration: 3000 + Math.random() * 2000,
+        angle: { from: -1, to: 1 },
+        duration: 3500 + Math.random() * 2000,
         yoyo: true, repeat: -1, ease: 'Sine.easeInOut',
-        delay: Math.random() * 1000,
+        delay: Math.random() * 1500,
       });
     });
 
-    // Rock clusters (Kenney rock tiles around 135-137)
-    const rockPositions = [
-      { x: 440, y: 280, f: 135 }, { x: 160, y: 380, f: 136 },
-      { x: 680, y: 450, f: 135 }, { x: 550, y: 140, f: 136 },
-      { x: 820, y: 200, f: 135 }, { x: 950, y: 470, f: 136 },
+    // ── Small trees (frame 131) — fill gaps ──
+    const smallTrees = [
+      { x: 80, y: 55 }, { x: 250, y: 45 }, { x: 580, y: 50 }, { x: 700, y: 40 },
+      { x: 35, y: 170 }, { x: 30, y: 550 }, { x: 990, y: 350 },
+      { x: 140, y: 580 }, { x: 420, y: 600 }, { x: 720, y: 590 },
     ];
-    rockPositions.forEach((pos) => {
-      this.scene.add.image(pos.x, pos.y, 'tileset', pos.f)
-        .setDisplaySize(48, 48).setAlpha(0.7).setDepth(2);
+
+    smallTrees.forEach((pos) => {
+      const size = 50 + Math.random() * 20;
+      this.scene.add.image(pos.x, pos.y, 'tileset', 131)
+        .setDisplaySize(size, size).setDepth(31).setAlpha(0.85);
     });
 
-    // Flower/bush clusters (use existing generated textures as fallback)
-    if (this.scene.textures.exists('bush')) {
-      const bushPositions = [
-        { x: 70, y: 200 }, { x: 300, y: 340 }, { x: 190, y: 550 },
-        { x: 480, y: 200 }, { x: 720, y: 180 }, { x: 880, y: 300 },
-      ];
-      bushPositions.forEach((pos) => {
-        this.scene.add.image(pos.x, pos.y, 'bush')
-          .setScale(0.7 + Math.random() * 0.3).setAlpha(0.7).setDepth(2);
-      });
-    }
+    // ── Leaf accents (frame 132) ──
+    const leaves = [
+      { x: 160, y: 35 }, { x: 480, y: 30 }, { x: 820, y: 45 },
+      { x: 60, y: 300 }, { x: 1000, y: 200 },
+      { x: 260, y: 600 }, { x: 580, y: 610 }, { x: 880, y: 605 },
+    ];
+    leaves.forEach((pos) => {
+      this.scene.add.image(pos.x, pos.y, 'tileset', 132)
+        .setDisplaySize(40, 40).setDepth(31).setAlpha(0.7);
+    });
 
-    if (this.scene.textures.exists('flower_patch')) {
-      const flowerPositions = [
-        { x: 120, y: 80 }, { x: 380, y: 160 }, { x: 660, y: 560 },
-        { x: 900, y: 120 }, { x: 250, y: 480 },
-      ];
-      flowerPositions.forEach((pos) => {
-        this.scene.add.image(pos.x, pos.y, 'flower_patch')
-          .setScale(0.8).setAlpha(0.6).setDepth(2);
-      });
-    }
+    // ── Rocks (frames 135, 136) ──
+    const rocks = [
+      { x: 440, y: 150, f: 135, s: 36 }, { x: 160, y: 380, f: 136, s: 32 },
+      { x: 680, y: 450, f: 135, s: 30 }, { x: 550, y: 100, f: 136, s: 28 },
+      { x: 820, y: 200, f: 135, s: 34 }, { x: 950, y: 470, f: 136, s: 30 },
+      { x: 300, y: 500, f: 135, s: 26 }, { x: 750, y: 550, f: 136, s: 28 },
+    ];
+    rocks.forEach((pos) => {
+      this.scene.add.image(pos.x, pos.y, 'tileset', pos.f)
+        .setDisplaySize(pos.s, pos.s).setAlpha(0.65).setDepth(2);
+    });
   }
 
   // ── Layer 4: Edge vignette for depth ──
