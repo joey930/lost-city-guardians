@@ -4,12 +4,20 @@ export class MapRenderer {
   constructor(scene, stageData) {
     this.scene = scene;
     this.stageData = stageData;
+    this.theme = stageData.theme || 'forest';
+    this.decoSeed = stageData.decoSeed || 'default_deco';
   }
 
   render() {
     this.drawGrassBackground();
     this.drawPaths();
-    this.drawWaterFeature();
+    if (this.theme === 'forest') {
+      this.drawWaterFeature();
+    } else if (this.theme === 'city') {
+      this.drawCityFeatures();
+    } else if (this.theme === 'dark') {
+      this.drawDarkFeatures();
+    }
     this.drawDecorations();
     this.drawEdgeVignette();
     this.drawBase();
@@ -68,8 +76,80 @@ export class MapRenderer {
     return false;
   }
 
+  // ── Theme color helpers ──
+  _getThemeColors() {
+    if (this.theme === 'city') {
+      return {
+        grassPatch: 0x1e5a1a,
+        grassPatchAlphaBase: 0.12,
+        lightPatch: 0x3a8a3a,
+        lightPatchAlpha: 0.08,
+        tuftShade1: 0x2e6a24,
+        tuftShade2: 0x24602a,
+        flowerColors: [0xccccdd, 0xaaaabb, 0x999999, 0xbbbbcc, 0x888888, 0xddddee],
+        edgeDark: 0x0a1a10,
+        pathEdge: 0x8888aa,
+        pathFill: 0xaaaacc,
+        pathHighlight: 0xbbbbdd,
+        pathCenter: 0xccccee,
+        pathPebble1: 0x9999aa,
+        pathPebble2: 0x888899,
+        pathRock1: 0x999988,
+        pathRock2: 0x888877,
+        pathEdgeGrass1: 0x2e6a24,
+        pathEdgeGrass2: 0x246020,
+        pathArrow: 0x3a3a4a,
+      };
+    } else if (this.theme === 'dark') {
+      return {
+        grassPatch: 0x1a2a22,
+        grassPatchAlphaBase: 0.15,
+        lightPatch: 0x2a4a3a,
+        lightPatchAlpha: 0.06,
+        tuftShade1: 0x1a3a20,
+        tuftShade2: 0x142a18,
+        flowerColors: [0x9966cc, 0x7744aa, 0x553388, 0xaa77dd, 0x8855bb, 0x6633aa],
+        edgeDark: 0x0a0a18,
+        pathEdge: 0x5a3a6a,
+        pathFill: 0x7a5a8a,
+        pathHighlight: 0x8a6a9a,
+        pathCenter: 0x9a7aaa,
+        pathPebble1: 0x6a5a7a,
+        pathPebble2: 0x5a4a6a,
+        pathRock1: 0x665577,
+        pathRock2: 0x554466,
+        pathEdgeGrass1: 0x1a3a20,
+        pathEdgeGrass2: 0x142a18,
+        pathArrow: 0x2a1a3a,
+      };
+    }
+    // forest (default)
+    return {
+      grassPatch: 0x2a6a22,
+      grassPatchAlphaBase: 0.10,
+      lightPatch: 0x4aaa44,
+      lightPatchAlpha: 0.07,
+      tuftShade1: 0x3a8a30,
+      tuftShade2: 0x2e7a28,
+      flowerColors: [0xff88aa, 0xffdd44, 0xffffff, 0xff6688, 0xaaddff, 0xffaacc],
+      edgeDark: 0x0a2a08,
+      pathEdge: 0x5a4a2a,
+      pathFill: 0xc4a46a,
+      pathHighlight: 0xd8c088,
+      pathCenter: 0xe8d4a0,
+      pathPebble1: 0xaa8a55,
+      pathPebble2: 0x9a7a45,
+      pathRock1: 0x888877,
+      pathRock2: 0x777766,
+      pathEdgeGrass1: 0x3a8a30,
+      pathEdgeGrass2: 0x2e7a28,
+      pathArrow: 0x3a2a1a,
+    };
+  }
+
   // ── Layer 0: Full grass tile background with rich variation ──
   drawGrassBackground() {
+    const tc = this._getThemeColors();
     const cols = Math.ceil(GAME_WIDTH / 64);
     const rows = Math.ceil(MAP_AREA_HEIGHT / 64);
     const grassFrames = [24]; // frame 24 = pure green grass tile
@@ -77,26 +157,33 @@ export class MapRenderer {
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
         const frame = grassFrames[Math.floor(Math.random() * grassFrames.length)];
-        this.scene.add.image(c * 64 + 32, r * 64 + 32, 'tileset', frame)
+        const img = this.scene.add.image(c * 64 + 32, r * 64 + 32, 'tileset', frame)
           .setDisplaySize(64, 64).setDepth(0);
+
+        // Tint grass tiles for non-forest themes
+        if (this.theme === 'city') {
+          img.setTint(0xbbccbb);
+        } else if (this.theme === 'dark') {
+          img.setTint(0x667788);
+        }
       }
     }
 
-    // --- Darker green terrain patches for variation ---
-    const rng = new Phaser.Math.RandomDataGenerator(['grass22']);
+    // --- Darker terrain patches for variation ---
+    const rng = new Phaser.Math.RandomDataGenerator([this.decoSeed + '_grass']);
     for (let i = 0; i < 35; i++) {
       const px = rng.between(0, GAME_WIDTH);
       const py = rng.between(0, MAP_AREA_HEIGHT);
       const radius = rng.between(30, 100);
-      this.scene.add.circle(px, py, radius, 0x2a6a22, 0.10 + rng.frac() * 0.08)
+      this.scene.add.circle(px, py, radius, tc.grassPatch, tc.grassPatchAlphaBase + rng.frac() * 0.08)
         .setDepth(0);
     }
 
-    // --- Lighter green patches ---
+    // --- Lighter patches ---
     for (let i = 0; i < 18; i++) {
       const px = rng.between(40, GAME_WIDTH - 40);
       const py = rng.between(40, MAP_AREA_HEIGHT - 40);
-      this.scene.add.ellipse(px, py, rng.between(40, 90), rng.between(25, 55), 0x4aaa44, 0.07)
+      this.scene.add.ellipse(px, py, rng.between(40, 90), rng.between(25, 55), tc.lightPatch, tc.lightPatchAlpha)
         .setDepth(0);
     }
 
@@ -106,7 +193,7 @@ export class MapRenderer {
       const gx = rng.between(0, GAME_WIDTH);
       const gy = rng.between(0, MAP_AREA_HEIGHT);
       if (this._isNearPath(gx, gy, 20)) continue;
-      const shade = rng.frac() > 0.5 ? 0x3a8a30 : 0x2e7a28;
+      const shade = rng.frac() > 0.5 ? tc.tuftShade1 : tc.tuftShade2;
       const alpha = 0.15 + rng.frac() * 0.2;
       gTufts.fillStyle(shade, alpha);
       const h = rng.between(3, 8);
@@ -118,8 +205,8 @@ export class MapRenderer {
       }
     }
 
-    // --- Small flowers scattered in grass ---
-    const flowerColors = [0xff88aa, 0xffdd44, 0xffffff, 0xff6688, 0xaaddff, 0xffaacc];
+    // --- Small flowers/details scattered in grass ---
+    const flowerColors = tc.flowerColors;
     for (let i = 0; i < 80; i++) {
       const fx = rng.between(20, GAME_WIDTH - 20);
       const fy = rng.between(20, MAP_AREA_HEIGHT - 20);
@@ -129,7 +216,7 @@ export class MapRenderer {
       this.scene.add.circle(fx, fy, size, color, 0.4 + rng.frac() * 0.3)
         .setDepth(0.6);
       // Tiny green stem
-      gTufts.fillStyle(0x338833, 0.3);
+      gTufts.fillStyle(this.theme === 'dark' ? 0x224422 : 0x338833, 0.3);
       gTufts.fillRect(fx - 0.5, fy, 1, 3 + rng.frac() * 2);
     }
 
@@ -138,25 +225,25 @@ export class MapRenderer {
     // Top gradient
     for (let i = 0; i < 6; i++) {
       const a = 0.06 * (6 - i) / 6;
-      edgeG.fillStyle(0x0a2a08, a);
+      edgeG.fillStyle(tc.edgeDark, a);
       edgeG.fillRect(0, i * 18, GAME_WIDTH, 18);
     }
     // Bottom gradient
     for (let i = 0; i < 6; i++) {
       const a = 0.06 * (6 - i) / 6;
-      edgeG.fillStyle(0x0a2a08, a);
+      edgeG.fillStyle(tc.edgeDark, a);
       edgeG.fillRect(0, MAP_AREA_HEIGHT - (i + 1) * 18, GAME_WIDTH, 18);
     }
     // Left gradient
     for (let i = 0; i < 5; i++) {
       const a = 0.04 * (5 - i) / 5;
-      edgeG.fillStyle(0x0a2a08, a);
+      edgeG.fillStyle(tc.edgeDark, a);
       edgeG.fillRect(i * 16, 0, 16, MAP_AREA_HEIGHT);
     }
     // Right gradient
     for (let i = 0; i < 5; i++) {
       const a = 0.04 * (5 - i) / 5;
-      edgeG.fillStyle(0x0a2a08, a);
+      edgeG.fillStyle(tc.edgeDark, a);
       edgeG.fillRect(GAME_WIDTH - (i + 1) * 16, 0, 16, MAP_AREA_HEIGHT);
     }
   }
@@ -170,6 +257,7 @@ export class MapRenderer {
 
   _drawSinglePath(waypoints, alpha, id) {
     if (!waypoints || waypoints.length < 2) return;
+    const tc = this._getThemeColors();
 
     // --- Path shadow (offset below) ---
     const gs = this.scene.add.graphics().setDepth(0.9);
@@ -178,24 +266,24 @@ export class MapRenderer {
 
     const g = this.scene.add.graphics().setDepth(1);
 
-    // Grass-dirt edge (dark brown, widest)
-    g.lineStyle(42, 0x5a4a2a, alpha * 0.6);
+    // Edge (widest)
+    g.lineStyle(42, tc.pathEdge, alpha * 0.6);
     this._strokeWaypoints(g, waypoints);
 
-    // Main dirt fill
-    g.lineStyle(34, 0xc4a46a, alpha);
+    // Main fill
+    g.lineStyle(34, tc.pathFill, alpha);
     this._strokeWaypoints(g, waypoints);
 
     // Lighter center highlight
-    g.lineStyle(20, 0xd8c088, alpha * 0.35);
+    g.lineStyle(20, tc.pathHighlight, alpha * 0.35);
     this._strokeWaypoints(g, waypoints);
 
     // Very light center line
-    g.lineStyle(7, 0xe8d4a0, alpha * 0.2);
+    g.lineStyle(7, tc.pathCenter, alpha * 0.2);
     this._strokeWaypoints(g, waypoints);
 
-    // --- Pebbles & dirt detail ---
-    const rng = new Phaser.Math.RandomDataGenerator([id + 'pebbles']);
+    // --- Pebbles & detail ---
+    const rng = new Phaser.Math.RandomDataGenerator([this.decoSeed + '_' + id + '_pebbles']);
     for (let i = 0; i < waypoints.length - 1; i++) {
       const a = waypoints[i];
       const b = waypoints[i + 1];
@@ -203,21 +291,21 @@ export class MapRenderer {
         const t = (s + 0.2) / 6;
         const px = a.x + (b.x - a.x) * t + rng.between(-14, 14);
         const py = a.y + (b.y - a.y) * t + rng.between(-14, 14);
-        g.fillStyle(rng.frac() > 0.5 ? 0xaa8a55 : 0x9a7a45, 0.15 + rng.frac() * 0.1);
+        g.fillStyle(rng.frac() > 0.5 ? tc.pathPebble1 : tc.pathPebble2, 0.15 + rng.frac() * 0.1);
         g.fillCircle(px, py, 1 + rng.frac() * 2.5);
       }
     }
 
     // --- Small rocks along path edges ---
     const pathPts = this._getPathPoints(waypoints, 40);
-    const rngRocks = new Phaser.Math.RandomDataGenerator([id + 'edgerocks']);
+    const rngRocks = new Phaser.Math.RandomDataGenerator([this.decoSeed + '_' + id + '_edgerocks']);
     for (const pt of pathPts) {
       if (rngRocks.frac() > 0.35) continue;
       const side = rngRocks.frac() > 0.5 ? 1 : -1;
       const offset = 17 + rngRocks.frac() * 6;
       const rx = pt.x + Math.cos(pt.angle + Math.PI / 2) * offset * side;
       const ry = pt.y + Math.sin(pt.angle + Math.PI / 2) * offset * side;
-      const rockColor = rngRocks.frac() > 0.5 ? 0x888877 : 0x777766;
+      const rockColor = rngRocks.frac() > 0.5 ? tc.pathRock1 : tc.pathRock2;
       const rockSize = 1.5 + rngRocks.frac() * 2.5;
       g.fillStyle(rockColor, 0.3 + rngRocks.frac() * 0.15);
       g.fillCircle(rx, ry, rockSize);
@@ -225,14 +313,14 @@ export class MapRenderer {
 
     // --- Grass tufts along path edges (transition softening) ---
     const gEdge = this.scene.add.graphics().setDepth(1.1);
-    const rngEdge = new Phaser.Math.RandomDataGenerator([id + 'edgegrass']);
+    const rngEdge = new Phaser.Math.RandomDataGenerator([this.decoSeed + '_' + id + '_edgegrass']);
     for (const pt of pathPts) {
       if (rngEdge.frac() > 0.5) continue;
       const side = rngEdge.frac() > 0.5 ? 1 : -1;
       const offset = 15 + rngEdge.frac() * 7;
       const gx = pt.x + Math.cos(pt.angle + Math.PI / 2) * offset * side;
       const gy = pt.y + Math.sin(pt.angle + Math.PI / 2) * offset * side;
-      const shade = rngEdge.frac() > 0.5 ? 0x3a8a30 : 0x2e7a28;
+      const shade = rngEdge.frac() > 0.5 ? tc.pathEdgeGrass1 : tc.pathEdgeGrass2;
       gEdge.fillStyle(shade, 0.25 + rngEdge.frac() * 0.2);
       const h = 4 + rngEdge.frac() * 5;
       gEdge.fillRect(gx - 1, gy - h, 2, h);
@@ -248,7 +336,7 @@ export class MapRenderer {
       if (pt.x < 5 || pt.x > GAME_WIDTH - 5 || pt.y < 5 || pt.y > MAP_AREA_HEIGHT - 5) continue;
       const angle = pt.angle;
       const size = 5;
-      arrowG.fillStyle(0x3a2a1a, 0.12);
+      arrowG.fillStyle(tc.pathArrow, 0.12);
       // Draw a small triangle pointing in direction of travel
       const tipX = pt.x + Math.cos(angle) * size;
       const tipY = pt.y + Math.sin(angle) * size;
@@ -278,7 +366,7 @@ export class MapRenderer {
     g.strokePath();
   }
 
-  // ── Layer 2: Water feature — wider, more vivid, with bubbles and bridge ──
+  // ── Layer 2: Water feature (forest theme only) ──
   drawWaterFeature() {
     const g = this.scene.add.graphics().setDepth(2);
 
@@ -296,7 +384,7 @@ export class MapRenderer {
     g.lineStyle(30, 0x1a5588, 0.5);
     this._strokeWaypoints(g, streamPoints);
 
-    // Water body — wider (24px)
+    // Water body
     g.lineStyle(24, 0x2899dd, 0.75);
     this._strokeWaypoints(g, streamPoints);
 
@@ -327,8 +415,8 @@ export class MapRenderer {
       });
     }
 
-    // --- Animated bubbles drifting along the stream ---
-    const rngBubble = new Phaser.Math.RandomDataGenerator(['bubbles']);
+    // --- Animated bubbles ---
+    const rngBubble = new Phaser.Math.RandomDataGenerator([this.decoSeed + '_bubbles']);
     for (let i = 0; i < 12; i++) {
       const segIdx = rngBubble.between(0, streamPoints.length - 2);
       const t = rngBubble.frac();
@@ -353,20 +441,7 @@ export class MapRenderer {
       });
     }
 
-    // --- Foam/splash near rocks ---
-    const rocks = [
-      { x: 160, y: 380, f: 136, s: 32 },
-      { x: 300, y: 500, f: 135, s: 26 },
-    ];
-    // Check for rocks near the stream and add foam
-    const foamG = this.scene.add.graphics().setDepth(2.2);
-    for (const sp of streamPoints) {
-      for (const rock of this.stageData._rocks || []) {
-        // fallback: add foam at certain stream points anyway
-      }
-      // Add subtle foam spots at stream bends
-    }
-    // Foam at bends (where stream changes direction most)
+    // --- Foam at bends ---
     const foamPoints = [
       streamPoints[2], streamPoints[4], streamPoints[6],
     ];
@@ -388,10 +463,86 @@ export class MapRenderer {
       }
     }
 
-    // --- Stone bridge where path A crosses near the stream ---
-    // Path A passes near y=460-465 at x=440-500, stream is at roughly x=220-260 y=520-545
-    // Check if any path segment is near the stream
+    // --- Stone bridge ---
     this._drawBridge(streamPoints);
+  }
+
+  // ── City theme: stone ruins/pillars instead of water ──
+  drawCityFeatures() {
+    const rng = new Phaser.Math.RandomDataGenerator([this.decoSeed + '_city']);
+    const g = this.scene.add.graphics().setDepth(2);
+
+    // Stone ruins/pillars scattered
+    for (let i = 0; i < 8; i++) {
+      const px = rng.between(60, GAME_WIDTH - 60);
+      const py = rng.between(60, MAP_AREA_HEIGHT - 60);
+      if (this._isNearPath(px, py, 40)) continue;
+
+      // Pillar base shadow
+      g.fillStyle(0x000000, 0.08);
+      g.fillEllipse(px + 2, py + 3, 22, 10);
+
+      // Pillar body
+      g.fillStyle(0x888899, 0.4);
+      g.fillRect(px - 5, py - 18, 10, 22);
+
+      // Pillar cap
+      g.fillStyle(0x999aaa, 0.35);
+      g.fillRect(px - 7, py - 20, 14, 4);
+
+      // Cracks
+      g.lineStyle(1, 0x555566, 0.2);
+      g.beginPath();
+      g.moveTo(px - 2, py - 15);
+      g.lineTo(px + 1, py - 8);
+      g.lineTo(px - 1, py - 2);
+      g.strokePath();
+    }
+
+    // Stone wall fragments near edges
+    const wallFragments = [
+      { x: 20, y: rng.between(100, 500) },
+      { x: GAME_WIDTH - 20, y: rng.between(100, 500) },
+      { x: rng.between(100, 400), y: 20 },
+      { x: rng.between(600, 900), y: MAP_AREA_HEIGHT - 20 },
+    ];
+    for (const wf of wallFragments) {
+      const w = rng.between(30, 60);
+      const h = rng.between(8, 15);
+      g.fillStyle(0x777788, 0.3);
+      g.fillRect(wf.x - w / 2, wf.y - h / 2, w, h);
+      // Top edge lighter
+      g.fillStyle(0x999aaa, 0.2);
+      g.fillRect(wf.x - w / 2, wf.y - h / 2, w, 3);
+    }
+  }
+
+  // ── Dark theme: purple fog patches, purple embers ──
+  drawDarkFeatures() {
+    const rng = new Phaser.Math.RandomDataGenerator([this.decoSeed + '_dark']);
+
+    // Purple fog patches (semi-transparent circles)
+    for (let i = 0; i < 12; i++) {
+      const px = rng.between(40, GAME_WIDTH - 40);
+      const py = rng.between(40, MAP_AREA_HEIGHT - 40);
+      const radius = rng.between(40, 100);
+      const fog = this.scene.add.circle(px, py, radius, 0x5a3a7a, 0.06 + rng.frac() * 0.06)
+        .setDepth(2);
+      this.scene.tweens.add({
+        targets: fog,
+        alpha: { from: 0.03, to: 0.12 },
+        scaleX: { from: 0.9, to: 1.15 },
+        scaleY: { from: 0.9, to: 1.1 },
+        duration: 4000 + rng.frac() * 3000,
+        yoyo: true, repeat: -1, ease: 'Sine.easeInOut',
+        delay: rng.frac() * 2000,
+      });
+    }
+
+    // Additional dark overlay for ominous atmosphere
+    const darkOverlay = this.scene.add.graphics().setDepth(0.9);
+    darkOverlay.fillStyle(0x1a0a2a, 0.15);
+    darkOverlay.fillRect(0, 0, GAME_WIDTH, MAP_AREA_HEIGHT);
   }
 
   _drawBridge(streamPoints) {
@@ -415,14 +566,11 @@ export class MapRenderer {
 
             // Stone bridge planks
             bridgeG.fillStyle(0x998877, 0.7);
-            bridgeG.save();
-            // Draw rotated bridge as a set of rectangles
             const cos = Math.cos(pathAngle);
             const sin = Math.sin(pathAngle);
             for (let p = -2; p <= 2; p++) {
               const plankX = bx + cos * p * 6;
               const plankY = by + sin * p * 6;
-              // Cross-plank perpendicular to path
               const perpX = -sin * 14;
               const perpY = cos * 14;
               bridgeG.fillStyle(0x887766, 0.6);
@@ -440,138 +588,41 @@ export class MapRenderer {
     }
   }
 
-  // ── Layer 3: Decorations — lush environment with shadows and detail ──
+  // ── Layer 3: Decorations — theme-aware ──
   drawDecorations() {
-    // ── Large tree canopies (frame 130) — edge clusters for dense forest feel ──
-    const bigTrees = [
-      // Top edge — dense row
-      { x: 40, y: 25 }, { x: 120, y: 15 }, { x: 200, y: 30 }, { x: 300, y: 10 },
-      { x: 400, y: 25 }, { x: 520, y: 15 }, { x: 640, y: 30 }, { x: 760, y: 10 },
-      { x: 860, y: 25 }, { x: 950, y: 20 }, { x: 1010, y: 30 },
-      // Bottom edge
-      { x: 50, y: 615 }, { x: 170, y: 625 }, { x: 330, y: 610 },
-      { x: 500, y: 620 }, { x: 650, y: 625 }, { x: 800, y: 615 }, { x: 930, y: 620 },
-      // Left edge
-      { x: 20, y: 100 }, { x: 15, y: 220 }, { x: 25, y: 350 }, { x: 20, y: 500 },
-      // Right edge
-      { x: 1005, y: 120 }, { x: 1010, y: 280 }, { x: 1000, y: 440 },
-      // Inner scattered (away from paths)
-      { x: 100, y: 80 }, { x: 280, y: 70 }, { x: 450, y: 80 },
-      { x: 850, y: 90 }, { x: 180, y: 500 }, { x: 60, y: 450 },
-    ];
-
-    // --- Draw shadows under large trees first ---
+    const rngDeco = new Phaser.Math.RandomDataGenerator([this.decoSeed + '_deco']);
     const shadowG = this.scene.add.graphics().setDepth(0.7);
-    bigTrees.forEach((pos) => {
-      const isEdge = pos.x < 50 || pos.x > 980 || pos.y < 50 || pos.y > 600;
-      const shadowSize = isEdge ? 45 + Math.random() * 15 : 35 + Math.random() * 12;
-      shadowG.fillStyle(0x0a1a08, 0.12 + Math.random() * 0.06);
-      shadowG.fillEllipse(pos.x + 6, pos.y + 10, shadowSize * 1.3, shadowSize * 0.8);
-    });
 
-    // --- Mushrooms / small bushes near tree bases ---
-    const detailG = this.scene.add.graphics().setDepth(2.8);
-    const rngMush = new Phaser.Math.RandomDataGenerator(['mushrooms']);
-    bigTrees.forEach((pos) => {
-      if (rngMush.frac() > 0.45) return;
-      const mx = pos.x + rngMush.between(-18, 18);
-      const my = pos.y + rngMush.between(10, 25);
-      if (rngMush.frac() > 0.5) {
-        // Mushroom: stem + cap
-        detailG.fillStyle(0xddccaa, 0.4);
-        detailG.fillRect(mx - 1, my - 4, 2, 4); // stem
-        detailG.fillStyle(0xcc4444, 0.35);
-        detailG.fillEllipse(mx, my - 5, 6, 4); // cap
-        // Dots on cap
-        detailG.fillStyle(0xffffff, 0.25);
-        detailG.fillCircle(mx - 1, my - 5.5, 0.7);
-        detailG.fillCircle(mx + 1.5, my - 4.5, 0.5);
-      } else {
-        // Small bush
-        detailG.fillStyle(0x2a7722, 0.25);
-        detailG.fillEllipse(mx, my, 8 + rngMush.frac() * 6, 5 + rngMush.frac() * 3);
-        detailG.fillStyle(0x338833, 0.2);
-        detailG.fillEllipse(mx + 2, my - 1, 6, 4);
-      }
-    });
+    if (this.theme === 'forest') {
+      this._drawForestDecorations(rngDeco, shadowG);
+    } else if (this.theme === 'city') {
+      this._drawCityDecorations(rngDeco, shadowG);
+    } else if (this.theme === 'dark') {
+      this._drawDarkDecorations(rngDeco, shadowG);
+    }
 
-    // --- Large tree canopies ---
-    bigTrees.forEach((pos) => {
-      const isEdge = pos.x < 50 || pos.x > 980 || pos.y < 50 || pos.y > 600;
-      const size = isEdge ? 110 + Math.random() * 30 : 90 + Math.random() * 20;
-      const img = this.scene.add.image(pos.x, pos.y, 'tileset', 130)
-        .setDisplaySize(size, size).setDepth(isEdge ? 3 : 32)
-        .setAlpha(0.92);
-
-      this.scene.tweens.add({
-        targets: img,
-        angle: { from: -1, to: 1 },
-        duration: 3500 + Math.random() * 2000,
-        yoyo: true, repeat: -1, ease: 'Sine.easeInOut',
-        delay: Math.random() * 1500,
-      });
-    });
-
-    // ── Small trees (frame 131) — fill gaps ──
-    const smallTrees = [
-      { x: 80, y: 55 }, { x: 250, y: 45 }, { x: 580, y: 50 }, { x: 700, y: 40 },
-      { x: 35, y: 170 }, { x: 30, y: 550 }, { x: 990, y: 350 },
-      { x: 140, y: 580 }, { x: 420, y: 600 }, { x: 720, y: 590 },
-    ];
-
-    // Shadows for small trees
-    smallTrees.forEach((pos) => {
-      shadowG.fillStyle(0x0a1a08, 0.08 + Math.random() * 0.04);
-      shadowG.fillEllipse(pos.x + 4, pos.y + 7, 25, 15);
-    });
-
-    smallTrees.forEach((pos) => {
-      const size = 50 + Math.random() * 20;
-      this.scene.add.image(pos.x, pos.y, 'tileset', 131)
-        .setDisplaySize(size, size).setDepth(31).setAlpha(0.85);
-    });
-
-    // ── Leaf accents (frame 132) ──
-    const leaves = [
-      { x: 160, y: 35 }, { x: 480, y: 30 }, { x: 820, y: 45 },
-      { x: 60, y: 300 }, { x: 1000, y: 200 },
-      { x: 260, y: 600 }, { x: 580, y: 610 }, { x: 880, y: 605 },
-    ];
-    leaves.forEach((pos) => {
-      this.scene.add.image(pos.x, pos.y, 'tileset', 132)
-        .setDisplaySize(40, 40).setDepth(31).setAlpha(0.7);
-    });
-
-    // ── Rocks (frames 135, 136) ──
-    const rocks = [
-      { x: 440, y: 150, f: 135, s: 36 }, { x: 160, y: 380, f: 136, s: 32 },
-      { x: 680, y: 450, f: 135, s: 30 }, { x: 550, y: 100, f: 136, s: 28 },
-      { x: 820, y: 200, f: 135, s: 34 }, { x: 950, y: 470, f: 136, s: 30 },
-      { x: 300, y: 500, f: 135, s: 26 }, { x: 750, y: 550, f: 136, s: 28 },
-    ];
-
-    // Rock shadows
-    rocks.forEach((pos) => {
-      shadowG.fillStyle(0x0a0a0a, 0.08);
-      shadowG.fillEllipse(pos.x + 3, pos.y + 4, pos.s * 0.8, pos.s * 0.4);
-    });
-
-    rocks.forEach((pos) => {
-      this.scene.add.image(pos.x, pos.y, 'tileset', pos.f)
-        .setDisplaySize(pos.s, pos.s).setAlpha(0.65).setDepth(2);
-    });
-
-    // --- Grass patches at different heights between trees ---
-    const rngGrass = new Phaser.Math.RandomDataGenerator(['grasspatches']);
+    // --- Grass patches at different heights (all themes) ---
+    const rngGrass = new Phaser.Math.RandomDataGenerator([this.decoSeed + '_grasspatches']);
+    const tc = this._getThemeColors();
     for (let i = 0; i < 30; i++) {
       const gx = rngGrass.between(30, GAME_WIDTH - 30);
       const gy = rngGrass.between(30, MAP_AREA_HEIGHT - 30);
       if (this._isNearPath(gx, gy, 22)) continue;
+
+      let c1, c2;
+      if (this.theme === 'city') {
+        c1 = { r: 0x24, g: 0x60, b: 0x20 };
+        c2 = { r: 0x3a, g: 0x8a, b: 0x3a };
+      } else if (this.theme === 'dark') {
+        c1 = { r: 0x14, g: 0x2a, b: 0x18 };
+        c2 = { r: 0x2a, g: 0x4a, b: 0x3a };
+      } else {
+        c1 = { r: 0x2e, g: 0x7a, b: 0x28 };
+        c2 = { r: 0x5a, g: 0xba, b: 0x44 };
+      }
+
       const shade = Phaser.Display.Color.Interpolate.ColorWithColor(
-        { r: 0x2e, g: 0x7a, b: 0x28 },
-        { r: 0x5a, g: 0xba, b: 0x44 },
-        100,
-        rngGrass.between(0, 100),
+        c1, c2, 100, rngGrass.between(0, 100),
       );
       const color = Phaser.Display.Color.GetColor(shade.r, shade.g, shade.b);
       this.scene.add.ellipse(gx, gy,
@@ -581,45 +632,324 @@ export class MapRenderer {
     }
   }
 
+  _drawForestDecorations(rng, shadowG) {
+    // ── Large tree canopies (frame 130) ──
+    const bigTrees = this._generateTreePositions(rng, 32);
+
+    // Draw shadows
+    bigTrees.forEach((pos) => {
+      const isEdge = pos.x < 50 || pos.x > 980 || pos.y < 50 || pos.y > 600;
+      const shadowSize = isEdge ? 45 + rng.frac() * 15 : 35 + rng.frac() * 12;
+      shadowG.fillStyle(0x0a1a08, 0.12 + rng.frac() * 0.06);
+      shadowG.fillEllipse(pos.x + 6, pos.y + 10, shadowSize * 1.3, shadowSize * 0.8);
+    });
+
+    // Mushrooms / small bushes near tree bases
+    const detailG = this.scene.add.graphics().setDepth(2.8);
+    bigTrees.forEach((pos) => {
+      if (rng.frac() > 0.45) return;
+      const mx = pos.x + rng.between(-18, 18);
+      const my = pos.y + rng.between(10, 25);
+      if (rng.frac() > 0.5) {
+        // Mushroom
+        detailG.fillStyle(0xddccaa, 0.4);
+        detailG.fillRect(mx - 1, my - 4, 2, 4);
+        detailG.fillStyle(0xcc4444, 0.35);
+        detailG.fillEllipse(mx, my - 5, 6, 4);
+        detailG.fillStyle(0xffffff, 0.25);
+        detailG.fillCircle(mx - 1, my - 5.5, 0.7);
+        detailG.fillCircle(mx + 1.5, my - 4.5, 0.5);
+      } else {
+        // Small bush
+        detailG.fillStyle(0x2a7722, 0.25);
+        detailG.fillEllipse(mx, my, 8 + rng.frac() * 6, 5 + rng.frac() * 3);
+        detailG.fillStyle(0x338833, 0.2);
+        detailG.fillEllipse(mx + 2, my - 1, 6, 4);
+      }
+    });
+
+    // Large tree canopies
+    bigTrees.forEach((pos) => {
+      const isEdge = pos.x < 50 || pos.x > 980 || pos.y < 50 || pos.y > 600;
+      const size = isEdge ? 110 + rng.frac() * 30 : 90 + rng.frac() * 20;
+      const img = this.scene.add.image(pos.x, pos.y, 'tileset', 130)
+        .setDisplaySize(size, size).setDepth(isEdge ? 3 : 32)
+        .setAlpha(0.92);
+
+      this.scene.tweens.add({
+        targets: img,
+        angle: { from: -1, to: 1 },
+        duration: 3500 + rng.frac() * 2000,
+        yoyo: true, repeat: -1, ease: 'Sine.easeInOut',
+        delay: rng.frac() * 1500,
+      });
+    });
+
+    // Small trees (frame 131)
+    const smallTrees = this._generateSmallTreePositions(rng, 10);
+    smallTrees.forEach((pos) => {
+      shadowG.fillStyle(0x0a1a08, 0.08 + rng.frac() * 0.04);
+      shadowG.fillEllipse(pos.x + 4, pos.y + 7, 25, 15);
+    });
+    smallTrees.forEach((pos) => {
+      const size = 50 + rng.frac() * 20;
+      this.scene.add.image(pos.x, pos.y, 'tileset', 131)
+        .setDisplaySize(size, size).setDepth(31).setAlpha(0.85);
+    });
+
+    // Leaf accents (frame 132)
+    const leaves = this._generateLeafPositions(rng, 8);
+    leaves.forEach((pos) => {
+      this.scene.add.image(pos.x, pos.y, 'tileset', 132)
+        .setDisplaySize(40, 40).setDepth(31).setAlpha(0.7);
+    });
+
+    // Rocks (frames 135, 136)
+    const rocks = this._generateRockPositions(rng, 8);
+    rocks.forEach((pos) => {
+      shadowG.fillStyle(0x0a0a0a, 0.08);
+      shadowG.fillEllipse(pos.x + 3, pos.y + 4, pos.s * 0.8, pos.s * 0.4);
+    });
+    rocks.forEach((pos) => {
+      this.scene.add.image(pos.x, pos.y, 'tileset', pos.f)
+        .setDisplaySize(pos.s, pos.s).setAlpha(0.65).setDepth(2);
+    });
+  }
+
+  _drawCityDecorations(rng, shadowG) {
+    // Fewer trees, more rocks for city theme
+    const bigTrees = this._generateTreePositions(rng, 14);
+
+    bigTrees.forEach((pos) => {
+      const isEdge = pos.x < 50 || pos.x > 980 || pos.y < 50 || pos.y > 600;
+      const shadowSize = isEdge ? 40 + rng.frac() * 12 : 30 + rng.frac() * 10;
+      shadowG.fillStyle(0x0a1a10, 0.10 + rng.frac() * 0.05);
+      shadowG.fillEllipse(pos.x + 6, pos.y + 10, shadowSize * 1.3, shadowSize * 0.8);
+    });
+
+    bigTrees.forEach((pos) => {
+      const isEdge = pos.x < 50 || pos.x > 980 || pos.y < 50 || pos.y > 600;
+      const size = isEdge ? 100 + rng.frac() * 25 : 80 + rng.frac() * 18;
+      const img = this.scene.add.image(pos.x, pos.y, 'tileset', 130)
+        .setDisplaySize(size, size).setDepth(isEdge ? 3 : 32)
+        .setAlpha(0.75).setTint(0xaabbaa);
+
+      this.scene.tweens.add({
+        targets: img,
+        angle: { from: -0.8, to: 0.8 },
+        duration: 4000 + rng.frac() * 2000,
+        yoyo: true, repeat: -1, ease: 'Sine.easeInOut',
+        delay: rng.frac() * 1500,
+      });
+    });
+
+    // More rocks for city
+    const rocks = this._generateRockPositions(rng, 14);
+    rocks.forEach((pos) => {
+      shadowG.fillStyle(0x0a0a0a, 0.10);
+      shadowG.fillEllipse(pos.x + 3, pos.y + 4, pos.s * 0.9, pos.s * 0.45);
+    });
+    rocks.forEach((pos) => {
+      this.scene.add.image(pos.x, pos.y, 'tileset', pos.f)
+        .setDisplaySize(pos.s + 4, pos.s + 4).setAlpha(0.7).setDepth(2)
+        .setTint(0xaaaacc);
+    });
+  }
+
+  _drawDarkDecorations(rng, shadowG) {
+    // Dead/dark trees
+    const bigTrees = this._generateTreePositions(rng, 24);
+
+    bigTrees.forEach((pos) => {
+      const isEdge = pos.x < 50 || pos.x > 980 || pos.y < 50 || pos.y > 600;
+      const shadowSize = isEdge ? 50 + rng.frac() * 15 : 38 + rng.frac() * 12;
+      shadowG.fillStyle(0x0a0a18, 0.15 + rng.frac() * 0.08);
+      shadowG.fillEllipse(pos.x + 6, pos.y + 10, shadowSize * 1.3, shadowSize * 0.8);
+    });
+
+    bigTrees.forEach((pos) => {
+      const isEdge = pos.x < 50 || pos.x > 980 || pos.y < 50 || pos.y > 600;
+      const size = isEdge ? 110 + rng.frac() * 30 : 90 + rng.frac() * 20;
+      const img = this.scene.add.image(pos.x, pos.y, 'tileset', 130)
+        .setDisplaySize(size, size).setDepth(isEdge ? 3 : 32)
+        .setAlpha(0.85).setTint(0x445566);
+
+      this.scene.tweens.add({
+        targets: img,
+        angle: { from: -1.2, to: 1.2 },
+        duration: 3000 + rng.frac() * 2500,
+        yoyo: true, repeat: -1, ease: 'Sine.easeInOut',
+        delay: rng.frac() * 1500,
+      });
+    });
+
+    // Dark rocks
+    const rocks = this._generateRockPositions(rng, 10);
+    rocks.forEach((pos) => {
+      shadowG.fillStyle(0x0a0a18, 0.12);
+      shadowG.fillEllipse(pos.x + 3, pos.y + 4, pos.s * 0.8, pos.s * 0.4);
+    });
+    rocks.forEach((pos) => {
+      this.scene.add.image(pos.x, pos.y, 'tileset', pos.f)
+        .setDisplaySize(pos.s, pos.s).setAlpha(0.6).setDepth(2)
+        .setTint(0x667788);
+    });
+  }
+
+  // ── Procedural position generators (seeded) ──
+  _generateTreePositions(rng, count) {
+    const positions = [];
+    // Always place edge trees
+    const edgePositions = [
+      // Top edge
+      ...Array.from({ length: Math.min(count, 6) }, (_, i) => ({
+        x: rng.between(30 + i * 150, 80 + i * 150),
+        y: rng.between(10, 35),
+      })),
+      // Bottom edge
+      ...Array.from({ length: Math.min(Math.floor(count * 0.4), 4) }, (_, i) => ({
+        x: rng.between(40 + i * 200, 120 + i * 200),
+        y: rng.between(605, 630),
+      })),
+      // Left edge
+      { x: rng.between(15, 30), y: rng.between(80, 250) },
+      { x: rng.between(15, 30), y: rng.between(350, 520) },
+      // Right edge
+      { x: rng.between(995, 1015), y: rng.between(100, 300) },
+      { x: rng.between(995, 1015), y: rng.between(400, 550) },
+    ];
+    positions.push(...edgePositions);
+
+    // Inner scattered trees
+    const remaining = count - positions.length;
+    for (let i = 0; i < Math.max(0, remaining); i++) {
+      const x = rng.between(60, GAME_WIDTH - 60);
+      const y = rng.between(60, MAP_AREA_HEIGHT - 60);
+      if (!this._isNearPath(x, y, 50)) {
+        positions.push({ x, y });
+      }
+    }
+    return positions;
+  }
+
+  _generateSmallTreePositions(rng, count) {
+    const positions = [];
+    for (let i = 0; i < count; i++) {
+      const x = rng.between(30, GAME_WIDTH - 30);
+      const y = rng.between(30, MAP_AREA_HEIGHT - 30);
+      if (!this._isNearPath(x, y, 40)) {
+        positions.push({ x, y });
+      }
+    }
+    return positions;
+  }
+
+  _generateLeafPositions(rng, count) {
+    const positions = [];
+    for (let i = 0; i < count; i++) {
+      positions.push({
+        x: rng.between(40, GAME_WIDTH - 40),
+        y: rng.between(20, MAP_AREA_HEIGHT - 20),
+      });
+    }
+    return positions;
+  }
+
+  _generateRockPositions(rng, count) {
+    const positions = [];
+    for (let i = 0; i < count; i++) {
+      const x = rng.between(60, GAME_WIDTH - 60);
+      const y = rng.between(60, MAP_AREA_HEIGHT - 60);
+      if (!this._isNearPath(x, y, 30)) {
+        positions.push({
+          x, y,
+          f: rng.frac() > 0.5 ? 135 : 136,
+          s: rng.between(24, 38),
+        });
+      }
+    }
+    return positions;
+  }
+
   // ── Layer 4: Edge vignette + atmospheric effects ──
   drawEdgeVignette() {
     const g = this.scene.add.graphics().setDepth(35);
 
-    // Top edge dark hills
-    g.fillStyle(0x1e5518, 0.5);
-    g.fillEllipse(100, -25, 300, 80);
-    g.fillEllipse(400, -20, 250, 70);
-    g.fillEllipse(700, -30, 350, 90);
-    g.fillEllipse(950, -15, 200, 60);
+    if (this.theme === 'forest') {
+      // Top edge dark hills
+      g.fillStyle(0x1e5518, 0.5);
+      g.fillEllipse(100, -25, 300, 80);
+      g.fillEllipse(400, -20, 250, 70);
+      g.fillEllipse(700, -30, 350, 90);
+      g.fillEllipse(950, -15, 200, 60);
 
-    // Bottom edge
-    g.fillStyle(0x1a4e15, 0.4);
-    g.fillEllipse(150, MAP_AREA_HEIGHT + 20, 280, 70);
-    g.fillEllipse(500, MAP_AREA_HEIGHT + 25, 320, 80);
-    g.fillEllipse(850, MAP_AREA_HEIGHT + 15, 250, 60);
+      // Bottom edge
+      g.fillStyle(0x1a4e15, 0.4);
+      g.fillEllipse(150, MAP_AREA_HEIGHT + 20, 280, 70);
+      g.fillEllipse(500, MAP_AREA_HEIGHT + 25, 320, 80);
+      g.fillEllipse(850, MAP_AREA_HEIGHT + 15, 250, 60);
+    } else if (this.theme === 'city') {
+      // Stone/gray hills
+      g.fillStyle(0x3a3a44, 0.4);
+      g.fillEllipse(100, -25, 300, 80);
+      g.fillEllipse(400, -20, 250, 70);
+      g.fillEllipse(700, -30, 350, 90);
+      g.fillEllipse(950, -15, 200, 60);
 
-    // --- Stronger edge vignette overlay ---
+      g.fillStyle(0x333344, 0.35);
+      g.fillEllipse(150, MAP_AREA_HEIGHT + 20, 280, 70);
+      g.fillEllipse(500, MAP_AREA_HEIGHT + 25, 320, 80);
+      g.fillEllipse(850, MAP_AREA_HEIGHT + 15, 250, 60);
+    } else if (this.theme === 'dark') {
+      // Dark purple hills
+      g.fillStyle(0x1a0a2a, 0.6);
+      g.fillEllipse(100, -25, 300, 80);
+      g.fillEllipse(400, -20, 250, 70);
+      g.fillEllipse(700, -30, 350, 90);
+      g.fillEllipse(950, -15, 200, 60);
+
+      g.fillStyle(0x150a25, 0.5);
+      g.fillEllipse(150, MAP_AREA_HEIGHT + 20, 280, 70);
+      g.fillEllipse(500, MAP_AREA_HEIGHT + 25, 320, 80);
+      g.fillEllipse(850, MAP_AREA_HEIGHT + 15, 250, 60);
+    }
+
+    // --- Corner vignette ---
     const vg = this.scene.add.graphics().setDepth(34);
-    // Corners darken more
-    const cornerSize = 200;
-    vg.fillStyle(0x000000, 0.08);
+    const cornerSize = this.theme === 'dark' ? 280 : 200;
+    const cornerAlpha = this.theme === 'dark' ? 0.15 : 0.08;
+    vg.fillStyle(0x000000, cornerAlpha);
     vg.fillEllipse(0, 0, cornerSize, cornerSize);
     vg.fillEllipse(GAME_WIDTH, 0, cornerSize, cornerSize);
     vg.fillEllipse(0, MAP_AREA_HEIGHT, cornerSize, cornerSize);
     vg.fillEllipse(GAME_WIDTH, MAP_AREA_HEIGHT, cornerSize, cornerSize);
 
-    // --- Atmospheric: floating particles (magical dust) ---
-    const rngPart = new Phaser.Math.RandomDataGenerator(['particles']);
-    for (let i = 0; i < 25; i++) {
+    // --- Darker vignette for dark theme ---
+    if (this.theme === 'dark') {
+      const darkVig = this.scene.add.graphics().setDepth(34.5);
+      // Side darkening
+      darkVig.fillStyle(0x0a0a1a, 0.12);
+      darkVig.fillRect(0, 0, 60, MAP_AREA_HEIGHT);
+      darkVig.fillRect(GAME_WIDTH - 60, 0, 60, MAP_AREA_HEIGHT);
+      darkVig.fillRect(0, 0, GAME_WIDTH, 40);
+      darkVig.fillRect(0, MAP_AREA_HEIGHT - 40, GAME_WIDTH, 40);
+    }
+
+    // --- Atmospheric: floating particles ---
+    const rngPart = new Phaser.Math.RandomDataGenerator([this.decoSeed + '_particles']);
+    const particleColor = this.theme === 'dark' ? 0xaa66ff : 0xffffff;
+    const particleCount = this.theme === 'dark' ? 35 : 25;
+    for (let i = 0; i < particleCount; i++) {
       const px = rngPart.between(20, GAME_WIDTH - 20);
       const py = rngPart.between(20, MAP_AREA_HEIGHT - 20);
       const size = 1 + rngPart.frac() * 1.5;
-      const particle = this.scene.add.circle(px, py, size, 0xffffff, 0.08 + rngPart.frac() * 0.1)
+      const baseAlpha = this.theme === 'dark' ? 0.12 : 0.08;
+      const particle = this.scene.add.circle(px, py, size, particleColor, baseAlpha + rngPart.frac() * 0.1)
         .setDepth(36);
 
       this.scene.tweens.add({
         targets: particle,
-        alpha: { from: 0.04, to: 0.18 },
+        alpha: { from: 0.04, to: this.theme === 'dark' ? 0.25 : 0.18 },
         x: px + rngPart.between(-30, 30),
         y: py + rngPart.between(-20, 20),
         duration: 5000 + rngPart.frac() * 5000,
@@ -628,41 +958,42 @@ export class MapRenderer {
       });
     }
 
-    // --- Subtle light rays from top-right ---
-    const rayG = this.scene.add.graphics().setDepth(33);
-    const rayCount = 5;
-    for (let i = 0; i < rayCount; i++) {
-      const startX = GAME_WIDTH - 50 + i * 10;
-      const startY = -20 + i * 15;
-      const rayAlpha = 0.018 + Math.random() * 0.015;
-      const rayWidth = 25 + Math.random() * 35;
-      const rayLen = 300 + Math.random() * 250;
+    // --- Light rays (forest and city only) ---
+    if (this.theme !== 'dark') {
+      const rayG = this.scene.add.graphics().setDepth(33);
+      const rayCount = 5;
+      const rayColor = this.theme === 'city' ? 0xddddaa : 0xffee88;
+      for (let i = 0; i < rayCount; i++) {
+        const startX = GAME_WIDTH - 50 + i * 10;
+        const startY = -20 + i * 15;
+        const rayAlpha = 0.018 + Math.random() * 0.015;
+        const rayWidth = 25 + Math.random() * 35;
+        const rayLen = 300 + Math.random() * 250;
 
-      rayG.fillStyle(0xffee88, rayAlpha);
+        rayG.fillStyle(rayColor, rayAlpha);
 
-      // Draw as a long thin rotated rectangle (diagonal streak)
-      // Using polygon points for angled ray
-      const angle = (Math.PI / 4) + (Math.random() - 0.5) * 0.15; // ~45 degrees
-      const cos = Math.cos(angle);
-      const sin = Math.sin(angle);
-      const hw = rayWidth / 2;
+        const angle = (Math.PI / 4) + (Math.random() - 0.5) * 0.15;
+        const cos = Math.cos(angle);
+        const sin = Math.sin(angle);
+        const hw = rayWidth / 2;
 
-      const x1 = startX - sin * hw;
-      const y1 = startY + cos * hw;
-      const x2 = startX + sin * hw;
-      const y2 = startY - cos * hw;
-      const x3 = startX - cos * rayLen + sin * hw;
-      const y3 = startY - sin * rayLen - cos * hw;
-      const x4 = startX - cos * rayLen - sin * hw;
-      const y4 = startY - sin * rayLen + cos * hw;
+        const x1 = startX - sin * hw;
+        const y1 = startY + cos * hw;
+        const x2 = startX + sin * hw;
+        const y2 = startY - cos * hw;
+        const x3 = startX - cos * rayLen + sin * hw;
+        const y3 = startY - sin * rayLen - cos * hw;
+        const x4 = startX - cos * rayLen - sin * hw;
+        const y4 = startY - sin * rayLen + cos * hw;
 
-      rayG.beginPath();
-      rayG.moveTo(x1, y1);
-      rayG.lineTo(x2, y2);
-      rayG.lineTo(x3, y3);
-      rayG.lineTo(x4, y4);
-      rayG.closePath();
-      rayG.fillPath();
+        rayG.beginPath();
+        rayG.moveTo(x1, y1);
+        rayG.lineTo(x2, y2);
+        rayG.lineTo(x3, y3);
+        rayG.lineTo(x4, y4);
+        rayG.closePath();
+        rayG.fillPath();
+      }
     }
   }
 
@@ -671,7 +1002,8 @@ export class MapRenderer {
     const base = this.stageData.base;
 
     // Castle glow
-    const glow = this.scene.add.circle(base.x, base.y, 50, 0xffd740, 0.08).setDepth(4);
+    const glowColor = this.theme === 'dark' ? 0xaa66ff : 0xffd740;
+    const glow = this.scene.add.circle(base.x, base.y, 50, glowColor, 0.08).setDepth(4);
     this.scene.tweens.add({
       targets: glow,
       alpha: { from: 0.04, to: 0.12 },
@@ -681,8 +1013,9 @@ export class MapRenderer {
     this.scene.add.image(base.x, base.y, 'base_castle')
       .setDisplaySize(76, 76).setDepth(5);
 
-    this.scene.add.text(base.x, base.y + 34, '폭스파이어', {
-      fontSize: '9px', color: '#ffd740', fontFamily: 'sans-serif',
+    const labelColor = this.theme === 'dark' ? '#aa77ff' : '#ffd740';
+    this.scene.add.text(base.x, base.y + 34, this.stageData.chapter || '폭스파이어', {
+      fontSize: '9px', color: labelColor, fontFamily: 'sans-serif',
       stroke: '#000000', strokeThickness: 3,
     }).setOrigin(0.5).setDepth(6);
   }

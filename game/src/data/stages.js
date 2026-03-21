@@ -5,6 +5,9 @@ export const STAGE_1 = {
   name: '학교 정문',
   chapter: '폭스파이어',
   chapterIndex: 0,
+  theme: 'forest',
+  decoSeed: 'stage1_deco',
+  enemyScale: { hp: 1.0, speed: 1.0 },
   mapWidth: 1024,
   mapHeight: 640,
 
@@ -110,33 +113,32 @@ export const STAGE_1 = {
     {
       type: 'normal',
       groups: [
+        { enemy: 'grunt', count: 3, path: 'A', interval: 800 },
+      ],
+    },
+    {
+      type: 'normal',
+      groups: [
         { enemy: 'grunt', count: 5, path: 'A', interval: 800 },
       ],
     },
     {
       type: 'normal',
       groups: [
-        { enemy: 'grunt', count: 8, path: 'A', interval: 700 },
-      ],
-    },
-    {
-      type: 'rush',
-      groups: [
-        { enemy: 'grunt', count: 6, path: 'A', interval: 600 },
-        { enemy: 'ogre', count: 2, path: 'B', interval: 1500 },
+        { enemy: 'grunt', count: 7, path: 'A', interval: 750 },
       ],
     },
     {
       type: 'normal',
       groups: [
-        { enemy: 'grunt', count: 5, path: 'A', interval: 600 },
-        { enemy: 'scout', count: 4, path: 'A', interval: 500 },
+        { enemy: 'grunt', count: 4, path: 'A', interval: 700 },
+        { enemy: 'scout', count: 2, path: 'B', interval: 600 },
       ],
     },
     {
       type: 'boss',
       groups: [
-        { enemy: 'grunt', count: 4, path: 'A', interval: 800 },
+        { enemy: 'grunt', count: 3, path: 'A', interval: 800 },
         { enemy: 'boss', count: 1, path: 'A', interval: 0, delay: 3000 },
       ],
     },
@@ -148,6 +150,9 @@ export const STAGE_2 = {
   name: '복도',
   chapter: '폭스파이어',
   chapterIndex: 0,
+  theme: 'forest',
+  decoSeed: 'stage2_deco',
+  enemyScale: { hp: 1.2, speed: 1.05 },
   mapWidth: 1024,
   mapHeight: 640,
 
@@ -245,36 +250,36 @@ export const STAGE_2 = {
     {
       type: 'normal',
       groups: [
-        { enemy: 'grunt', count: 7, path: 'A', interval: 750 },
+        { enemy: 'grunt', count: 5, path: 'A', interval: 800 },
       ],
     },
     {
       type: 'normal',
       groups: [
-        { enemy: 'grunt', count: 6, path: 'A', interval: 650 },
-        { enemy: 'grunt', count: 4, path: 'B', interval: 800 },
+        { enemy: 'grunt', count: 4, path: 'A', interval: 750 },
+        { enemy: 'scout', count: 3, path: 'B', interval: 600 },
+      ],
+    },
+    {
+      type: 'normal',
+      groups: [
+        { enemy: 'grunt', count: 6, path: 'A', interval: 700 },
+        { enemy: 'scout', count: 4, path: 'A', interval: 550 },
       ],
     },
     {
       type: 'rush',
       groups: [
-        { enemy: 'grunt', count: 10, path: 'A', interval: 500 },
-        { enemy: 'scout', count: 2, path: 'B', interval: 700 },
-      ],
-    },
-    {
-      type: 'normal',
-      groups: [
-        { enemy: 'grunt', count: 6, path: 'A', interval: 600 },
-        { enemy: 'ogre', count: 2, path: 'B', interval: 1400 },
-        { enemy: 'scout', count: 3, path: 'A', interval: 500 },
+        { enemy: 'scout', count: 6, path: 'B', interval: 500 },
+        { enemy: 'grunt', count: 5, path: 'A', interval: 650 },
       ],
     },
     {
       type: 'boss',
       groups: [
-        { enemy: 'grunt', count: 6, path: 'A', interval: 700 },
-        { enemy: 'boss', count: 1, path: 'B', interval: 0, delay: 2500 },
+        { enemy: 'grunt', count: 4, path: 'A', interval: 700 },
+        { enemy: 'scout', count: 3, path: 'B', interval: 550 },
+        { enemy: 'boss', count: 1, path: 'B', interval: 0, delay: 3000 },
       ],
     },
   ],
@@ -285,6 +290,9 @@ export const STAGE_3 = {
   name: '운동장',
   chapter: '폭스파이어',
   chapterIndex: 0,
+  theme: 'forest',
+  decoSeed: 'stage3_deco',
+  enemyScale: { hp: 1.4, speed: 1.1 },
   mapWidth: 1024,
   mapHeight: 640,
 
@@ -385,35 +393,35 @@ export const STAGE_3 = {
     {
       type: 'normal',
       groups: [
-        { enemy: 'grunt', count: 5, path: 'A', interval: 700 },
-        { enemy: 'scout', count: 3, path: 'B', interval: 500 },
+        { enemy: 'scout', count: 5, path: 'A', interval: 600 },
+        { enemy: 'grunt', count: 3, path: 'B', interval: 700 },
       ],
     },
     {
       type: 'rush',
       groups: [
-        { enemy: 'scout', count: 8, path: 'A', interval: 400 },
+        { enemy: 'scout', count: 8, path: 'B', interval: 450 },
       ],
     },
     {
       type: 'normal',
       groups: [
-        { enemy: 'grunt', count: 6, path: 'A', interval: 600 },
-        { enemy: 'scout', count: 6, path: 'B', interval: 450 },
+        { enemy: 'scout', count: 6, path: 'A', interval: 500 },
+        { enemy: 'grunt', count: 5, path: 'B', interval: 650 },
       ],
     },
     {
       type: 'rush',
       groups: [
-        { enemy: 'scout', count: 10, path: 'A', interval: 350 },
+        { enemy: 'scout', count: 10, path: 'A', interval: 400 },
         { enemy: 'grunt', count: 4, path: 'B', interval: 600 },
       ],
     },
     {
       type: 'boss',
       groups: [
-        { enemy: 'scout', count: 6, path: 'A', interval: 400 },
-        { enemy: 'ogre', count: 2, path: 'B', interval: 1200 },
+        { enemy: 'scout', count: 6, path: 'A', interval: 450 },
+        { enemy: 'grunt', count: 4, path: 'B', interval: 600 },
         { enemy: 'boss', count: 1, path: 'A', interval: 0, delay: 4000 },
       ],
     },
@@ -425,6 +433,9 @@ export const STAGE_4 = {
   name: '도서관',
   chapter: '폭스파이어',
   chapterIndex: 0,
+  theme: 'forest',
+  decoSeed: 'stage4_deco',
+  enemyScale: { hp: 1.6, speed: 1.15 },
   mapWidth: 1024,
   mapHeight: 640,
 
@@ -522,37 +533,38 @@ export const STAGE_4 = {
     {
       type: 'normal',
       groups: [
-        { enemy: 'grunt', count: 6, path: 'A', interval: 650 },
+        { enemy: 'grunt', count: 5, path: 'A', interval: 700 },
         { enemy: 'ogre', count: 1, path: 'B', interval: 0, delay: 2000 },
       ],
     },
     {
       type: 'normal',
       groups: [
-        { enemy: 'grunt', count: 5, path: 'A', interval: 600 },
+        { enemy: 'grunt', count: 4, path: 'A', interval: 650 },
         { enemy: 'ogre', count: 2, path: 'B', interval: 1200 },
-      ],
-    },
-    {
-      type: 'rush',
-      groups: [
-        { enemy: 'ogre', count: 4, path: 'A', interval: 1000 },
-        { enemy: 'scout', count: 5, path: 'B', interval: 400 },
+        { enemy: 'scout', count: 3, path: 'A', interval: 550 },
       ],
     },
     {
       type: 'normal',
       groups: [
-        { enemy: 'ogre', count: 3, path: 'A', interval: 900 },
-        { enemy: 'grunt', count: 8, path: 'B', interval: 500 },
-        { enemy: 'scout', count: 4, path: 'A', interval: 400 },
+        { enemy: 'ogre', count: 3, path: 'A', interval: 1000 },
+        { enemy: 'scout', count: 5, path: 'B', interval: 500 },
+      ],
+    },
+    {
+      type: 'rush',
+      groups: [
+        { enemy: 'ogre', count: 2, path: 'A', interval: 900 },
+        { enemy: 'grunt', count: 6, path: 'B', interval: 550 },
+        { enemy: 'scout', count: 4, path: 'A', interval: 450 },
       ],
     },
     {
       type: 'boss',
       groups: [
-        { enemy: 'ogre', count: 3, path: 'B', interval: 1000 },
-        { enemy: 'grunt', count: 6, path: 'A', interval: 600 },
+        { enemy: 'ogre', count: 2, path: 'B', interval: 1000 },
+        { enemy: 'grunt', count: 5, path: 'A', interval: 600 },
         { enemy: 'boss', count: 1, path: 'A', interval: 0, delay: 3000 },
       ],
     },
@@ -564,6 +576,9 @@ export const STAGE_5 = {
   name: '교장실 BOSS',
   chapter: '폭스파이어',
   chapterIndex: 0,
+  theme: 'forest',
+  decoSeed: 'stage5_deco',
+  enemyScale: { hp: 1.8, speed: 1.2 },
   mapWidth: 1024,
   mapHeight: 640,
 
@@ -655,37 +670,37 @@ export const STAGE_5 = {
     {
       type: 'normal',
       groups: [
-        { enemy: 'grunt', count: 8, path: 'A', interval: 600 },
+        { enemy: 'grunt', count: 6, path: 'A', interval: 650 },
         { enemy: 'scout', count: 4, path: 'B', interval: 500 },
       ],
     },
     {
       type: 'rush',
       groups: [
-        { enemy: 'grunt', count: 10, path: 'A', interval: 400 },
-        { enemy: 'ogre', count: 3, path: 'B', interval: 1000 },
+        { enemy: 'grunt', count: 8, path: 'A', interval: 500 },
+        { enemy: 'ogre', count: 2, path: 'B', interval: 1000 },
       ],
     },
     {
       type: 'normal',
       groups: [
-        { enemy: 'ogre', count: 4, path: 'A', interval: 900 },
-        { enemy: 'scout', count: 8, path: 'B', interval: 350 },
+        { enemy: 'ogre', count: 3, path: 'A', interval: 900 },
+        { enemy: 'scout', count: 6, path: 'B', interval: 400 },
       ],
     },
     {
       type: 'rush',
       groups: [
-        { enemy: 'grunt', count: 12, path: 'A', interval: 350 },
+        { enemy: 'grunt', count: 8, path: 'A', interval: 450 },
         { enemy: 'ogre', count: 3, path: 'B', interval: 800 },
-        { enemy: 'scout', count: 6, path: 'A', interval: 300 },
+        { enemy: 'scout', count: 5, path: 'A', interval: 400 },
       ],
     },
     {
       type: 'boss',
       groups: [
         { enemy: 'ogre', count: 4, path: 'A', interval: 800 },
-        { enemy: 'scout', count: 6, path: 'B', interval: 400 },
+        { enemy: 'scout', count: 5, path: 'B', interval: 400 },
         { enemy: 'boss', count: 2, path: 'A', interval: 2000, delay: 3000 },
       ],
     },
@@ -699,6 +714,9 @@ export const STAGE_6 = {
   name: '도시 광장',
   chapter: '잃어버린 도시',
   chapterIndex: 1,
+  theme: 'city',
+  decoSeed: 'stage6_deco',
+  enemyScale: { hp: 2.0, speed: 1.2 },
   mapWidth: 1024,
   mapHeight: 640,
 
@@ -802,29 +820,29 @@ export const STAGE_6 = {
       type: 'normal',
       groups: [
         { enemy: 'grunt', count: 8, path: 'A', interval: 600 },
-        { enemy: 'scout', count: 4, path: 'B', interval: 450 },
+        { enemy: 'scout', count: 4, path: 'B', interval: 500 },
       ],
     },
     {
       type: 'rush',
       groups: [
-        { enemy: 'grunt', count: 12, path: 'A', interval: 400 },
-        { enemy: 'scout', count: 6, path: 'B', interval: 350 },
+        { enemy: 'grunt', count: 10, path: 'A', interval: 450 },
+        { enemy: 'scout', count: 6, path: 'B', interval: 400 },
       ],
     },
     {
       type: 'normal',
       groups: [
-        { enemy: 'ogre', count: 3, path: 'A', interval: 1000 },
+        { enemy: 'ogre', count: 2, path: 'A', interval: 1000 },
         { enemy: 'grunt', count: 6, path: 'B', interval: 550 },
-        { enemy: 'scout', count: 5, path: 'A', interval: 400 },
+        { enemy: 'scout', count: 5, path: 'A', interval: 450 },
       ],
     },
     {
       type: 'rush',
       groups: [
-        { enemy: 'scout', count: 10, path: 'A', interval: 300 },
-        { enemy: 'ogre', count: 4, path: 'B', interval: 800 },
+        { enemy: 'scout', count: 8, path: 'A', interval: 350 },
+        { enemy: 'ogre', count: 3, path: 'B', interval: 800 },
       ],
     },
     {
@@ -832,21 +850,21 @@ export const STAGE_6 = {
       groups: [
         { enemy: 'grunt', count: 8, path: 'A', interval: 500 },
         { enemy: 'ogre', count: 3, path: 'B', interval: 900 },
-        { enemy: 'scout', count: 6, path: 'A', interval: 350 },
+        { enemy: 'scout', count: 5, path: 'A', interval: 400 },
       ],
     },
     {
       type: 'rush',
       groups: [
-        { enemy: 'ogre', count: 5, path: 'A', interval: 700 },
-        { enemy: 'grunt', count: 10, path: 'B', interval: 350 },
+        { enemy: 'ogre', count: 4, path: 'A', interval: 700 },
+        { enemy: 'grunt', count: 8, path: 'B', interval: 400 },
       ],
     },
     {
       type: 'boss',
       groups: [
-        { enemy: 'ogre', count: 4, path: 'B', interval: 800 },
-        { enemy: 'scout', count: 8, path: 'A', interval: 300 },
+        { enemy: 'ogre', count: 3, path: 'B', interval: 800 },
+        { enemy: 'scout', count: 6, path: 'A', interval: 350 },
         { enemy: 'boss', count: 1, path: 'A', interval: 0, delay: 3000 },
       ],
     },
@@ -858,6 +876,9 @@ export const STAGE_7 = {
   name: '크리스탈 다리',
   chapter: '잃어버린 도시',
   chapterIndex: 1,
+  theme: 'city',
+  decoSeed: 'stage7_deco',
+  enemyScale: { hp: 2.2, speed: 1.25 },
   mapWidth: 1024,
   mapHeight: 640,
 
@@ -945,51 +966,51 @@ export const STAGE_7 = {
     {
       type: 'normal',
       groups: [
-        { enemy: 'grunt', count: 10, path: 'A', interval: 550 },
-        { enemy: 'scout', count: 3, path: 'B', interval: 500 },
-      ],
-    },
-    {
-      type: 'rush',
-      groups: [
-        { enemy: 'scout', count: 10, path: 'A', interval: 300 },
-        { enemy: 'grunt', count: 6, path: 'B', interval: 500 },
+        { enemy: 'grunt', count: 8, path: 'A', interval: 550 },
+        { enemy: 'ogre', count: 2, path: 'B', interval: 1000 },
       ],
     },
     {
       type: 'normal',
       groups: [
-        { enemy: 'ogre', count: 4, path: 'A', interval: 900 },
-        { enemy: 'scout', count: 8, path: 'B', interval: 350 },
+        { enemy: 'ogre', count: 4, path: 'A', interval: 800 },
+        { enemy: 'scout', count: 6, path: 'B', interval: 400 },
       ],
     },
     {
       type: 'rush',
       groups: [
-        { enemy: 'grunt', count: 14, path: 'A', interval: 300 },
-        { enemy: 'ogre', count: 3, path: 'B', interval: 800 },
-        { enemy: 'scout', count: 6, path: 'A', interval: 300 },
+        { enemy: 'grunt', count: 10, path: 'A', interval: 400 },
+        { enemy: 'ogre', count: 3, path: 'B', interval: 700 },
       ],
     },
     {
       type: 'normal',
       groups: [
         { enemy: 'ogre', count: 5, path: 'A', interval: 700 },
-        { enemy: 'grunt', count: 8, path: 'B', interval: 400 },
+        { enemy: 'scout', count: 8, path: 'B', interval: 350 },
       ],
     },
     {
       type: 'rush',
       groups: [
-        { enemy: 'scout', count: 12, path: 'A', interval: 250 },
-        { enemy: 'ogre', count: 4, path: 'B', interval: 700 },
+        { enemy: 'grunt', count: 10, path: 'A', interval: 350 },
+        { enemy: 'ogre', count: 4, path: 'B', interval: 650 },
+        { enemy: 'scout', count: 6, path: 'A', interval: 350 },
+      ],
+    },
+    {
+      type: 'normal',
+      groups: [
+        { enemy: 'ogre', count: 5, path: 'A', interval: 650 },
+        { enemy: 'grunt', count: 8, path: 'B', interval: 400 },
       ],
     },
     {
       type: 'boss',
       groups: [
         { enemy: 'ogre', count: 4, path: 'A', interval: 700 },
-        { enemy: 'grunt', count: 8, path: 'B', interval: 400 },
+        { enemy: 'scout', count: 6, path: 'B', interval: 350 },
         { enemy: 'boss', count: 2, path: 'A', interval: 2500, delay: 3000 },
       ],
     },
@@ -1001,6 +1022,9 @@ export const STAGE_8 = {
   name: '의회 건물',
   chapter: '잃어버린 도시',
   chapterIndex: 1,
+  theme: 'city',
+  decoSeed: 'stage8_deco',
+  enemyScale: { hp: 2.4, speed: 1.3 },
   mapWidth: 1024,
   mapHeight: 640,
 
@@ -1093,52 +1117,53 @@ export const STAGE_8 = {
     {
       type: 'normal',
       groups: [
-        { enemy: 'grunt', count: 10, path: 'A', interval: 500 },
-        { enemy: 'scout', count: 5, path: 'B', interval: 400 },
+        { enemy: 'grunt', count: 8, path: 'A', interval: 500 },
+        { enemy: 'scout', count: 5, path: 'B', interval: 450 },
       ],
     },
     {
       type: 'rush',
       groups: [
-        { enemy: 'grunt', count: 14, path: 'A', interval: 300 },
-        { enemy: 'ogre', count: 3, path: 'B', interval: 900 },
+        { enemy: 'grunt', count: 10, path: 'A', interval: 400 },
+        { enemy: 'ogre', count: 3, path: 'B', interval: 800 },
+      ],
+    },
+    {
+      type: 'rush',
+      groups: [
+        { enemy: 'scout', count: 10, path: 'A', interval: 350 },
+        { enemy: 'ogre', count: 3, path: 'B', interval: 700 },
+        { enemy: 'grunt', count: 5, path: 'A', interval: 500 },
       ],
     },
     {
       type: 'normal',
       groups: [
-        { enemy: 'ogre', count: 5, path: 'A', interval: 800 },
+        { enemy: 'ogre', count: 5, path: 'A', interval: 700 },
+        { enemy: 'grunt', count: 8, path: 'B', interval: 400 },
+        { enemy: 'scout', count: 6, path: 'A', interval: 400 },
+      ],
+    },
+    {
+      type: 'rush',
+      groups: [
+        { enemy: 'grunt', count: 12, path: 'A', interval: 350 },
         { enemy: 'scout', count: 8, path: 'B', interval: 300 },
-        { enemy: 'grunt', count: 6, path: 'A', interval: 450 },
-      ],
-    },
-    {
-      type: 'rush',
-      groups: [
-        { enemy: 'scout', count: 14, path: 'A', interval: 250 },
-        { enemy: 'ogre', count: 4, path: 'B', interval: 700 },
+        { enemy: 'ogre', count: 4, path: 'A', interval: 650 },
       ],
     },
     {
       type: 'normal',
       groups: [
-        { enemy: 'ogre', count: 6, path: 'A', interval: 700 },
+        { enemy: 'ogre', count: 5, path: 'A', interval: 600 },
         { enemy: 'grunt', count: 10, path: 'B', interval: 350 },
-      ],
-    },
-    {
-      type: 'rush',
-      groups: [
-        { enemy: 'grunt', count: 16, path: 'A', interval: 250 },
-        { enemy: 'scout', count: 10, path: 'B', interval: 280 },
-        { enemy: 'ogre', count: 3, path: 'A', interval: 800 },
       ],
     },
     {
       type: 'boss',
       groups: [
-        { enemy: 'ogre', count: 5, path: 'B', interval: 700 },
-        { enemy: 'scout', count: 8, path: 'A', interval: 300 },
+        { enemy: 'ogre', count: 4, path: 'B', interval: 700 },
+        { enemy: 'scout', count: 6, path: 'A', interval: 350 },
         { enemy: 'boss', count: 2, path: 'A', interval: 2000, delay: 2500 },
       ],
     },
@@ -1150,6 +1175,9 @@ export const STAGE_9 = {
   name: '에버블레이즈',
   chapter: '잃어버린 도시',
   chapterIndex: 1,
+  theme: 'dark',
+  decoSeed: 'stage9_deco',
+  enemyScale: { hp: 2.7, speed: 1.4 },
   mapWidth: 1024,
   mapHeight: 640,
 
@@ -1255,51 +1283,52 @@ export const STAGE_9 = {
       type: 'normal',
       groups: [
         { enemy: 'grunt', count: 10, path: 'A', interval: 500 },
-        { enemy: 'scout', count: 6, path: 'B', interval: 380 },
+        { enemy: 'scout', count: 6, path: 'B', interval: 400 },
       ],
     },
     {
       type: 'rush',
       groups: [
-        { enemy: 'scout', count: 12, path: 'A', interval: 250 },
-        { enemy: 'ogre', count: 4, path: 'B', interval: 700 },
+        { enemy: 'scout', count: 10, path: 'A', interval: 300 },
+        { enemy: 'ogre', count: 4, path: 'B', interval: 650 },
       ],
     },
     {
       type: 'normal',
       groups: [
-        { enemy: 'ogre', count: 6, path: 'A', interval: 700 },
+        { enemy: 'ogre', count: 5, path: 'A', interval: 650 },
         { enemy: 'grunt', count: 10, path: 'B', interval: 400 },
-        { enemy: 'scout', count: 6, path: 'A', interval: 300 },
+        { enemy: 'scout', count: 6, path: 'A', interval: 350 },
+      ],
+    },
+    {
+      type: 'rush',
+      groups: [
+        { enemy: 'grunt', count: 14, path: 'A', interval: 300 },
+        { enemy: 'ogre', count: 5, path: 'B', interval: 550 },
+      ],
+    },
+    {
+      type: 'boss',
+      groups: [
+        { enemy: 'ogre', count: 4, path: 'A', interval: 600 },
+        { enemy: 'scout', count: 8, path: 'B', interval: 300 },
+        { enemy: 'boss', count: 1, path: 'A', interval: 0, delay: 2500 },
       ],
     },
     {
       type: 'rush',
       groups: [
         { enemy: 'grunt', count: 16, path: 'A', interval: 250 },
-        { enemy: 'ogre', count: 5, path: 'B', interval: 600 },
-      ],
-    },
-    {
-      type: 'normal',
-      groups: [
-        { enemy: 'ogre', count: 6, path: 'A', interval: 600 },
-        { enemy: 'scout', count: 12, path: 'B', interval: 250 },
-      ],
-    },
-    {
-      type: 'rush',
-      groups: [
-        { enemy: 'grunt', count: 18, path: 'A', interval: 220 },
-        { enemy: 'scout', count: 10, path: 'B', interval: 260 },
-        { enemy: 'ogre', count: 4, path: 'A', interval: 600 },
+        { enemy: 'scout', count: 10, path: 'B', interval: 280 },
+        { enemy: 'ogre', count: 5, path: 'A', interval: 500 },
       ],
     },
     {
       type: 'boss',
       groups: [
-        { enemy: 'ogre', count: 6, path: 'B', interval: 600 },
-        { enemy: 'scout', count: 10, path: 'A', interval: 280 },
+        { enemy: 'ogre', count: 6, path: 'B', interval: 550 },
+        { enemy: 'scout', count: 8, path: 'A', interval: 300 },
         { enemy: 'boss', count: 2, path: 'A', interval: 1800, delay: 2000 },
       ],
     },
@@ -1311,6 +1340,9 @@ export const STAGE_10 = {
   name: '도시 성벽 BOSS',
   chapter: '잃어버린 도시',
   chapterIndex: 1,
+  theme: 'dark',
+  decoSeed: 'stage10_deco',
+  enemyScale: { hp: 3.0, speed: 1.5 },
   mapWidth: 1024,
   mapHeight: 640,
 
@@ -1421,54 +1453,54 @@ export const STAGE_10 = {
     {
       type: 'rush',
       groups: [
-        { enemy: 'grunt', count: 14, path: 'A', interval: 400 },
+        { enemy: 'grunt', count: 12, path: 'A', interval: 400 },
         { enemy: 'scout', count: 8, path: 'B', interval: 350 },
       ],
     },
     {
       type: 'normal',
       groups: [
-        { enemy: 'ogre', count: 5, path: 'A', interval: 700 },
+        { enemy: 'ogre', count: 5, path: 'A', interval: 650 },
         { enemy: 'grunt', count: 10, path: 'B', interval: 400 },
-        { enemy: 'scout', count: 6, path: 'A', interval: 320 },
+        { enemy: 'scout', count: 6, path: 'A', interval: 350 },
       ],
     },
     {
       type: 'rush',
       groups: [
-        { enemy: 'scout', count: 16, path: 'A', interval: 220 },
-        { enemy: 'ogre', count: 5, path: 'B', interval: 600 },
-      ],
-    },
-    {
-      type: 'normal',
-      groups: [
-        { enemy: 'ogre', count: 6, path: 'A', interval: 600 },
-        { enemy: 'grunt', count: 14, path: 'B', interval: 300 },
-        { enemy: 'scout', count: 8, path: 'A', interval: 280 },
-      ],
-    },
-    {
-      type: 'rush',
-      groups: [
-        { enemy: 'grunt', count: 20, path: 'A', interval: 200 },
-        { enemy: 'ogre', count: 6, path: 'B', interval: 500 },
-        { enemy: 'scout', count: 10, path: 'A', interval: 250 },
+        { enemy: 'scout', count: 14, path: 'A', interval: 280 },
+        { enemy: 'ogre', count: 5, path: 'B', interval: 550 },
       ],
     },
     {
       type: 'boss',
       groups: [
-        { enemy: 'ogre', count: 6, path: 'A', interval: 600 },
-        { enemy: 'scout', count: 10, path: 'B', interval: 260 },
+        { enemy: 'ogre', count: 4, path: 'A', interval: 600 },
+        { enemy: 'scout', count: 8, path: 'B', interval: 300 },
         { enemy: 'boss', count: 1, path: 'B', interval: 0, delay: 2000 },
       ],
     },
     {
+      type: 'rush',
+      groups: [
+        { enemy: 'grunt', count: 16, path: 'A', interval: 250 },
+        { enemy: 'ogre', count: 6, path: 'B', interval: 500 },
+        { enemy: 'scout', count: 10, path: 'A', interval: 280 },
+      ],
+    },
+    {
       type: 'boss',
       groups: [
-        { enemy: 'ogre', count: 8, path: 'B', interval: 500 },
-        { enemy: 'grunt', count: 12, path: 'A', interval: 280 },
+        { enemy: 'ogre', count: 6, path: 'A', interval: 550 },
+        { enemy: 'scout', count: 8, path: 'B', interval: 300 },
+        { enemy: 'boss', count: 1, path: 'A', interval: 0, delay: 2000 },
+      ],
+    },
+    {
+      type: 'boss',
+      groups: [
+        { enemy: 'ogre', count: 8, path: 'B', interval: 450 },
+        { enemy: 'grunt', count: 12, path: 'A', interval: 300 },
         { enemy: 'boss', count: 3, path: 'A', interval: 1500, delay: 2000 },
       ],
     },

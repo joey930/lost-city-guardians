@@ -38,10 +38,18 @@ export class WaveManager {
       const delay = group.delay || 0;
       this.totalToSpawn += group.count;
 
+      // Apply stage enemy scaling
+      const scale = this.stageData.enemyScale || { hp: 1.0, speed: 1.0 };
+      const scaledData = {
+        ...enemyData,
+        hp: Math.round(enemyData.hp * scale.hp),
+        speed: Math.round(enemyData.speed * scale.speed),
+      };
+
       for (let i = 0; i < group.count; i++) {
         const spawnTime = delay + i * group.interval;
         const timer = this.scene.time.delayedCall(spawnTime, () => {
-          const enemy = new Enemy(this.scene, enemyData, path);
+          const enemy = new Enemy(this.scene, scaledData, path);
           this.enemies.push(enemy);
           this.totalSpawned++;
         });
