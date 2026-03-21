@@ -18,3 +18,44 @@ export function spendResources(resources, cost) {
 export function addResource(resources, type, amount) {
     resources[type] = Math.min(resources[type] + amount, resources.caps[type]);
 }
+
+export function updatePopulation(gameState, dt) {
+    const popTimer = gameState._popTimer || 0;
+    gameState._popTimer = popTimer + dt * gameState.gameSpeed;
+
+    if (gameState._popTimer >= 30) {
+        gameState._popTimer -= 30;
+
+        // Food consumption: 1 food per person
+        const foodNeeded = gameState.population.current;
+        if (gameState.resources.food >= foodNeeded) {
+            gameState.resources.food -= foodNeeded;
+
+            // Grow population if food > 50% capacity and room available
+            if (gameState.resources.food > gameState.resources.caps.food * 0.5
+                && gameState.population.current < gameState.population.max) {
+                gameState.population.current++;
+            }
+        } else {
+            // Starvation: population slowly decreases
+            gameState.resources.food = 0;
+            if (gameState.population.current > 1) {
+                gameState.population.current--;
+            }
+        }
+    }
+}
+
+export function checkVillageStage(gameState, VILLAGE_STAGES, showNotification) {
+    const stages = Object.values(VILLAGE_STAGES);
+    const builtCount = gameState.buildings.filter(b => b.built).length;
+
+    for (const stage of stages) {
+        if (stage.level > gameState.villageStage
+            && gameState.population.current >= stage.popReq
+            && builtCount >= stage.buildingReq) {
+            gameState.villageStage = stage.level;
+            showNotification(gameState, `마을이 ${stage.name}(으)로 발전했습니다!`, 5000);
+        }
+    }
+}

@@ -1,5 +1,5 @@
 import { CONFIG, TILE_TYPES, BUILDING_TYPES } from './config.js';
-import { canAfford, spendResources } from './resources.js';
+import { canAfford, spendResources, addResource } from './resources.js';
 import { getTile, revealTiles } from './map.js';
 import { screenToTile } from './camera.js';
 
@@ -172,6 +172,26 @@ export function updateBuildings(gameState, dt) {
                 const size = CONFIG.TILE_SIZE - 4;
                 building.sprite.clear();
                 building.sprite.rect(2, 2, size, size).fill({ color, alpha: 1.0 });
+
+                // Apply storage cap increase when building completes
+                if (building.type.capsIncrease && !building._capsApplied) {
+                    building._capsApplied = true;
+                    for (const key of Object.keys(gameState.resources.caps)) {
+                        gameState.resources.caps[key] += building.type.capsIncrease;
+                    }
+                }
+            }
+        }
+
+        // Resource production for built buildings
+        if (building.built && building.type.production) {
+            building.productionTimer = (building.productionTimer || 0) + dt * gameState.gameSpeed;
+            const interval = building.type.productionInterval || 10;
+            if (building.productionTimer >= interval) {
+                building.productionTimer -= interval;
+                for (const [resource, amount] of Object.entries(building.type.production)) {
+                    addResource(gameState.resources, resource, amount);
+                }
             }
         }
     }

@@ -1,11 +1,11 @@
-import { CONFIG } from './config.js';
+import { CONFIG, VILLAGE_STAGES } from './config.js';
 import { generateMap, createMapContainer, updateVisibleTiles } from './map.js';
 import { createInput, resetFrameInput } from './input.js';
 import { createCamera, updateCamera, applyCamera } from './camera.js';
-import { createResourceState } from './resources.js';
+import { createResourceState, updatePopulation, checkVillageStage } from './resources.js';
 import { handleBuildingInput, updateBuildings, placeStartingBuilding } from './buildings.js';
 import { createDayNightState, updateDayNight, createDayNightOverlay, updateDayNightOverlay } from './daynight.js';
-import { createUI, updateUI } from './ui.js';
+import { createUI, updateUI, showNotification } from './ui.js';
 
 const app = new PIXI.Application();
 
@@ -99,6 +99,11 @@ async function init() {
         // Building input and updates
         handleBuildingInput(gameState, app);
         updateBuildings(gameState, dt);
+
+        // Resource production is handled inside updateBuildings
+        // Population growth and village stage progression
+        updatePopulation(gameState, dt);
+        checkVillageStage(gameState, VILLAGE_STAGES, showNotification);
 
         // Viewport culling
         updateVisibleTiles(gameState.mapContainer, {
