@@ -191,6 +191,113 @@ export function generateMap(seed) {
 }
 
 /**
+ * Draw a detailed tile graphic based on tile type, with seeded variation.
+ */
+function drawTileGraphic(tileType, tx, ty, size) {
+    const gfx = new PIXI.Graphics();
+    const rand = seededRandom(tx * 1000 + ty);
+
+    if (tileType === TILE_TYPES.GRASS) {
+        // Base green with slight color variation
+        const variation = Math.floor(rand() * 0x20) - 0x10;
+        const r = Math.max(0, Math.min(255, 0x4a + variation));
+        const g = Math.max(0, Math.min(255, 0x8c + variation));
+        const b = Math.max(0, Math.min(255, 0x2a + variation));
+        const baseColor = (r << 16) | (g << 8) | b;
+        gfx.rect(0, 0, size, size).fill(baseColor);
+
+        // Grass blade dots (3-5 darker green dots)
+        const dotCount = 3 + Math.floor(rand() * 3);
+        for (let i = 0; i < dotCount; i++) {
+            const dx = 3 + rand() * (size - 6);
+            const dy = 3 + rand() * (size - 6);
+            const dotSize = 1 + rand() * 1.5;
+            gfx.circle(dx, dy, dotSize).fill(0x3a7c1a);
+        }
+    } else if (tileType === TILE_TYPES.FOREST) {
+        // Dark green base
+        gfx.rect(0, 0, size, size).fill(0x2d5a1b);
+
+        // Tree trunk (brown line from bottom-center, slight offset)
+        const offsetX = (rand() - 0.5) * 6;
+        const offsetY = (rand() - 0.5) * 4;
+        const cx = size / 2 + offsetX;
+        const trunkBottom = size - 4 + offsetY;
+        const trunkTop = trunkBottom - 8;
+        gfx.moveTo(cx, trunkBottom).lineTo(cx, trunkTop)
+            .stroke({ width: 2, color: 0x5C3A1E });
+
+        // Canopy — pick between circle and triangle randomly
+        const isDarkVariant = rand() < 0.3;
+        const canopyColor = isDarkVariant ? 0x1a4a0e : 0x2e7d18;
+        if (rand() < 0.5) {
+            // Circle canopy
+            gfx.circle(cx, trunkTop - 3, 8).fill(canopyColor);
+        } else {
+            // Triangle canopy
+            gfx.moveTo(cx, trunkTop - 10)
+                .lineTo(cx - 7, trunkTop + 2)
+                .lineTo(cx + 7, trunkTop + 2)
+                .closePath().fill(canopyColor);
+        }
+    } else if (tileType === TILE_TYPES.ROCK) {
+        // Gray base
+        gfx.rect(0, 0, size, size).fill(0x808080);
+
+        // 2-3 small stone shapes
+        const stoneCount = 2 + Math.floor(rand() * 2);
+        for (let i = 0; i < stoneCount; i++) {
+            const sx = 6 + rand() * (size - 14);
+            const sy = 6 + rand() * (size - 14);
+            const sw = 4 + rand() * 6;
+            const sh = 3 + rand() * 5;
+            const stoneGray = 0x606060 + Math.floor(rand() * 0x40);
+            // Irregular stone — use rounded rect approximation
+            gfx.roundRect(sx, sy, sw, sh, 2).fill(stoneGray);
+            // Small shadow beneath
+            gfx.rect(sx + 1, sy + sh, sw - 2, 1).fill(0x505050);
+        }
+    } else if (tileType === TILE_TYPES.WATER) {
+        // Blue base
+        gfx.rect(0, 0, size, size).fill(0x2980b9);
+
+        // 2-3 wavy ripple lines in lighter blue
+        const rippleCount = 2 + Math.floor(rand() * 2);
+        for (let i = 0; i < rippleCount; i++) {
+            const ry = 6 + (i * size) / (rippleCount + 1) + rand() * 4;
+            gfx.moveTo(3, ry);
+            gfx.quadraticCurveTo(size * 0.25, ry - 2, size * 0.5, ry);
+            gfx.quadraticCurveTo(size * 0.75, ry + 2, size - 3, ry);
+            gfx.stroke({ width: 1, color: 0x3498db, alpha: 0.7 });
+        }
+        // Shimmer streak
+        const shimmerY = 4 + rand() * (size - 8);
+        gfx.moveTo(size * 0.3, shimmerY).lineTo(size * 0.6, shimmerY)
+            .stroke({ width: 1, color: 0x5DADE2, alpha: 0.5 });
+    } else if (tileType === TILE_TYPES.MOUNTAIN) {
+        // Dark gray base
+        gfx.rect(0, 0, size, size).fill(0x5a5a5a);
+
+        // Mountain triangle peak
+        const peakX = size / 2 + (rand() - 0.5) * 4;
+        gfx.moveTo(peakX, 4)
+            .lineTo(size - 4, size - 4)
+            .lineTo(4, size - 4)
+            .closePath().fill(0x7a7a7a);
+
+        // Snow cap on some mountains
+        if (rand() < 0.5) {
+            gfx.moveTo(peakX, 4)
+                .lineTo(peakX + 5, 12)
+                .lineTo(peakX - 5, 12)
+                .closePath().fill(0xEEEEEE);
+        }
+    }
+
+    return gfx;
+}
+
+/**
  * Creates a PIXI.Container with colored rectangles for each tile.
  * Adds a fog overlay on unrevealed tiles.
  */
@@ -208,11 +315,9 @@ export function createMapContainer(app, mapData) {
         mapContainer._fogGraphics[y] = [];
         for (let x = 0; x < MAP_WIDTH; x++) {
             const tile = mapData[y][x];
-            const color = TILE_COLORS[tile.type];
 
             // Tile graphic
-            const tileGfx = new PIXI.Graphics();
-            tileGfx.rect(0, 0, TILE_SIZE, TILE_SIZE).fill(color);
+            const tileGfx = drawTileGraphic(tile.type, x, y, TILE_SIZE);
             tileGfx.x = x * TILE_SIZE;
             tileGfx.y = y * TILE_SIZE;
             mapContainer.addChild(tileGfx);

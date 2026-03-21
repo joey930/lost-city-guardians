@@ -10,16 +10,67 @@ const MAP_CENTER_X = Math.floor(CONFIG.MAP_WIDTH / 2) * CONFIG.TILE_SIZE;
 const MAP_CENTER_Y = Math.floor(CONFIG.MAP_HEIGHT / 2) * CONFIG.TILE_SIZE;
 
 /**
+ * Draw a detailed unit sprite based on unit type.
+ */
+function drawUnitSprite(unitTypeKey) {
+    const g = new PIXI.Graphics();
+
+    if (unitTypeKey === 'MILITIA') {
+        // Head
+        g.circle(0, -5, 3).fill(0xDEB887);
+        // Body
+        g.rect(-2, -2, 4, 6).fill(0x800000);
+        // Shield (left)
+        g.circle(-4, 0, 3).fill(0x8B4513);
+        g.circle(-4, 0, 2).fill(0xA0522D);
+        // Sword (right)
+        g.moveTo(4, -2).lineTo(7, 3).stroke({ width: 1.5, color: 0xCCCCCC });
+        // Legs
+        g.moveTo(-1, 4).lineTo(-2, 7).stroke({ width: 1, color: 0x600000 });
+        g.moveTo(1, 4).lineTo(2, 7).stroke({ width: 1, color: 0x600000 });
+    } else if (unitTypeKey === 'ARCHER') {
+        // Head
+        g.circle(0, -5, 3).fill(0xDEB887);
+        // Body
+        g.rect(-2, -2, 4, 6).fill(0x228B22);
+        // Bow (arc on right side)
+        g.arc(4, 0, 5, -Math.PI / 2, Math.PI / 2, false)
+            .stroke({ width: 1.5, color: 0x8B6914 });
+        // Bowstring
+        g.moveTo(4, -5).lineTo(4, 5).stroke({ width: 0.5, color: 0xCCCCCC });
+        // Legs
+        g.moveTo(-1, 4).lineTo(-2, 7).stroke({ width: 1, color: 0x1a6e1a });
+        g.moveTo(1, 4).lineTo(2, 7).stroke({ width: 1, color: 0x1a6e1a });
+    } else if (unitTypeKey === 'CAVALRY') {
+        // Horse body (oval)
+        g.ellipse(0, 2, 7, 4).fill(0x8B4513);
+        // Horse legs
+        g.moveTo(-4, 6).lineTo(-5, 9).stroke({ width: 1, color: 0x6B3410 });
+        g.moveTo(4, 6).lineTo(5, 9).stroke({ width: 1, color: 0x6B3410 });
+        // Rider head
+        g.circle(0, -5, 2.5).fill(0xDEB887);
+        // Rider body
+        g.rect(-1.5, -3, 3, 5).fill(0xD2691E);
+        // Lance
+        g.moveTo(3, -4).lineTo(9, -8).stroke({ width: 1.5, color: 0x8B6914 });
+    } else {
+        // Fallback circle
+        const color = UNIT_COLORS[unitTypeKey] || 0xFFFFFF;
+        g.circle(0, 0, 6).fill(color);
+    }
+
+    return g;
+}
+
+/**
  * Spawns a unit at the given pixel position.
  */
 export function spawnUnit(gameState, unitTypeKey, x, y) {
     const type = UNIT_TYPES[unitTypeKey];
     if (!type) return null;
 
-    // Create colored circle sprite
-    const color = UNIT_COLORS[unitTypeKey] || 0xFFFFFF;
-    const sprite = new PIXI.Graphics();
-    sprite.circle(0, 0, 6).fill({ color });
+    // Create detailed unit sprite
+    const sprite = drawUnitSprite(unitTypeKey);
     sprite.x = x;
     sprite.y = y;
 
