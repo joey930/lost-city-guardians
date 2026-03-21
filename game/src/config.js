@@ -1,16 +1,16 @@
-export const GAME_WIDTH = 1024;
-export const GAME_HEIGHT = 768;
+export const GAME_WIDTH = 1440;
+export const GAME_HEIGHT = 900;
 
 export const TILE_SIZE = 64;
-export const MAP_COLS = 16;
-export const MAP_ROWS = 10;
+export const MAP_COLS = 22; // 1440 / 64 ≈ 22
+export const MAP_ROWS = 12; // 770 / 64 ≈ 12
 
-export const UI_HEIGHT = 128;
+export const UI_HEIGHT = 130;
 export const MAP_HEIGHT = GAME_HEIGHT - UI_HEIGHT;
 
-export const MAP_WIDTH = 1024;
-export const MAP_WIDE_WIDTH = 1280; // wider maps for later stages
-export const MAP_AREA_HEIGHT = 640;
+export const MAP_WIDTH = 1440;
+export const MAP_WIDE_WIDTH = 1800; // wider maps for later stages
+export const MAP_AREA_HEIGHT = GAME_HEIGHT - UI_HEIGHT; // 770px playable area
 
 export const COLORS = {
   BG: 0x1a0e2e,
