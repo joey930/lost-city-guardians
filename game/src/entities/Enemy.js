@@ -21,19 +21,26 @@ export class Enemy {
     this.shadow = scene.add.ellipse(startX, startY + 10, 20, 6, 0x000000, 0.3).setDepth(9);
 
     // Sprite
-    const textureKey = `enemy_${data.emoji === '👤' ? 'grunt' : data.emoji === '🏃' ? 'scout' : data.emoji === '👹' ? 'ogre' : 'boss'}`;
-    let spriteW, spriteH;
-    if (data.emoji === '👤') { spriteW = 40; spriteH = 48; }
-    else if (data.emoji === '🏃') { spriteW = 32; spriteH = 36; }
-    else if (data.emoji === '👹') { spriteW = 52; spriteH = 56; }
-    else { spriteW = 60; spriteH = 64; }
+    const typeMap = {
+      '👤': 'grunt', '🏃': 'scout', '🛡️': 'shielder', '🗡️': 'assassin',
+      '💚': 'healer', '👹': 'ogre', '🔮': 'mage', '🐗': 'charger',
+      '⚔️': 'elite', '💀': 'boss',
+    };
+    const enemyType = typeMap[data.emoji] || 'grunt';
+    const textureKey = `enemy_${enemyType}`;
+    const sizeMap = {
+      grunt: [40, 48], scout: [32, 36], shielder: [40, 48], assassin: [32, 40],
+      healer: [36, 44], ogre: [52, 56], mage: [38, 46], charger: [44, 40],
+      elite: [44, 52], boss: [60, 64],
+    };
+    const [spriteW, spriteH] = sizeMap[enemyType] || [40, 48];
     this.sprite = scene.add.image(startX, startY, textureKey)
       .setDisplaySize(spriteW, spriteH).setDepth(10);
     this.sprite.texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
 
     // Purple aura particles (for grunts — Neverseen agents)
     this.auraParticles = [];
-    if (data.emoji === '👤' || data.emoji === '💀') {
+    if (data.emoji === '👤' || data.emoji === '💀' || data.emoji === '⚔️') {
       for (let i = 0; i < 3; i++) {
         const p = scene.add.circle(startX, startY, 3, 0x8833cc, 0).setDepth(9);
         this.auraParticles.push(p);
@@ -41,11 +48,28 @@ export class Enemy {
       this.auraTimer = 0;
     }
 
+    // Stealth (assassin/elite visual)
+    this.isStealth = !!data.stealth;
+    this.stealthAlpha = this.isStealth ? 0.4 : 1;
+
+    // Healer ability
+    this.isHealer = !!data.healNearby;
+    this.healAmount = data.healAmount || 0;
+    this.healRange = data.healRange || 0;
+    this.healTimer = 0;
+
+    // Charger speed boost
+    this.isCharger = (enemyType === 'charger');
+    this.chargerBoostTimer = this.isCharger ? 3000 : 0;
+    if (this.isCharger) {
+      this.speed = this.baseSpeed * 1.5;
+    }
+
     // Spawn animation
     this.sprite.setAlpha(0).setScale(0.3);
     scene.tweens.add({
       targets: this.sprite,
-      alpha: 1, scaleX: 1, scaleY: 1,
+      alpha: this.stealthAlpha, scaleX: 1, scaleY: 1,
       duration: 300, ease: 'Back.easeOut',
     });
 
@@ -116,6 +140,61 @@ export class Enemy {
       }
     }
 
+    // ── Charger speed decay ──
+    if (this.isCharger && this.chargerBoostTimer > 0) {
+      this.chargerBoostTimer -= delta;
+      if (this.chargerBoostTimer <= 0) {
+        this.chargerBoostTimer = 0;
+        this.speed = this.baseSpeed;
+      } else {
+        const t = this.chargerBoostTimer / 3000;
+        this.speed = this.baseSpeed * (1 + 0.5 * t);
+      }
+    }
+
+    // ── Stealth visual ──
+    if (this.isStealth) {
+      this.sprite.setAlpha(this.stealthAlpha);
+    }
+
+    // ── Healer: heal nearby allies every 2 seconds ──
+    if (this.isHealer && this.scene && this.scene.enemies) {
+      this.healTimer += delta;
+      if (this.healTimer >= 2000) {
+        this.healTimer = 0;
+        let healed = false;
+        for (const ally of this.scene.enemies) {
+          if (ally === this || !ally.alive || ally.reachedBase) continue;
+          const adx = ally.x - this.x;
+          const ady = ally.y - this.y;
+          const adist = Math.sqrt(adx * adx + ady * ady);
+          if (adist <= this.healRange && ally.hp < ally.maxHp) {
+            ally.hp = Math.min(ally.maxHp, ally.hp + this.healAmount);
+            healed = true;
+            // Green + popup on healed ally
+            const healText = this.scene.add.text(ally.x, ally.y - 20, `+${this.healAmount}`, {
+              fontSize: '10px', color: '#44ff66', fontFamily: 'sans-serif',
+              stroke: '#003300', strokeThickness: 2,
+            }).setOrigin(0.5).setDepth(20);
+            this.scene.tweens.add({
+              targets: healText,
+              y: healText.y - 20, alpha: 0,
+              duration: 600, ease: 'Power2',
+              onComplete: () => healText.destroy(),
+            });
+            // Green particle on ally
+            const gp = this.scene.add.circle(ally.x + (Math.random() - 0.5) * 10, ally.y, 3, 0x44ff66, 0.6).setDepth(15);
+            this.scene.tweens.add({
+              targets: gp,
+              y: gp.y - 15, alpha: 0, scaleX: 0.2, scaleY: 0.2,
+              duration: 500,
+              onComplete: () => gp.destroy(),
+            });
+          }
+        }
+      }
+    }
+
     this.updateHpBar();
   }
 
@@ -136,9 +215,11 @@ export class Enemy {
     this.hp -= amount;
 
     // Hit flash
+    const restoreAlpha = this.isStealth ? this.stealthAlpha : 1;
     this.scene.tweens.add({
       targets: this.sprite,
-      alpha: 0.4, duration: 60, yoyo: true,
+      alpha: 0.2, duration: 60, yoyo: true,
+      onComplete: () => { if (this.alive) this.sprite.setAlpha(restoreAlpha); },
     });
 
     if (this.hp <= 0) {

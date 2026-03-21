@@ -724,14 +724,14 @@ export const STAGE_6 = {
     {
       type: 'rush',
       groups: [
-        { enemy: 'grunt', count: 10, path: 'A', interval: 450 },
-        { enemy: 'scout', count: 6, path: 'B', interval: 400 },
+        { enemy: 'grunt', count: 8, path: 'A', interval: 450 },
+        { enemy: 'shielder', count: 3, path: 'B', interval: 900 },
       ],
     },
     {
       type: 'normal',
       groups: [
-        { enemy: 'ogre', count: 2, path: 'A', interval: 1000 },
+        { enemy: 'shielder', count: 4, path: 'A', interval: 800 },
         { enemy: 'grunt', count: 6, path: 'B', interval: 550 },
         { enemy: 'scout', count: 5, path: 'A', interval: 450 },
       ],
@@ -739,30 +739,31 @@ export const STAGE_6 = {
     {
       type: 'rush',
       groups: [
-        { enemy: 'scout', count: 8, path: 'A', interval: 350 },
-        { enemy: 'ogre', count: 3, path: 'B', interval: 800 },
+        { enemy: 'assassin', count: 4, path: 'A', interval: 500 },
+        { enemy: 'scout', count: 6, path: 'B', interval: 400 },
       ],
     },
     {
       type: 'normal',
       groups: [
-        { enemy: 'grunt', count: 8, path: 'A', interval: 500 },
-        { enemy: 'ogre', count: 3, path: 'B', interval: 900 },
-        { enemy: 'scout', count: 5, path: 'A', interval: 400 },
+        { enemy: 'shielder', count: 4, path: 'A', interval: 700 },
+        { enemy: 'assassin', count: 3, path: 'B', interval: 600 },
+        { enemy: 'grunt', count: 6, path: 'A', interval: 500 },
       ],
     },
     {
       type: 'rush',
       groups: [
-        { enemy: 'ogre', count: 4, path: 'A', interval: 700 },
-        { enemy: 'grunt', count: 8, path: 'B', interval: 400 },
+        { enemy: 'ogre', count: 3, path: 'A', interval: 700 },
+        { enemy: 'shielder', count: 4, path: 'B', interval: 600 },
+        { enemy: 'assassin', count: 3, path: 'A', interval: 500 },
       ],
     },
     {
       type: 'boss',
       groups: [
-        { enemy: 'ogre', count: 3, path: 'B', interval: 800 },
-        { enemy: 'scout', count: 6, path: 'A', interval: 350 },
+        { enemy: 'shielder', count: 4, path: 'B', interval: 700 },
+        { enemy: 'assassin', count: 4, path: 'A', interval: 500 },
         { enemy: 'boss', count: 1, path: 'A', interval: 0, delay: 3000 },
       ],
     },
@@ -847,51 +848,53 @@ export const STAGE_7 = {
     {
       type: 'normal',
       groups: [
-        { enemy: 'grunt', count: 8, path: 'A', interval: 550 },
-        { enemy: 'ogre', count: 2, path: 'B', interval: 1000 },
+        { enemy: 'grunt', count: 6, path: 'A', interval: 550 },
+        { enemy: 'shielder', count: 3, path: 'B', interval: 800 },
       ],
     },
     {
       type: 'normal',
       groups: [
-        { enemy: 'ogre', count: 4, path: 'A', interval: 800 },
+        { enemy: 'assassin', count: 5, path: 'A', interval: 500 },
         { enemy: 'scout', count: 6, path: 'B', interval: 400 },
       ],
     },
     {
       type: 'rush',
       groups: [
-        { enemy: 'grunt', count: 10, path: 'A', interval: 400 },
-        { enemy: 'ogre', count: 3, path: 'B', interval: 700 },
+        { enemy: 'grunt', count: 8, path: 'A', interval: 400 },
+        { enemy: 'shielder', count: 4, path: 'B', interval: 700 },
+        { enemy: 'assassin', count: 3, path: 'A', interval: 550 },
       ],
     },
     {
       type: 'normal',
       groups: [
-        { enemy: 'ogre', count: 5, path: 'A', interval: 700 },
-        { enemy: 'scout', count: 8, path: 'B', interval: 350 },
+        { enemy: 'ogre', count: 3, path: 'A', interval: 700 },
+        { enemy: 'shielder', count: 5, path: 'B', interval: 600 },
+        { enemy: 'assassin', count: 4, path: 'A', interval: 500 },
       ],
     },
     {
       type: 'rush',
       groups: [
-        { enemy: 'grunt', count: 10, path: 'A', interval: 350 },
-        { enemy: 'ogre', count: 4, path: 'B', interval: 650 },
-        { enemy: 'scout', count: 6, path: 'A', interval: 350 },
+        { enemy: 'assassin', count: 6, path: 'A', interval: 400 },
+        { enemy: 'scout', count: 8, path: 'B', interval: 350 },
       ],
     },
     {
       type: 'normal',
       groups: [
-        { enemy: 'ogre', count: 5, path: 'A', interval: 650 },
+        { enemy: 'shielder', count: 6, path: 'A', interval: 600 },
         { enemy: 'grunt', count: 8, path: 'B', interval: 400 },
+        { enemy: 'assassin', count: 4, path: 'A', interval: 500 },
       ],
     },
     {
       type: 'boss',
       groups: [
-        { enemy: 'ogre', count: 4, path: 'A', interval: 700 },
-        { enemy: 'scout', count: 6, path: 'B', interval: 350 },
+        { enemy: 'shielder', count: 5, path: 'A', interval: 600 },
+        { enemy: 'assassin', count: 5, path: 'B', interval: 450 },
         { enemy: 'boss', count: 2, path: 'A', interval: 2500, delay: 3000 },
       ],
     },
@@ -981,53 +984,56 @@ export const STAGE_8 = {
     {
       type: 'normal',
       groups: [
-        { enemy: 'grunt', count: 8, path: 'A', interval: 500 },
-        { enemy: 'scout', count: 5, path: 'B', interval: 450 },
+        { enemy: 'grunt', count: 6, path: 'A', interval: 500 },
+        { enemy: 'healer', count: 2, path: 'B', interval: 1000 },
       ],
     },
     {
       type: 'rush',
       groups: [
-        { enemy: 'grunt', count: 10, path: 'A', interval: 400 },
-        { enemy: 'ogre', count: 3, path: 'B', interval: 800 },
-      ],
-    },
-    {
-      type: 'rush',
-      groups: [
-        { enemy: 'scout', count: 10, path: 'A', interval: 350 },
-        { enemy: 'ogre', count: 3, path: 'B', interval: 700 },
-        { enemy: 'grunt', count: 5, path: 'A', interval: 500 },
+        { enemy: 'shielder', count: 4, path: 'A', interval: 600 },
+        { enemy: 'healer', count: 2, path: 'B', interval: 800 },
+        { enemy: 'grunt', count: 6, path: 'A', interval: 450 },
       ],
     },
     {
       type: 'normal',
       groups: [
-        { enemy: 'ogre', count: 5, path: 'A', interval: 700 },
-        { enemy: 'grunt', count: 8, path: 'B', interval: 400 },
-        { enemy: 'scout', count: 6, path: 'A', interval: 400 },
+        { enemy: 'mage', count: 3, path: 'A', interval: 700 },
+        { enemy: 'shielder', count: 4, path: 'B', interval: 600 },
+        { enemy: 'scout', count: 5, path: 'A', interval: 400 },
       ],
     },
     {
       type: 'rush',
       groups: [
-        { enemy: 'grunt', count: 12, path: 'A', interval: 350 },
-        { enemy: 'scout', count: 8, path: 'B', interval: 300 },
-        { enemy: 'ogre', count: 4, path: 'A', interval: 650 },
+        { enemy: 'assassin', count: 5, path: 'A', interval: 450 },
+        { enemy: 'mage', count: 3, path: 'B', interval: 650 },
+        { enemy: 'healer', count: 2, path: 'A', interval: 800 },
       ],
     },
     {
       type: 'normal',
       groups: [
-        { enemy: 'ogre', count: 5, path: 'A', interval: 600 },
-        { enemy: 'grunt', count: 10, path: 'B', interval: 350 },
+        { enemy: 'ogre', count: 3, path: 'A', interval: 700 },
+        { enemy: 'healer', count: 3, path: 'B', interval: 700 },
+        { enemy: 'mage', count: 3, path: 'A', interval: 600 },
+      ],
+    },
+    {
+      type: 'rush',
+      groups: [
+        { enemy: 'shielder', count: 5, path: 'A', interval: 500 },
+        { enemy: 'mage', count: 4, path: 'B', interval: 550 },
+        { enemy: 'assassin', count: 4, path: 'A', interval: 450 },
       ],
     },
     {
       type: 'boss',
       groups: [
-        { enemy: 'ogre', count: 4, path: 'B', interval: 700 },
-        { enemy: 'scout', count: 6, path: 'A', interval: 350 },
+        { enemy: 'healer', count: 3, path: 'B', interval: 700 },
+        { enemy: 'mage', count: 3, path: 'A', interval: 600 },
+        { enemy: 'shielder', count: 4, path: 'B', interval: 550 },
         { enemy: 'boss', count: 2, path: 'A', interval: 2000, delay: 2500 },
       ],
     },
@@ -1129,53 +1135,56 @@ export const STAGE_9 = {
     {
       type: 'normal',
       groups: [
-        { enemy: 'grunt', count: 10, path: 'A', interval: 500 },
-        { enemy: 'scout', count: 6, path: 'B', interval: 400 },
+        { enemy: 'grunt', count: 8, path: 'A', interval: 500 },
+        { enemy: 'mage', count: 3, path: 'B', interval: 650 },
+        { enemy: 'healer', count: 2, path: 'A', interval: 800 },
       ],
     },
     {
       type: 'rush',
       groups: [
-        { enemy: 'scout', count: 10, path: 'A', interval: 300 },
-        { enemy: 'ogre', count: 4, path: 'B', interval: 650 },
+        { enemy: 'assassin', count: 6, path: 'A', interval: 400 },
+        { enemy: 'shielder', count: 4, path: 'B', interval: 600 },
       ],
     },
     {
       type: 'normal',
       groups: [
-        { enemy: 'ogre', count: 5, path: 'A', interval: 650 },
-        { enemy: 'grunt', count: 10, path: 'B', interval: 400 },
-        { enemy: 'scout', count: 6, path: 'A', interval: 350 },
+        { enemy: 'ogre', count: 4, path: 'A', interval: 650 },
+        { enemy: 'healer', count: 3, path: 'B', interval: 700 },
+        { enemy: 'mage', count: 4, path: 'A', interval: 550 },
       ],
     },
     {
       type: 'rush',
       groups: [
-        { enemy: 'grunt', count: 14, path: 'A', interval: 300 },
-        { enemy: 'ogre', count: 5, path: 'B', interval: 550 },
+        { enemy: 'shielder', count: 5, path: 'A', interval: 500 },
+        { enemy: 'assassin', count: 5, path: 'B', interval: 450 },
+        { enemy: 'healer', count: 2, path: 'A', interval: 800 },
       ],
     },
     {
       type: 'boss',
       groups: [
-        { enemy: 'ogre', count: 4, path: 'A', interval: 600 },
-        { enemy: 'scout', count: 8, path: 'B', interval: 300 },
+        { enemy: 'mage', count: 4, path: 'A', interval: 550 },
+        { enemy: 'healer', count: 3, path: 'B', interval: 600 },
         { enemy: 'boss', count: 1, path: 'A', interval: 0, delay: 2500 },
       ],
     },
     {
       type: 'rush',
       groups: [
-        { enemy: 'grunt', count: 16, path: 'A', interval: 250 },
-        { enemy: 'scout', count: 10, path: 'B', interval: 280 },
-        { enemy: 'ogre', count: 5, path: 'A', interval: 500 },
+        { enemy: 'grunt', count: 10, path: 'A', interval: 300 },
+        { enemy: 'shielder', count: 5, path: 'B', interval: 500 },
+        { enemy: 'mage', count: 4, path: 'A', interval: 500 },
       ],
     },
     {
       type: 'boss',
       groups: [
-        { enemy: 'ogre', count: 6, path: 'B', interval: 550 },
-        { enemy: 'scout', count: 8, path: 'A', interval: 300 },
+        { enemy: 'ogre', count: 4, path: 'B', interval: 550 },
+        { enemy: 'healer', count: 3, path: 'A', interval: 600 },
+        { enemy: 'mage', count: 3, path: 'B', interval: 550 },
         { enemy: 'boss', count: 2, path: 'A', interval: 1800, delay: 2000 },
       ],
     },
@@ -1283,54 +1292,58 @@ export const STAGE_10 = {
     {
       type: 'rush',
       groups: [
-        { enemy: 'grunt', count: 12, path: 'A', interval: 400 },
-        { enemy: 'scout', count: 8, path: 'B', interval: 350 },
+        { enemy: 'grunt', count: 8, path: 'A', interval: 400 },
+        { enemy: 'mage', count: 4, path: 'B', interval: 550 },
+        { enemy: 'healer', count: 3, path: 'A', interval: 650 },
       ],
     },
     {
       type: 'normal',
       groups: [
-        { enemy: 'ogre', count: 5, path: 'A', interval: 650 },
-        { enemy: 'grunt', count: 10, path: 'B', interval: 400 },
-        { enemy: 'scout', count: 6, path: 'A', interval: 350 },
+        { enemy: 'shielder', count: 5, path: 'A', interval: 550 },
+        { enemy: 'assassin', count: 5, path: 'B', interval: 450 },
+        { enemy: 'healer', count: 2, path: 'A', interval: 700 },
       ],
     },
     {
       type: 'rush',
       groups: [
-        { enemy: 'scout', count: 14, path: 'A', interval: 280 },
-        { enemy: 'ogre', count: 5, path: 'B', interval: 550 },
+        { enemy: 'assassin', count: 8, path: 'A', interval: 350 },
+        { enemy: 'mage', count: 5, path: 'B', interval: 500 },
       ],
     },
     {
       type: 'boss',
       groups: [
         { enemy: 'ogre', count: 4, path: 'A', interval: 600 },
-        { enemy: 'scout', count: 8, path: 'B', interval: 300 },
+        { enemy: 'healer', count: 3, path: 'B', interval: 600 },
+        { enemy: 'mage', count: 3, path: 'A', interval: 550 },
         { enemy: 'boss', count: 1, path: 'B', interval: 0, delay: 2000 },
       ],
     },
     {
       type: 'rush',
       groups: [
-        { enemy: 'grunt', count: 16, path: 'A', interval: 250 },
-        { enemy: 'ogre', count: 6, path: 'B', interval: 500 },
-        { enemy: 'scout', count: 10, path: 'A', interval: 280 },
+        { enemy: 'shielder', count: 6, path: 'A', interval: 400 },
+        { enemy: 'assassin', count: 6, path: 'B', interval: 400 },
+        { enemy: 'mage', count: 4, path: 'A', interval: 500 },
       ],
     },
     {
       type: 'boss',
       groups: [
-        { enemy: 'ogre', count: 6, path: 'A', interval: 550 },
-        { enemy: 'scout', count: 8, path: 'B', interval: 300 },
+        { enemy: 'ogre', count: 5, path: 'A', interval: 500 },
+        { enemy: 'healer', count: 3, path: 'B', interval: 600 },
+        { enemy: 'shielder', count: 4, path: 'A', interval: 550 },
         { enemy: 'boss', count: 1, path: 'A', interval: 0, delay: 2000 },
       ],
     },
     {
       type: 'boss',
       groups: [
-        { enemy: 'ogre', count: 8, path: 'B', interval: 450 },
-        { enemy: 'grunt', count: 12, path: 'A', interval: 300 },
+        { enemy: 'ogre', count: 6, path: 'B', interval: 450 },
+        { enemy: 'mage', count: 5, path: 'A', interval: 500 },
+        { enemy: 'healer', count: 3, path: 'B', interval: 600 },
         { enemy: 'boss', count: 3, path: 'A', interval: 1500, delay: 2000 },
       ],
     },
@@ -1441,52 +1454,57 @@ export const STAGE_11 = {
     {
       type: 'normal',
       groups: [
-        { enemy: 'grunt', count: 8, path: 'A', interval: 600 },
-        { enemy: 'scout', count: 5, path: 'B', interval: 500 },
+        { enemy: 'charger', count: 4, path: 'A', interval: 500 },
+        { enemy: 'grunt', count: 6, path: 'B', interval: 500 },
       ],
     },
     {
       type: 'rush',
       groups: [
-        { enemy: 'scout', count: 10, path: 'A', interval: 400 },
-        { enemy: 'grunt', count: 6, path: 'B', interval: 550 },
+        { enemy: 'charger', count: 5, path: 'A', interval: 450 },
+        { enemy: 'assassin', count: 4, path: 'B', interval: 500 },
+        { enemy: 'scout', count: 6, path: 'A', interval: 400 },
       ],
     },
     {
       type: 'normal',
       groups: [
-        { enemy: 'ogre', count: 4, path: 'A', interval: 800 },
-        { enemy: 'scout', count: 8, path: 'B', interval: 400 },
+        { enemy: 'shielder', count: 5, path: 'A', interval: 550 },
+        { enemy: 'healer', count: 3, path: 'B', interval: 650 },
+        { enemy: 'mage', count: 3, path: 'A', interval: 600 },
       ],
     },
     {
       type: 'rush',
       groups: [
-        { enemy: 'grunt', count: 10, path: 'A', interval: 400 },
-        { enemy: 'scout', count: 10, path: 'B', interval: 350 },
-        { enemy: 'ogre', count: 3, path: 'A', interval: 700 },
+        { enemy: 'charger', count: 6, path: 'A', interval: 400 },
+        { enemy: 'mage', count: 4, path: 'B', interval: 500 },
+        { enemy: 'healer', count: 2, path: 'A', interval: 700 },
       ],
     },
     {
       type: 'normal',
       groups: [
-        { enemy: 'ogre', count: 5, path: 'B', interval: 650 },
-        { enemy: 'grunt', count: 8, path: 'A', interval: 500 },
+        { enemy: 'ogre', count: 4, path: 'B', interval: 600 },
+        { enemy: 'shielder', count: 5, path: 'A', interval: 500 },
+        { enemy: 'charger', count: 4, path: 'B', interval: 450 },
       ],
     },
     {
       type: 'boss',
       groups: [
-        { enemy: 'ogre', count: 4, path: 'A', interval: 600 },
-        { enemy: 'scout', count: 8, path: 'B', interval: 350 },
+        { enemy: 'charger', count: 5, path: 'A', interval: 400 },
+        { enemy: 'healer', count: 3, path: 'B', interval: 600 },
+        { enemy: 'mage', count: 3, path: 'A', interval: 550 },
         { enemy: 'boss', count: 2, path: 'A', interval: 2000, delay: 3000 },
       ],
     },
     {
       type: 'boss',
       groups: [
-        { enemy: 'grunt', count: 12, path: 'B', interval: 350 },
-        { enemy: 'ogre', count: 6, path: 'A', interval: 550 },
+        { enemy: 'ogre', count: 4, path: 'B', interval: 500 },
+        { enemy: 'charger', count: 6, path: 'A', interval: 400 },
+        { enemy: 'assassin', count: 5, path: 'B', interval: 450 },
         { enemy: 'boss', count: 2, path: 'B', interval: 1500, delay: 2000 },
       ],
     },
@@ -1594,52 +1612,57 @@ export const STAGE_12 = {
     {
       type: 'rush',
       groups: [
-        { enemy: 'scout', count: 12, path: 'A', interval: 350 },
-        { enemy: 'grunt', count: 6, path: 'B', interval: 500 },
+        { enemy: 'charger', count: 5, path: 'A', interval: 400 },
+        { enemy: 'scout', count: 8, path: 'B', interval: 350 },
       ],
     },
     {
       type: 'normal',
       groups: [
-        { enemy: 'ogre', count: 4, path: 'B', interval: 700 },
-        { enemy: 'grunt', count: 8, path: 'A', interval: 450 },
-        { enemy: 'scout', count: 6, path: 'B', interval: 400 },
+        { enemy: 'shielder', count: 5, path: 'B', interval: 550 },
+        { enemy: 'mage', count: 4, path: 'A', interval: 500 },
+        { enemy: 'healer', count: 2, path: 'B', interval: 700 },
       ],
     },
     {
       type: 'rush',
       groups: [
-        { enemy: 'scout', count: 14, path: 'A', interval: 300 },
-        { enemy: 'ogre', count: 3, path: 'B', interval: 600 },
+        { enemy: 'assassin', count: 6, path: 'A', interval: 380 },
+        { enemy: 'charger', count: 5, path: 'B', interval: 420 },
+        { enemy: 'grunt', count: 6, path: 'A', interval: 400 },
       ],
     },
     {
       type: 'normal',
       groups: [
-        { enemy: 'ogre', count: 6, path: 'A', interval: 550 },
-        { enemy: 'grunt', count: 10, path: 'B', interval: 400 },
+        { enemy: 'ogre', count: 4, path: 'A', interval: 550 },
+        { enemy: 'healer', count: 3, path: 'B', interval: 600 },
+        { enemy: 'mage', count: 4, path: 'A', interval: 500 },
       ],
     },
     {
       type: 'rush',
       groups: [
-        { enemy: 'grunt', count: 12, path: 'A', interval: 350 },
-        { enemy: 'scout', count: 12, path: 'B', interval: 300 },
+        { enemy: 'charger', count: 6, path: 'A', interval: 350 },
+        { enemy: 'shielder', count: 5, path: 'B', interval: 450 },
+        { enemy: 'assassin', count: 5, path: 'A', interval: 400 },
       ],
     },
     {
       type: 'boss',
       groups: [
-        { enemy: 'ogre', count: 5, path: 'A', interval: 500 },
-        { enemy: 'grunt', count: 8, path: 'B', interval: 400 },
+        { enemy: 'ogre', count: 4, path: 'A', interval: 500 },
+        { enemy: 'healer', count: 3, path: 'B', interval: 600 },
+        { enemy: 'charger', count: 4, path: 'A', interval: 450 },
         { enemy: 'boss', count: 2, path: 'A', interval: 1800, delay: 2500 },
       ],
     },
     {
       type: 'boss',
       groups: [
-        { enemy: 'ogre', count: 6, path: 'B', interval: 450 },
-        { enemy: 'scout', count: 10, path: 'A', interval: 300 },
+        { enemy: 'mage', count: 5, path: 'B', interval: 450 },
+        { enemy: 'charger', count: 5, path: 'A', interval: 400 },
+        { enemy: 'shielder', count: 4, path: 'B', interval: 500 },
         { enemy: 'boss', count: 2, path: 'B', interval: 1500, delay: 2000 },
       ],
     },
@@ -1757,60 +1780,64 @@ export const STAGE_13 = {
     {
       type: 'rush',
       groups: [
-        { enemy: 'scout', count: 12, path: 'A', interval: 350 },
-        { enemy: 'grunt', count: 8, path: 'B', interval: 450 },
+        { enemy: 'charger', count: 6, path: 'A', interval: 380 },
+        { enemy: 'assassin', count: 5, path: 'B', interval: 420 },
       ],
     },
     {
       type: 'normal',
       groups: [
-        { enemy: 'ogre', count: 5, path: 'A', interval: 600 },
-        { enemy: 'scout', count: 8, path: 'B', interval: 380 },
+        { enemy: 'ogre', count: 4, path: 'A', interval: 550 },
+        { enemy: 'mage', count: 4, path: 'B', interval: 500 },
+        { enemy: 'healer', count: 3, path: 'A', interval: 600 },
       ],
     },
     {
       type: 'rush',
       groups: [
-        { enemy: 'grunt', count: 14, path: 'A', interval: 300 },
-        { enemy: 'scout', count: 10, path: 'B', interval: 320 },
+        { enemy: 'shielder', count: 6, path: 'A', interval: 400 },
+        { enemy: 'charger', count: 5, path: 'B', interval: 380 },
+        { enemy: 'scout', count: 8, path: 'A', interval: 320 },
       ],
     },
     {
       type: 'normal',
       groups: [
-        { enemy: 'ogre', count: 6, path: 'B', interval: 500 },
-        { enemy: 'grunt', count: 10, path: 'A', interval: 400 },
-        { enemy: 'scout', count: 6, path: 'B', interval: 350 },
+        { enemy: 'mage', count: 5, path: 'B', interval: 450 },
+        { enemy: 'healer', count: 3, path: 'A', interval: 550 },
+        { enemy: 'assassin', count: 6, path: 'B', interval: 400 },
       ],
     },
     {
       type: 'rush',
       groups: [
-        { enemy: 'ogre', count: 4, path: 'A', interval: 500 },
-        { enemy: 'grunt', count: 12, path: 'B', interval: 300 },
-        { enemy: 'scout', count: 12, path: 'A', interval: 280 },
+        { enemy: 'ogre', count: 5, path: 'A', interval: 450 },
+        { enemy: 'charger', count: 6, path: 'B', interval: 350 },
+        { enemy: 'grunt', count: 8, path: 'A', interval: 350 },
       ],
     },
     {
       type: 'boss',
       groups: [
-        { enemy: 'ogre', count: 5, path: 'A', interval: 500 },
-        { enemy: 'scout', count: 10, path: 'B', interval: 300 },
+        { enemy: 'shielder', count: 5, path: 'A', interval: 450 },
+        { enemy: 'mage', count: 4, path: 'B', interval: 480 },
+        { enemy: 'healer', count: 3, path: 'A', interval: 550 },
         { enemy: 'boss', count: 2, path: 'A', interval: 1500, delay: 2500 },
       ],
     },
     {
       type: 'rush',
       groups: [
-        { enemy: 'grunt', count: 16, path: 'A', interval: 280 },
-        { enemy: 'scout', count: 14, path: 'B', interval: 250 },
+        { enemy: 'charger', count: 8, path: 'A', interval: 300 },
+        { enemy: 'assassin', count: 7, path: 'B', interval: 320 },
       ],
     },
     {
       type: 'boss',
       groups: [
-        { enemy: 'ogre', count: 6, path: 'B', interval: 450 },
-        { enemy: 'grunt', count: 10, path: 'A', interval: 350 },
+        { enemy: 'ogre', count: 5, path: 'B', interval: 420 },
+        { enemy: 'mage', count: 5, path: 'A', interval: 440 },
+        { enemy: 'healer', count: 3, path: 'B', interval: 550 },
         { enemy: 'boss', count: 2, path: 'B', interval: 1500, delay: 2000 },
       ],
     },
@@ -1921,61 +1948,66 @@ export const STAGE_14 = {
     {
       type: 'rush',
       groups: [
-        { enemy: 'grunt', count: 10, path: 'A', interval: 400 },
-        { enemy: 'scout', count: 10, path: 'B', interval: 350 },
+        { enemy: 'charger', count: 6, path: 'A', interval: 350 },
+        { enemy: 'assassin', count: 6, path: 'B', interval: 380 },
       ],
     },
     {
       type: 'normal',
       groups: [
-        { enemy: 'ogre', count: 5, path: 'A', interval: 550 },
-        { enemy: 'grunt', count: 8, path: 'B', interval: 400 },
-        { enemy: 'scout', count: 8, path: 'A', interval: 350 },
+        { enemy: 'shielder', count: 5, path: 'A', interval: 500 },
+        { enemy: 'mage', count: 4, path: 'B', interval: 480 },
+        { enemy: 'healer', count: 3, path: 'A', interval: 600 },
       ],
     },
     {
       type: 'rush',
       groups: [
-        { enemy: 'scout', count: 16, path: 'B', interval: 280 },
-        { enemy: 'ogre', count: 4, path: 'A', interval: 500 },
+        { enemy: 'charger', count: 7, path: 'B', interval: 320 },
+        { enemy: 'scout', count: 8, path: 'A', interval: 300 },
+        { enemy: 'ogre', count: 3, path: 'B', interval: 550 },
       ],
     },
     {
       type: 'boss',
       groups: [
         { enemy: 'ogre', count: 4, path: 'A', interval: 500 },
-        { enemy: 'grunt', count: 10, path: 'B', interval: 350 },
+        { enemy: 'mage', count: 4, path: 'B', interval: 480 },
+        { enemy: 'healer', count: 3, path: 'A', interval: 550 },
         { enemy: 'boss', count: 2, path: 'A', interval: 1500, delay: 2000 },
       ],
     },
     {
       type: 'rush',
       groups: [
-        { enemy: 'grunt', count: 14, path: 'A', interval: 300 },
-        { enemy: 'scout', count: 14, path: 'B', interval: 280 },
-        { enemy: 'ogre', count: 5, path: 'A', interval: 450 },
+        { enemy: 'assassin', count: 7, path: 'A', interval: 340 },
+        { enemy: 'charger', count: 6, path: 'B', interval: 350 },
+        { enemy: 'shielder', count: 5, path: 'A', interval: 420 },
       ],
     },
     {
       type: 'normal',
       groups: [
-        { enemy: 'ogre', count: 8, path: 'B', interval: 400 },
-        { enemy: 'grunt', count: 10, path: 'A', interval: 350 },
+        { enemy: 'ogre', count: 5, path: 'B', interval: 440 },
+        { enemy: 'mage', count: 5, path: 'A', interval: 420 },
+        { enemy: 'healer', count: 3, path: 'B', interval: 550 },
       ],
     },
     {
       type: 'boss',
       groups: [
-        { enemy: 'ogre', count: 6, path: 'A', interval: 450 },
-        { enemy: 'scout', count: 12, path: 'B', interval: 280 },
+        { enemy: 'charger', count: 6, path: 'A', interval: 350 },
+        { enemy: 'shielder', count: 5, path: 'B', interval: 420 },
+        { enemy: 'healer', count: 3, path: 'A', interval: 550 },
         { enemy: 'boss', count: 2, path: 'B', interval: 1200, delay: 2000 },
       ],
     },
     {
       type: 'boss',
       groups: [
-        { enemy: 'ogre', count: 8, path: 'A', interval: 400 },
-        { enemy: 'grunt', count: 14, path: 'B', interval: 300 },
+        { enemy: 'ogre', count: 5, path: 'A', interval: 400 },
+        { enemy: 'mage', count: 5, path: 'B', interval: 400 },
+        { enemy: 'charger', count: 6, path: 'A', interval: 350 },
         { enemy: 'boss', count: 2, path: 'A', interval: 1200, delay: 1500 },
       ],
     },
@@ -2103,61 +2135,67 @@ export const STAGE_15 = {
     {
       type: 'rush',
       groups: [
-        { enemy: 'grunt', count: 14, path: 'A', interval: 350 },
-        { enemy: 'scout', count: 10, path: 'B', interval: 300 },
+        { enemy: 'charger', count: 8, path: 'A', interval: 300 },
+        { enemy: 'assassin', count: 6, path: 'B', interval: 350 },
       ],
     },
     {
       type: 'normal',
       groups: [
-        { enemy: 'ogre', count: 6, path: 'A', interval: 500 },
-        { enemy: 'grunt', count: 10, path: 'B', interval: 380 },
-        { enemy: 'scout', count: 8, path: 'A', interval: 320 },
+        { enemy: 'ogre', count: 5, path: 'A', interval: 480 },
+        { enemy: 'shielder', count: 5, path: 'B', interval: 450 },
+        { enemy: 'healer', count: 3, path: 'A', interval: 550 },
+        { enemy: 'mage', count: 4, path: 'B', interval: 480 },
       ],
     },
     {
       type: 'rush',
       groups: [
-        { enemy: 'scout', count: 16, path: 'A', interval: 260 },
-        { enemy: 'ogre', count: 5, path: 'B', interval: 450 },
+        { enemy: 'charger', count: 7, path: 'A', interval: 300 },
+        { enemy: 'mage', count: 5, path: 'B', interval: 400 },
+        { enemy: 'scout', count: 8, path: 'A', interval: 300 },
       ],
     },
     {
       type: 'boss',
       groups: [
-        { enemy: 'ogre', count: 5, path: 'A', interval: 450 },
-        { enemy: 'grunt', count: 12, path: 'B', interval: 300 },
+        { enemy: 'shielder', count: 6, path: 'A', interval: 400 },
+        { enemy: 'healer', count: 4, path: 'B', interval: 500 },
+        { enemy: 'mage', count: 4, path: 'A', interval: 450 },
         { enemy: 'boss', count: 2, path: 'A', interval: 1500, delay: 2000 },
       ],
     },
     {
       type: 'rush',
       groups: [
-        { enemy: 'grunt', count: 16, path: 'A', interval: 280 },
-        { enemy: 'scout', count: 14, path: 'B', interval: 260 },
-        { enemy: 'ogre', count: 6, path: 'A', interval: 400 },
+        { enemy: 'charger', count: 8, path: 'A', interval: 280 },
+        { enemy: 'assassin', count: 7, path: 'B', interval: 320 },
+        { enemy: 'ogre', count: 5, path: 'A', interval: 400 },
       ],
     },
     {
       type: 'boss',
       groups: [
-        { enemy: 'ogre', count: 8, path: 'B', interval: 400 },
-        { enemy: 'scout', count: 10, path: 'A', interval: 280 },
+        { enemy: 'ogre', count: 6, path: 'B', interval: 380 },
+        { enemy: 'mage', count: 5, path: 'A', interval: 400 },
+        { enemy: 'healer', count: 3, path: 'B', interval: 500 },
         { enemy: 'boss', count: 2, path: 'B', interval: 1200, delay: 2000 },
       ],
     },
     {
       type: 'rush',
       groups: [
-        { enemy: 'grunt', count: 18, path: 'A', interval: 250 },
-        { enemy: 'ogre', count: 8, path: 'B', interval: 380 },
+        { enemy: 'charger', count: 8, path: 'A', interval: 280 },
+        { enemy: 'shielder', count: 6, path: 'B', interval: 350 },
+        { enemy: 'assassin', count: 6, path: 'A', interval: 340 },
       ],
     },
     {
       type: 'boss',
       groups: [
-        { enemy: 'ogre', count: 8, path: 'A', interval: 380 },
-        { enemy: 'grunt', count: 14, path: 'B', interval: 280 },
+        { enemy: 'ogre', count: 6, path: 'A', interval: 380 },
+        { enemy: 'mage', count: 5, path: 'B', interval: 400 },
+        { enemy: 'healer', count: 4, path: 'A', interval: 480 },
         { enemy: 'boss', count: 3, path: 'A', interval: 1200, delay: 1500 },
       ],
     },
@@ -2268,60 +2306,67 @@ export const STAGE_16 = {
     {
       type: 'rush',
       groups: [
-        { enemy: 'grunt', count: 12, path: 'A', interval: 380 },
-        { enemy: 'scout', count: 10, path: 'B', interval: 320 },
+        { enemy: 'elite', count: 2, path: 'A', interval: 1000 },
+        { enemy: 'charger', count: 6, path: 'B', interval: 350 },
+        { enemy: 'grunt', count: 8, path: 'A', interval: 380 },
       ],
     },
     {
       type: 'normal',
       groups: [
-        { enemy: 'ogre', count: 6, path: 'A', interval: 500 },
-        { enemy: 'grunt', count: 10, path: 'B', interval: 380 },
+        { enemy: 'shielder', count: 5, path: 'A', interval: 450 },
+        { enemy: 'mage', count: 4, path: 'B', interval: 480 },
+        { enemy: 'healer', count: 3, path: 'A', interval: 550 },
+        { enemy: 'elite', count: 2, path: 'B', interval: 900 },
+      ],
+    },
+    {
+      type: 'rush',
+      groups: [
+        { enemy: 'assassin', count: 7, path: 'A', interval: 320 },
+        { enemy: 'charger', count: 6, path: 'B', interval: 340 },
         { enemy: 'scout', count: 8, path: 'A', interval: 300 },
       ],
     },
     {
-      type: 'rush',
-      groups: [
-        { enemy: 'scout', count: 14, path: 'A', interval: 280 },
-        { enemy: 'grunt', count: 14, path: 'B', interval: 280 },
-      ],
-    },
-    {
       type: 'normal',
       groups: [
-        { enemy: 'ogre', count: 8, path: 'B', interval: 420 },
-        { enemy: 'grunt', count: 10, path: 'A', interval: 350 },
+        { enemy: 'ogre', count: 5, path: 'B', interval: 420 },
+        { enemy: 'elite', count: 3, path: 'A', interval: 800 },
+        { enemy: 'healer', count: 3, path: 'B', interval: 550 },
       ],
     },
     {
       type: 'rush',
       groups: [
-        { enemy: 'grunt', count: 16, path: 'A', interval: 260 },
-        { enemy: 'scout', count: 12, path: 'B', interval: 280 },
-        { enemy: 'ogre', count: 5, path: 'A', interval: 400 },
+        { enemy: 'charger', count: 7, path: 'A', interval: 300 },
+        { enemy: 'mage', count: 5, path: 'B', interval: 400 },
+        { enemy: 'shielder', count: 5, path: 'A', interval: 400 },
       ],
     },
     {
       type: 'boss',
       groups: [
-        { enemy: 'ogre', count: 6, path: 'A', interval: 400 },
-        { enemy: 'grunt', count: 12, path: 'B', interval: 300 },
+        { enemy: 'elite', count: 3, path: 'A', interval: 700 },
+        { enemy: 'healer', count: 3, path: 'B', interval: 550 },
+        { enemy: 'mage', count: 4, path: 'A', interval: 450 },
         { enemy: 'boss', count: 2, path: 'A', interval: 1200, delay: 2000 },
       ],
     },
     {
       type: 'rush',
       groups: [
-        { enemy: 'grunt', count: 18, path: 'B', interval: 240 },
-        { enemy: 'ogre', count: 6, path: 'A', interval: 380 },
+        { enemy: 'charger', count: 8, path: 'B', interval: 280 },
+        { enemy: 'assassin', count: 7, path: 'A', interval: 300 },
+        { enemy: 'elite', count: 2, path: 'B', interval: 800 },
       ],
     },
     {
       type: 'boss',
       groups: [
-        { enemy: 'ogre', count: 8, path: 'B', interval: 380 },
-        { enemy: 'scout', count: 14, path: 'A', interval: 250 },
+        { enemy: 'ogre', count: 5, path: 'B', interval: 380 },
+        { enemy: 'elite', count: 3, path: 'A', interval: 700 },
+        { enemy: 'healer', count: 3, path: 'B', interval: 500 },
         { enemy: 'boss', count: 3, path: 'A', interval: 1200, delay: 1500 },
       ],
     },
@@ -2442,61 +2487,68 @@ export const STAGE_17 = {
     {
       type: 'rush',
       groups: [
-        { enemy: 'grunt', count: 14, path: 'A', interval: 350 },
-        { enemy: 'scout', count: 12, path: 'B', interval: 300 },
+        { enemy: 'elite', count: 3, path: 'A', interval: 700 },
+        { enemy: 'charger', count: 7, path: 'B', interval: 320 },
+        { enemy: 'assassin', count: 6, path: 'A', interval: 350 },
       ],
     },
     {
       type: 'normal',
       groups: [
-        { enemy: 'ogre', count: 7, path: 'A', interval: 450 },
-        { enemy: 'grunt', count: 10, path: 'B', interval: 350 },
-        { enemy: 'scout', count: 10, path: 'A', interval: 280 },
+        { enemy: 'ogre', count: 5, path: 'A', interval: 420 },
+        { enemy: 'mage', count: 5, path: 'B', interval: 400 },
+        { enemy: 'healer', count: 4, path: 'A', interval: 500 },
+        { enemy: 'shielder', count: 5, path: 'B', interval: 420 },
       ],
     },
     {
       type: 'rush',
       groups: [
-        { enemy: 'scout', count: 16, path: 'A', interval: 260 },
-        { enemy: 'grunt', count: 16, path: 'B', interval: 260 },
+        { enemy: 'charger', count: 8, path: 'A', interval: 280 },
+        { enemy: 'scout', count: 10, path: 'B', interval: 280 },
+        { enemy: 'elite', count: 2, path: 'A', interval: 800 },
       ],
     },
     {
       type: 'boss',
       groups: [
-        { enemy: 'ogre', count: 6, path: 'B', interval: 420 },
-        { enemy: 'grunt', count: 12, path: 'A', interval: 300 },
+        { enemy: 'elite', count: 3, path: 'B', interval: 650 },
+        { enemy: 'healer', count: 3, path: 'A', interval: 500 },
+        { enemy: 'mage', count: 4, path: 'B', interval: 450 },
         { enemy: 'boss', count: 2, path: 'A', interval: 1200, delay: 2000 },
       ],
     },
     {
       type: 'rush',
       groups: [
-        { enemy: 'grunt', count: 18, path: 'A', interval: 240 },
-        { enemy: 'scout', count: 14, path: 'B', interval: 260 },
-        { enemy: 'ogre', count: 6, path: 'A', interval: 380 },
+        { enemy: 'assassin', count: 8, path: 'A', interval: 280 },
+        { enemy: 'charger', count: 7, path: 'B', interval: 300 },
+        { enemy: 'shielder', count: 5, path: 'A', interval: 380 },
       ],
     },
     {
       type: 'boss',
       groups: [
-        { enemy: 'ogre', count: 8, path: 'A', interval: 380 },
-        { enemy: 'scout', count: 12, path: 'B', interval: 260 },
+        { enemy: 'ogre', count: 6, path: 'A', interval: 370 },
+        { enemy: 'elite', count: 3, path: 'B', interval: 600 },
+        { enemy: 'healer', count: 4, path: 'A', interval: 480 },
         { enemy: 'boss', count: 2, path: 'B', interval: 1000, delay: 1800 },
       ],
     },
     {
       type: 'rush',
       groups: [
-        { enemy: 'grunt', count: 20, path: 'B', interval: 220 },
-        { enemy: 'ogre', count: 8, path: 'A', interval: 350 },
+        { enemy: 'charger', count: 8, path: 'B', interval: 260 },
+        { enemy: 'mage', count: 5, path: 'A', interval: 380 },
+        { enemy: 'grunt', count: 10, path: 'B', interval: 280 },
       ],
     },
     {
       type: 'boss',
       groups: [
-        { enemy: 'ogre', count: 8, path: 'A', interval: 350 },
-        { enemy: 'grunt', count: 14, path: 'B', interval: 280 },
+        { enemy: 'elite', count: 4, path: 'A', interval: 600 },
+        { enemy: 'ogre', count: 6, path: 'B', interval: 350 },
+        { enemy: 'healer', count: 4, path: 'A', interval: 450 },
         { enemy: 'boss', count: 3, path: 'A', interval: 1000, delay: 1500 },
       ],
     },
@@ -2605,69 +2657,77 @@ export const STAGE_18 = {
     {
       type: 'rush',
       groups: [
-        { enemy: 'grunt', count: 16, path: 'A', interval: 300 },
-        { enemy: 'scout', count: 14, path: 'B', interval: 260 },
+        { enemy: 'elite', count: 3, path: 'A', interval: 650 },
+        { enemy: 'charger', count: 8, path: 'B', interval: 280 },
+        { enemy: 'assassin', count: 7, path: 'A', interval: 300 },
       ],
     },
     {
       type: 'normal',
       groups: [
-        { enemy: 'ogre', count: 8, path: 'A', interval: 400 },
-        { enemy: 'grunt', count: 12, path: 'B', interval: 320 },
+        { enemy: 'ogre', count: 5, path: 'A', interval: 400 },
+        { enemy: 'shielder', count: 6, path: 'B', interval: 380 },
+        { enemy: 'healer', count: 4, path: 'A', interval: 450 },
+        { enemy: 'mage', count: 5, path: 'B', interval: 400 },
       ],
     },
     {
       type: 'rush',
       groups: [
-        { enemy: 'scout', count: 18, path: 'A', interval: 240 },
-        { enemy: 'grunt', count: 16, path: 'B', interval: 260 },
+        { enemy: 'charger', count: 8, path: 'A', interval: 260 },
+        { enemy: 'scout', count: 10, path: 'B', interval: 260 },
+        { enemy: 'grunt', count: 8, path: 'A', interval: 300 },
       ],
     },
     {
       type: 'boss',
       groups: [
-        { enemy: 'ogre', count: 7, path: 'A', interval: 380 },
-        { enemy: 'grunt', count: 14, path: 'B', interval: 280 },
+        { enemy: 'elite', count: 4, path: 'A', interval: 550 },
+        { enemy: 'healer', count: 4, path: 'B', interval: 450 },
+        { enemy: 'mage', count: 5, path: 'A', interval: 400 },
         { enemy: 'boss', count: 2, path: 'B', interval: 1000, delay: 1800 },
       ],
     },
     {
       type: 'rush',
       groups: [
-        { enemy: 'grunt', count: 18, path: 'A', interval: 240 },
-        { enemy: 'scout', count: 16, path: 'B', interval: 240 },
-        { enemy: 'ogre', count: 6, path: 'A', interval: 350 },
+        { enemy: 'assassin', count: 8, path: 'A', interval: 260 },
+        { enemy: 'charger', count: 8, path: 'B', interval: 270 },
+        { enemy: 'shielder', count: 5, path: 'A', interval: 380 },
       ],
     },
     {
       type: 'boss',
       groups: [
-        { enemy: 'ogre', count: 8, path: 'B', interval: 350 },
-        { enemy: 'grunt', count: 16, path: 'A', interval: 260 },
+        { enemy: 'ogre', count: 6, path: 'B', interval: 350 },
+        { enemy: 'elite', count: 4, path: 'A', interval: 500 },
+        { enemy: 'healer', count: 4, path: 'B', interval: 420 },
         { enemy: 'boss', count: 3, path: 'A', interval: 1000, delay: 1500 },
       ],
     },
     {
       type: 'rush',
       groups: [
-        { enemy: 'grunt', count: 20, path: 'A', interval: 220 },
-        { enemy: 'scout', count: 18, path: 'B', interval: 220 },
-        { enemy: 'ogre', count: 8, path: 'A', interval: 320 },
+        { enemy: 'charger', count: 10, path: 'A', interval: 240 },
+        { enemy: 'mage', count: 6, path: 'B', interval: 350 },
+        { enemy: 'assassin', count: 7, path: 'A', interval: 280 },
       ],
     },
     {
       type: 'boss',
       groups: [
-        { enemy: 'ogre', count: 10, path: 'B', interval: 300 },
-        { enemy: 'grunt', count: 14, path: 'A', interval: 260 },
+        { enemy: 'elite', count: 4, path: 'B', interval: 500 },
+        { enemy: 'ogre', count: 6, path: 'A', interval: 350 },
+        { enemy: 'healer', count: 4, path: 'B', interval: 420 },
         { enemy: 'boss', count: 3, path: 'B', interval: 900, delay: 1200 },
       ],
     },
     {
       type: 'boss',
       groups: [
-        { enemy: 'ogre', count: 10, path: 'A', interval: 300 },
-        { enemy: 'scout', count: 16, path: 'B', interval: 220 },
+        { enemy: 'elite', count: 5, path: 'A', interval: 450 },
+        { enemy: 'charger', count: 8, path: 'B', interval: 260 },
+        { enemy: 'mage', count: 5, path: 'A', interval: 380 },
         { enemy: 'boss', count: 3, path: 'A', interval: 800, delay: 1000 },
       ],
     },
@@ -2792,69 +2852,79 @@ export const STAGE_19 = {
     {
       type: 'rush',
       groups: [
-        { enemy: 'grunt', count: 16, path: 'A', interval: 280 },
-        { enemy: 'scout', count: 14, path: 'B', interval: 250 },
+        { enemy: 'elite', count: 4, path: 'A', interval: 550 },
+        { enemy: 'charger', count: 8, path: 'B', interval: 260 },
+        { enemy: 'assassin', count: 7, path: 'A', interval: 280 },
       ],
     },
     {
       type: 'normal',
       groups: [
-        { enemy: 'ogre', count: 8, path: 'A', interval: 380 },
-        { enemy: 'grunt', count: 14, path: 'B', interval: 300 },
-        { enemy: 'scout', count: 10, path: 'A', interval: 260 },
+        { enemy: 'ogre', count: 6, path: 'A', interval: 370 },
+        { enemy: 'shielder', count: 6, path: 'B', interval: 360 },
+        { enemy: 'healer', count: 4, path: 'A', interval: 420 },
+        { enemy: 'mage', count: 5, path: 'B', interval: 380 },
       ],
     },
     {
       type: 'rush',
       groups: [
-        { enemy: 'scout', count: 18, path: 'A', interval: 230 },
-        { enemy: 'grunt', count: 18, path: 'B', interval: 230 },
+        { enemy: 'charger', count: 10, path: 'A', interval: 240 },
+        { enemy: 'scout', count: 10, path: 'B', interval: 250 },
+        { enemy: 'grunt', count: 10, path: 'A', interval: 260 },
       ],
     },
     {
       type: 'boss',
       groups: [
-        { enemy: 'ogre', count: 8, path: 'B', interval: 380 },
-        { enemy: 'grunt', count: 14, path: 'A', interval: 280 },
+        { enemy: 'elite', count: 4, path: 'B', interval: 500 },
+        { enemy: 'healer', count: 4, path: 'A', interval: 420 },
+        { enemy: 'mage', count: 5, path: 'B', interval: 380 },
         { enemy: 'boss', count: 2, path: 'A', interval: 1000, delay: 1500 },
       ],
     },
     {
       type: 'rush',
       groups: [
-        { enemy: 'grunt', count: 20, path: 'A', interval: 220 },
-        { enemy: 'scout', count: 16, path: 'B', interval: 230 },
-        { enemy: 'ogre', count: 8, path: 'A', interval: 320 },
+        { enemy: 'assassin', count: 8, path: 'A', interval: 250 },
+        { enemy: 'charger', count: 8, path: 'B', interval: 260 },
+        { enemy: 'shielder', count: 6, path: 'A', interval: 350 },
+        { enemy: 'elite', count: 3, path: 'B', interval: 550 },
       ],
     },
     {
       type: 'boss',
       groups: [
-        { enemy: 'ogre', count: 10, path: 'A', interval: 320 },
-        { enemy: 'scout', count: 14, path: 'B', interval: 240 },
+        { enemy: 'ogre', count: 7, path: 'A', interval: 330 },
+        { enemy: 'elite', count: 4, path: 'B', interval: 480 },
+        { enemy: 'healer', count: 4, path: 'A', interval: 400 },
         { enemy: 'boss', count: 3, path: 'B', interval: 900, delay: 1200 },
       ],
     },
     {
       type: 'rush',
       groups: [
-        { enemy: 'grunt', count: 22, path: 'B', interval: 210 },
-        { enemy: 'ogre', count: 10, path: 'A', interval: 300 },
+        { enemy: 'charger', count: 10, path: 'B', interval: 230 },
+        { enemy: 'mage', count: 6, path: 'A', interval: 340 },
+        { enemy: 'assassin', count: 8, path: 'B', interval: 260 },
       ],
     },
     {
       type: 'boss',
       groups: [
-        { enemy: 'ogre', count: 10, path: 'B', interval: 300 },
-        { enemy: 'grunt', count: 16, path: 'A', interval: 260 },
+        { enemy: 'elite', count: 5, path: 'B', interval: 450 },
+        { enemy: 'ogre', count: 7, path: 'A', interval: 330 },
+        { enemy: 'healer', count: 4, path: 'B', interval: 400 },
         { enemy: 'boss', count: 3, path: 'A', interval: 800, delay: 1000 },
       ],
     },
     {
       type: 'boss',
       groups: [
-        { enemy: 'ogre', count: 10, path: 'A', interval: 280 },
-        { enemy: 'scout', count: 18, path: 'B', interval: 210 },
+        { enemy: 'elite', count: 5, path: 'A', interval: 420 },
+        { enemy: 'charger', count: 8, path: 'B', interval: 250 },
+        { enemy: 'mage', count: 6, path: 'A', interval: 340 },
+        { enemy: 'healer', count: 4, path: 'B', interval: 380 },
         { enemy: 'boss', count: 3, path: 'B', interval: 700, delay: 800 },
       ],
     },
@@ -3003,79 +3073,89 @@ export const STAGE_20 = {
     {
       type: 'rush',
       groups: [
-        { enemy: 'grunt', count: 18, path: 'A', interval: 260 },
-        { enemy: 'scout', count: 16, path: 'B', interval: 230 },
+        { enemy: 'elite', count: 4, path: 'A', interval: 500 },
+        { enemy: 'charger', count: 10, path: 'B', interval: 240 },
+        { enemy: 'assassin', count: 8, path: 'A', interval: 260 },
       ],
     },
     {
       type: 'normal',
       groups: [
-        { enemy: 'ogre', count: 10, path: 'A', interval: 350 },
-        { enemy: 'grunt', count: 14, path: 'B', interval: 280 },
-        { enemy: 'scout', count: 12, path: 'A', interval: 250 },
+        { enemy: 'ogre', count: 6, path: 'A', interval: 350 },
+        { enemy: 'shielder', count: 6, path: 'B', interval: 350 },
+        { enemy: 'healer', count: 4, path: 'A', interval: 400 },
+        { enemy: 'mage', count: 6, path: 'B', interval: 350 },
       ],
     },
     {
       type: 'rush',
       groups: [
-        { enemy: 'scout', count: 20, path: 'A', interval: 210 },
-        { enemy: 'grunt', count: 20, path: 'B', interval: 210 },
+        { enemy: 'charger', count: 10, path: 'A', interval: 220 },
+        { enemy: 'scout', count: 12, path: 'B', interval: 220 },
+        { enemy: 'grunt', count: 12, path: 'A', interval: 230 },
       ],
     },
     {
       type: 'boss',
       groups: [
-        { enemy: 'ogre', count: 8, path: 'B', interval: 350 },
-        { enemy: 'grunt', count: 16, path: 'A', interval: 260 },
+        { enemy: 'elite', count: 5, path: 'B', interval: 450 },
+        { enemy: 'healer', count: 4, path: 'A', interval: 400 },
+        { enemy: 'mage', count: 5, path: 'B', interval: 360 },
         { enemy: 'boss', count: 2, path: 'A', interval: 1000, delay: 1500 },
       ],
     },
     {
       type: 'rush',
       groups: [
-        { enemy: 'grunt', count: 22, path: 'A', interval: 200 },
-        { enemy: 'scout', count: 18, path: 'B', interval: 210 },
-        { enemy: 'ogre', count: 8, path: 'A', interval: 300 },
+        { enemy: 'assassin', count: 10, path: 'A', interval: 220 },
+        { enemy: 'charger', count: 10, path: 'B', interval: 230 },
+        { enemy: 'shielder', count: 6, path: 'A', interval: 320 },
+        { enemy: 'elite', count: 3, path: 'B', interval: 500 },
       ],
     },
     {
       type: 'boss',
       groups: [
-        { enemy: 'ogre', count: 10, path: 'A', interval: 300 },
-        { enemy: 'grunt', count: 18, path: 'B', interval: 240 },
+        { enemy: 'ogre', count: 8, path: 'A', interval: 300 },
+        { enemy: 'elite', count: 5, path: 'B', interval: 420 },
+        { enemy: 'healer', count: 5, path: 'A', interval: 360 },
         { enemy: 'boss', count: 3, path: 'B', interval: 800, delay: 1200 },
       ],
     },
     {
       type: 'rush',
       groups: [
-        { enemy: 'grunt', count: 24, path: 'B', interval: 200 },
-        { enemy: 'scout', count: 20, path: 'A', interval: 200 },
-        { enemy: 'ogre', count: 10, path: 'B', interval: 280 },
+        { enemy: 'charger', count: 12, path: 'B', interval: 210 },
+        { enemy: 'mage', count: 6, path: 'A', interval: 320 },
+        { enemy: 'assassin', count: 10, path: 'B', interval: 220 },
+        { enemy: 'shielder', count: 6, path: 'A', interval: 300 },
       ],
     },
     {
       type: 'boss',
       groups: [
-        { enemy: 'ogre', count: 12, path: 'A', interval: 280 },
-        { enemy: 'scout', count: 16, path: 'B', interval: 220 },
+        { enemy: 'elite', count: 5, path: 'A', interval: 400 },
+        { enemy: 'ogre', count: 8, path: 'B', interval: 300 },
+        { enemy: 'healer', count: 5, path: 'A', interval: 350 },
         { enemy: 'boss', count: 3, path: 'A', interval: 700, delay: 1000 },
       ],
     },
     {
       type: 'rush',
       groups: [
-        { enemy: 'grunt', count: 26, path: 'A', interval: 200 },
-        { enemy: 'ogre', count: 12, path: 'B', interval: 260 },
-        { enemy: 'scout', count: 20, path: 'A', interval: 200 },
+        { enemy: 'charger', count: 12, path: 'A', interval: 200 },
+        { enemy: 'assassin', count: 10, path: 'B', interval: 210 },
+        { enemy: 'grunt', count: 14, path: 'A', interval: 220 },
+        { enemy: 'scout', count: 12, path: 'B', interval: 210 },
       ],
     },
     {
       type: 'boss',
       groups: [
-        { enemy: 'ogre', count: 14, path: 'A', interval: 250 },
-        { enemy: 'grunt', count: 20, path: 'B', interval: 200 },
-        { enemy: 'scout', count: 18, path: 'A', interval: 200 },
+        { enemy: 'elite', count: 6, path: 'A', interval: 380 },
+        { enemy: 'ogre', count: 8, path: 'B', interval: 280 },
+        { enemy: 'mage', count: 6, path: 'A', interval: 320 },
+        { enemy: 'healer', count: 5, path: 'B', interval: 340 },
         { enemy: 'boss', count: 5, path: 'B', interval: 600, delay: 800 },
       ],
     },
