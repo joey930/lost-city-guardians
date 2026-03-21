@@ -5,13 +5,14 @@ export class MapRenderer {
     this.scene = scene;
     this.stageData = stageData;
     this.theme = stageData.theme || 'forest';
+    this.terrain = stageData.terrain || 'grass';
     this.decoSeed = stageData.decoSeed || 'default_deco';
   }
 
   render() {
     this.drawGrassBackground();
     this.drawPaths();
-    if (this.theme === 'forest') {
+    if (this.terrain === 'grass') {
       this.drawWaterFeature();
     } else if (this.theme === 'city') {
       this.drawCityFeatures();
@@ -89,6 +90,9 @@ export class MapRenderer {
 
   // ── Theme color helpers ──
   _getThemeColors() {
+    // Terrain-specific path color overrides
+    const terrainPathColors = this._getTerrainPathColors();
+
     if (this.theme === 'city') {
       return {
         grassPatch: 0x1e5a1a,
@@ -110,6 +114,7 @@ export class MapRenderer {
         pathEdgeGrass1: 0x2e6a24,
         pathEdgeGrass2: 0x246020,
         pathArrow: 0x3a3a4a,
+        ...terrainPathColors,
       };
     } else if (this.theme === 'dark') {
       return {
@@ -132,6 +137,7 @@ export class MapRenderer {
         pathEdgeGrass1: 0x1a3a20,
         pathEdgeGrass2: 0x142a18,
         pathArrow: 0x2a1a3a,
+        ...terrainPathColors,
       };
     }
     if (this.theme === 'swamp') {
@@ -144,10 +150,10 @@ export class MapRenderer {
         tuftShade2: 0x1e3a16,
         flowerColors: [0x88aa44, 0xaacc55, 0x667722, 0x99bb33, 0x556611, 0xbbdd66],
         edgeDark: 0x0a1a08,
-        pathEdge: 0x5a4a30,
-        pathFill: 0x7a6a4a,
-        pathHighlight: 0x8a7a5a,
-        pathCenter: 0x9a8a6a,
+        pathEdge: 0x4a3a20,
+        pathFill: 0x6a5a30,
+        pathHighlight: 0x7a6a40,
+        pathCenter: 0x8a7a50,
         pathPebble1: 0x6a5a3a,
         pathPebble2: 0x5a4a2a,
         pathRock1: 0x665544,
@@ -155,6 +161,7 @@ export class MapRenderer {
         pathEdgeGrass1: 0x2a4a1e,
         pathEdgeGrass2: 0x1e3a16,
         pathArrow: 0x3a2a18,
+        ...terrainPathColors,
       };
     } else if (this.theme === 'neverseen') {
       return {
@@ -177,6 +184,7 @@ export class MapRenderer {
         pathEdgeGrass1: 0x1a1020,
         pathEdgeGrass2: 0x120a18,
         pathArrow: 0x2a1018,
+        ...terrainPathColors,
       };
     }
     // forest (default)
@@ -200,7 +208,65 @@ export class MapRenderer {
       pathEdgeGrass1: 0x3a8a30,
       pathEdgeGrass2: 0x2e7a28,
       pathArrow: 0x3a2a1a,
+      ...terrainPathColors,
     };
+  }
+
+  // ── Terrain-specific path color overrides ──
+  _getTerrainPathColors() {
+    switch (this.terrain) {
+      case 'stone':
+        return {
+          pathEdge: 0x888888,
+          pathFill: 0xaaaaaa,
+          pathHighlight: 0xbbbbbb,
+          pathCenter: 0xcccccc,
+          pathPebble1: 0x999999,
+          pathPebble2: 0x888888,
+          pathRock1: 0x999999,
+          pathRock2: 0x888888,
+        };
+      case 'desert':
+        return {
+          pathEdge: 0xaa8855,
+          pathFill: 0xccaa66,
+          pathHighlight: 0xddbb77,
+          pathCenter: 0xeecc88,
+          pathPebble1: 0xbb9966,
+          pathPebble2: 0xaa8855,
+        };
+      case 'swamp':
+        return {
+          pathEdge: 0x4a3a20,
+          pathFill: 0x6a5a30,
+          pathHighlight: 0x7a6a40,
+          pathCenter: 0x8a7a50,
+        };
+      case 'gravel':
+        return {
+          pathEdge: 0x333333,
+          pathFill: 0x555555,
+          pathHighlight: 0x666666,
+          pathCenter: 0x777777,
+          pathPebble1: 0x444444,
+          pathPebble2: 0x3a3a3a,
+          pathRock1: 0x555555,
+          pathRock2: 0x444444,
+        };
+      case 'lava':
+        return {
+          pathEdge: 0x882222,
+          pathFill: 0x444444,
+          pathHighlight: 0x555555,
+          pathCenter: 0x666666,
+          pathPebble1: 0x3a2a2a,
+          pathPebble2: 0x2a1a1a,
+          pathRock1: 0x443333,
+          pathRock2: 0x332222,
+        };
+      default: // grass
+        return {};
+    }
   }
 
   // ── Layer 0: Full grass tile background with rich variation ──
@@ -211,21 +277,17 @@ export class MapRenderer {
     const rows = Math.ceil(MAP_AREA_HEIGHT / 64);
     const grassFrames = [24]; // frame 24 = pure green grass tile
 
+    // Determine tile tint based on terrain
+    const terrainTint = this._getTerrainTileTint();
+
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
         const frame = grassFrames[Math.floor(Math.random() * grassFrames.length)];
         const img = this.scene.add.image(c * 64 + 32, r * 64 + 32, 'tileset', frame)
           .setDisplaySize(64, 64).setDepth(0);
 
-        // Tint grass tiles for non-forest themes
-        if (this.theme === 'city') {
-          img.setTint(0xbbccbb);
-        } else if (this.theme === 'dark') {
-          img.setTint(0x556677);
-        } else if (this.theme === 'swamp') {
-          img.setTint(0x6a8a5a);
-        } else if (this.theme === 'neverseen') {
-          img.setTint(0x2a1a2a);
+        if (terrainTint !== null) {
+          img.setTint(terrainTint);
         }
       }
     }
@@ -248,55 +310,59 @@ export class MapRenderer {
         .setDepth(0);
     }
 
-    // --- Dappled sunlight (forest only) ---
-    if (this.theme === 'forest') {
+    // --- Dappled sunlight (grass terrain only) ---
+    if (this.terrain === 'grass') {
       this._drawDappledSunlight(rng);
     }
 
-    // --- Small grass tufts/blades (tiny green rectangles) ---
+    // --- Terrain-specific background features ---
+    this._drawTerrainFeatures(rng, mapW);
+
+    // --- Small grass tufts/blades (skip for stone, gravel, lava) ---
+    const skipTufts = this.terrain === 'stone' || this.terrain === 'gravel' || this.terrain === 'lava';
     const gTufts = this.scene.add.graphics().setDepth(0.5);
-    for (let i = 0; i < 350; i++) {
-      const gx = rng.between(0, mapW);
-      const gy = rng.between(0, MAP_AREA_HEIGHT);
-      if (this._isNearPath(gx, gy, 20)) continue;
-      const shade = rng.frac() > 0.5 ? tc.tuftShade1 : tc.tuftShade2;
-      const alpha = 0.18 + rng.frac() * 0.25;
-      gTufts.fillStyle(shade, alpha);
-      const h = rng.between(3, 10);
-      const w = 1 + rng.frac() * 1.5;
-      gTufts.fillRect(gx - w / 2, gy - h, w, h);
-      // Second blade slightly angled
-      if (rng.frac() > 0.35) {
-        gTufts.fillRect(gx + 1, gy - h + 1, w, h - 1);
-      }
-      // Third blade for clusters
-      if (rng.frac() > 0.6) {
-        gTufts.fillRect(gx - 2, gy - h + 2, w * 0.8, h - 2);
+    if (!skipTufts) {
+      for (let i = 0; i < 350; i++) {
+        const gx = rng.between(0, mapW);
+        const gy = rng.between(0, MAP_AREA_HEIGHT);
+        if (this._isNearPath(gx, gy, 20)) continue;
+        const shade = rng.frac() > 0.5 ? tc.tuftShade1 : tc.tuftShade2;
+        const alpha = 0.18 + rng.frac() * 0.25;
+        gTufts.fillStyle(shade, alpha);
+        const h = rng.between(3, 10);
+        const w = 1 + rng.frac() * 1.5;
+        gTufts.fillRect(gx - w / 2, gy - h, w, h);
+        if (rng.frac() > 0.35) {
+          gTufts.fillRect(gx + 1, gy - h + 1, w, h - 1);
+        }
+        if (rng.frac() > 0.6) {
+          gTufts.fillRect(gx - 2, gy - h + 2, w * 0.8, h - 2);
+        }
       }
     }
 
-    // --- Small flowers/details scattered in grass (clusters) ---
+    // --- Small flowers/details (skip for stone, gravel, lava, desert) ---
+    const skipFlowers = this.terrain === 'stone' || this.terrain === 'gravel' || this.terrain === 'lava' || this.terrain === 'desert';
     const flowerColors = tc.flowerColors;
-    for (let i = 0; i < 120; i++) {
-      const fx = rng.between(20, mapW - 20);
-      const fy = rng.between(20, MAP_AREA_HEIGHT - 20);
-      if (this._isNearPath(fx, fy, 25)) continue;
-      const color = flowerColors[rng.between(0, flowerColors.length - 1)];
-      const size = 1.5 + rng.frac() * 2.5;
-      this.scene.add.circle(fx, fy, size, color, 0.4 + rng.frac() * 0.35)
-        .setDepth(0.6);
-      // Tiny green stem
-      gTufts.fillStyle(this.theme === 'dark' ? 0x224422 : 0x338833, 0.3);
-      gTufts.fillRect(fx - 0.5, fy, 1, 3 + rng.frac() * 2);
+    if (!skipFlowers) {
+      for (let i = 0; i < 120; i++) {
+        const fx = rng.between(20, mapW - 20);
+        const fy = rng.between(20, MAP_AREA_HEIGHT - 20);
+        if (this._isNearPath(fx, fy, 25)) continue;
+        const color = flowerColors[rng.between(0, flowerColors.length - 1)];
+        const size = 1.5 + rng.frac() * 2.5;
+        this.scene.add.circle(fx, fy, size, color, 0.4 + rng.frac() * 0.35)
+          .setDepth(0.6);
+        gTufts.fillStyle(this.theme === 'dark' ? 0x224422 : 0x338833, 0.3);
+        gTufts.fillRect(fx - 0.5, fy, 1, 3 + rng.frac() * 2);
 
-      // Cluster: 1-3 additional flowers nearby
-      const clusterCount = rng.between(0, 2);
-      for (let c = 0; c < clusterCount; c++) {
-        const cx = fx + rng.between(-8, 8);
-        const cy = fy + rng.between(-6, 6);
-        if (this._isNearPath(cx, cy, 20)) continue;
-        const cColor = flowerColors[rng.between(0, flowerColors.length - 1)];
-        const cSize = 1.2 + rng.frac() * 2;
+        const clusterCount = rng.between(0, 2);
+        for (let c = 0; c < clusterCount; c++) {
+          const cx = fx + rng.between(-8, 8);
+          const cy = fy + rng.between(-6, 6);
+          if (this._isNearPath(cx, cy, 20)) continue;
+          const cColor = flowerColors[rng.between(0, flowerColors.length - 1)];
+          const cSize = 1.2 + rng.frac() * 2;
         this.scene.add.circle(cx, cy, cSize, cColor, 0.35 + rng.frac() * 0.3)
           .setDepth(0.6);
         gTufts.fillRect(cx - 0.5, cy, 1, 2 + rng.frac() * 2);

@@ -209,22 +209,29 @@ function createTileSprite(tileType, tx, ty, size) {
     const rand = seededRandom(tx * 1000 + ty);
 
     let texture = null;
-    let scale = 2; // default: Tiny Town 16x16 -> 32x32
+    let tint = 0xFFFFFF; // no tint by default
 
     if (tileType === TILE_TYPES.GRASS) {
         texture = rand() < 0.5 ? _textures.grass1 : _textures.grass2;
+        // Brighten grass with a warm green tint for variety
+        const tints = [0xAAFFAA, 0xBBFFBB, 0xCCFFCC, 0xAAFFAA];
+        tint = tints[Math.floor(rand() * tints.length)];
     } else if (tileType === TILE_TYPES.FOREST) {
         const trees = [_textures.tree1, _textures.tree2, _textures.tree3].filter(Boolean);
         if (trees.length > 0) {
             texture = trees[Math.floor(rand() * trees.length)];
         }
+        // Slight green brighten
+        tint = 0x99DD99;
     } else if (tileType === TILE_TYPES.ROCK) {
         texture = _textures.rock;
+        tint = 0xDDDDCC;
     } else if (tileType === TILE_TYPES.WATER) {
         texture = _textures.water;
-        if (texture) scale = 0.5; // Medieval RTS 64x64 -> 32x32
+        tint = 0xAADDFF;
     } else if (tileType === TILE_TYPES.MOUNTAIN) {
         texture = _textures.mountain;
+        tint = 0xCCCCCC;
     }
 
     if (!texture) return null;
@@ -232,6 +239,9 @@ function createTileSprite(tileType, tx, ty, size) {
     const sprite = new PIXI.Sprite(texture);
     sprite.width = size;
     sprite.height = size;
+    sprite.tint = tint;
+    // Crisp pixel art scaling
+    sprite.texture.source.scaleMode = 'nearest';
     return sprite;
 }
 

@@ -1,3 +1,10 @@
-[2026-03-21T12:04:53.528Z] [warning] No available adapters.
-[2026-03-21T12:13:46.732Z] [warning] No available adapters.
-[2026-03-21T12:16:59.906Z] [warning] No available adapters.
+[2026-03-21T14:10:09.532Z] [debug] [vite] connecting...
+[2026-03-21T14:10:09.760Z] [debug] [vite] connected.
+[2026-03-21T14:10:10.015Z] [log] %c %c %c %c %c Phaser v3.90.0 (Canvas | Web Audio) %c https://phaser.io/v390 background: #ff0000 background: #ffff00 background: #00ff00 background: #00ffff color: #ffffff; background: #000000 background: transparent
+[2026-03-21T14:19:56.525Z] [debug] [vite] connecting...
+[2026-03-21T14:19:56.562Z] [debug] [vite] connected.
+[2026-03-21T14:19:56.692Z] [log] %c %c %c %c %c Phaser v3.90.0 (Canvas | Web Audio) %c https://phaser.io/v390 background: #ff0000 background: #ffff00 background: #00ff00 background: #00ffff color: #ffffff; background: #000000 background: transparent
+[2026-03-21T14:20:30.719Z] [warning] No available adapters.
+[2026-03-21T14:20:39.912Z] [warning] No available adapters.
+[2026-03-21T14:20:43.073Z] [log] Assets loaded successfully
+[2026-03-21T14:21:48.075Z] [log] textures: none
