@@ -25,12 +25,23 @@ export class Enemy {
     // Sprite
     const textureKey = `enemy_${data.emoji === '👤' ? 'grunt' : data.emoji === '🏃' ? 'scout' : data.emoji === '👹' ? 'ogre' : 'boss'}`;
     let spriteW, spriteH;
-    if (data.emoji === '👤') { spriteW = 36; spriteH = 40; }
+    if (data.emoji === '👤') { spriteW = 40; spriteH = 48; }
     else if (data.emoji === '🏃') { spriteW = 32; spriteH = 36; }
     else if (data.emoji === '👹') { spriteW = 52; spriteH = 56; }
     else { spriteW = 60; spriteH = 64; }
     this.sprite = scene.add.image(x, y, textureKey)
       .setDisplaySize(spriteW, spriteH).setDepth(10);
+    this.sprite.texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
+
+    // Purple aura particles (for grunts — Neverseen agents)
+    this.auraParticles = [];
+    if (data.emoji === '👤' || data.emoji === '💀') {
+      for (let i = 0; i < 3; i++) {
+        const p = scene.add.circle(x, y, 3, 0x8833cc, 0).setDepth(9);
+        this.auraParticles.push(p);
+      }
+      this.auraTimer = 0;
+    }
 
     // Spawn animation
     this.sprite.setAlpha(0).setScale(0.3);
@@ -81,9 +92,30 @@ export class Enemy {
 
     // Walking bob
     this.bobOffset += delta * 0.008;
-    const bob = Math.sin(this.bobOffset) * 2;
     this.shadow.x = this.sprite.x;
     this.shadow.y = this.sprite.y + 10;
+
+    // Animated purple aura (Neverseen agents)
+    if (this.auraParticles && this.auraParticles.length > 0) {
+      this.auraTimer += delta;
+      if (this.auraTimer > 400) {
+        this.auraTimer = 0;
+        const p = this.auraParticles[Math.floor(Math.random() * this.auraParticles.length)];
+        const offsetX = (Math.random() - 0.5) * 20;
+        const offsetY = Math.random() * 10;
+        p.x = this.sprite.x + offsetX;
+        p.y = this.sprite.y + offsetY;
+        p.setAlpha(0.5);
+        p.setScale(0.5 + Math.random() * 0.8);
+        this.scene.tweens.add({
+          targets: p,
+          y: p.y - 15 - Math.random() * 10,
+          alpha: 0,
+          scaleX: 0.2, scaleY: 0.2,
+          duration: 500 + Math.random() * 300,
+        });
+      }
+    }
 
     this.updateHpBar();
   }
@@ -154,6 +186,9 @@ export class Enemy {
     this.shadow.destroy();
     this.hpBarBg.destroy();
     this.hpBarFill.destroy();
+    if (this.auraParticles) {
+      this.auraParticles.forEach((p) => p.destroy());
+    }
   }
 
   get x() { return this.sprite.x; }

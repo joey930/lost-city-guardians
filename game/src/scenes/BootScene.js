@@ -874,82 +874,143 @@ export class BootScene extends Phaser.Scene {
 
   // ─── ENEMIES ─────────────────────────────────────────
   generateEnemyTextures() {
-    // ── Grunt (hooded dark soldier with armor and sword) ──
+    // ── Grunt — Neverseen Agent (dark hooded figure, red eye emblem, dark sword, purple aura) ──
     const grunt = this.make.graphics({ add: false });
-    const gw = 36, gh = 40;
-    const gcx = gw / 2, gcy = gh / 2;
+    const gw = 40, gh = 48;
+    const gcx = gw / 2, gcy = gh / 2 + 2;
+
+    // Purple aura splashes (behind character)
+    grunt.fillStyle(0x7722aa, 0.2);
+    grunt.fillCircle(gcx - 8, gcy + 4, 6);
+    grunt.fillCircle(gcx + 10, gcy + 2, 5);
+    grunt.fillCircle(gcx - 4, gcy - 8, 4);
+    grunt.fillStyle(0x9933cc, 0.15);
+    grunt.fillCircle(gcx + 6, gcy - 6, 5);
+    grunt.fillCircle(gcx - 10, gcy - 2, 4);
+    // Purple aura wisps
+    grunt.fillStyle(0x8833bb, 0.25);
+    grunt.fillRect(gcx - 14, gcy + 2, 3, 5);
+    grunt.fillRect(gcx + 12, gcy, 3, 6);
+    grunt.fillRect(gcx - 12, gcy - 8, 2, 4);
+    grunt.fillRect(gcx + 11, gcy - 6, 2, 5);
+    grunt.fillStyle(0xaa44dd, 0.15);
+    grunt.fillRect(gcx - 16, gcy + 6, 2, 4);
+    grunt.fillRect(gcx + 14, gcy + 4, 2, 3);
+
     // Shadow
-    grunt.fillStyle(0x000000, 0.18);
-    grunt.fillEllipse(gcx, gh - 2, 24, 6);
-    // Legs/boots
-    grunt.fillStyle(0x2a2a30);
-    grunt.fillRect(gcx - 6, gh - 10, 4, 8);
-    grunt.fillRect(gcx + 2, gh - 10, 4, 8);
-    grunt.fillStyle(0x3a3a44);
-    grunt.fillRect(gcx - 7, gh - 4, 5, 2);
-    grunt.fillRect(gcx + 2, gh - 4, 5, 2);
-    // Body / armor
-    grunt.fillStyle(0x3a3a44);
-    grunt.fillRect(gcx - 8, gcy - 2, 16, 14);
-    // Armor plates
-    grunt.fillStyle(0x4a4a55);
-    grunt.fillRect(gcx - 7, gcy - 1, 14, 4);
-    grunt.fillStyle(0x555566);
-    grunt.fillRect(gcx - 6, gcy, 12, 2);
-    // Shoulder pauldrons
-    grunt.fillStyle(0x4a4a55);
-    grunt.fillRect(gcx - 10, gcy - 2, 4, 5);
-    grunt.fillRect(gcx + 6, gcy - 2, 4, 5);
-    grunt.fillStyle(0x555566, 0.5);
-    grunt.fillRect(gcx - 9, gcy - 1, 2, 3);
-    grunt.fillRect(gcx + 7, gcy - 1, 2, 3);
-    // Belt
-    grunt.fillStyle(0x5a4a3a);
-    grunt.fillRect(gcx - 8, gcy + 10, 16, 2);
-    grunt.fillStyle(0x8a7a5a, 0.6);
-    grunt.fillRect(gcx - 1, gcy + 10, 3, 2);
-    // Hood
-    grunt.fillStyle(0x3a3040);
-    grunt.fillRect(gcx - 7, gcy - 12, 14, 12);
-    grunt.fillStyle(0x4a4050);
-    grunt.fillRect(gcx - 8, gcy - 10, 16, 8);
-    // Hood peak
-    grunt.fillStyle(0x3a3040);
-    grunt.fillTriangle(gcx - 6, gcy - 12, gcx + 6, gcy - 12, gcx, gcy - 17);
-    // Dark face interior
+    grunt.fillStyle(0x000000, 0.2);
+    grunt.fillEllipse(gcx, gh - 3, 22, 6);
+
+    // ── Cloak / robe body ──
     grunt.fillStyle(0x1a1a22);
-    grunt.fillRect(gcx - 5, gcy - 8, 10, 7);
-    // Glowing red eyes
-    grunt.fillStyle(0xcc0000, 0.4);
-    grunt.fillCircle(gcx - 3, gcy - 5, 3);
-    grunt.fillCircle(gcx + 3, gcy - 5, 3);
-    grunt.fillStyle(0xff2222);
-    grunt.fillCircle(gcx - 3, gcy - 5, 1.5);
-    grunt.fillCircle(gcx + 3, gcy - 5, 1.5);
-    grunt.fillStyle(0xff6666, 0.8);
-    grunt.fillCircle(gcx - 3, gcy - 5, 0.7);
-    grunt.fillCircle(gcx + 3, gcy - 5, 0.7);
-    // Sword (right side)
+    grunt.beginPath();
+    grunt.moveTo(gcx - 10, gh - 5);
+    grunt.lineTo(gcx + 10, gh - 5);
+    grunt.lineTo(gcx + 8, gcy - 6);
+    grunt.lineTo(gcx - 8, gcy - 6);
+    grunt.closePath();
+    grunt.fillPath();
+    // Cloak highlight fold
+    grunt.fillStyle(0x2a2a33, 0.6);
+    grunt.fillRect(gcx - 2, gcy - 4, 3, 18);
+    grunt.fillRect(gcx + 4, gcy - 2, 2, 14);
+    // Cloak dark fold
+    grunt.fillStyle(0x0a0a12, 0.4);
+    grunt.fillRect(gcx - 6, gcy, 2, 14);
+
+    // ── Feet (dark boots peeking out) ──
+    grunt.fillStyle(0x1a1a20);
+    grunt.fillRect(gcx - 7, gh - 7, 5, 4);
+    grunt.fillRect(gcx + 2, gh - 7, 5, 4);
+
+    // ── Red eye emblem on chest (Neverseen symbol) ──
+    grunt.fillStyle(0x880000);
+    grunt.fillCircle(gcx, gcy + 4, 5);
+    grunt.fillStyle(0xcc1111);
+    grunt.fillCircle(gcx, gcy + 4, 3.5);
+    grunt.fillStyle(0x220000);
+    grunt.fillCircle(gcx, gcy + 4, 1.5);
+    grunt.fillStyle(0xff0000, 0.5);
+    grunt.fillCircle(gcx, gcy + 4, 0.8);
+
+    // ── Hood ──
+    grunt.fillStyle(0x22222a);
+    grunt.fillRect(gcx - 9, gcy - 16, 18, 12);
+    // Hood sides
+    grunt.fillStyle(0x2a2a34);
+    grunt.fillRect(gcx - 10, gcy - 14, 20, 8);
+    // Hood peak (pointed)
+    grunt.fillStyle(0x1a1a22);
+    grunt.fillTriangle(gcx - 8, gcy - 16, gcx + 8, gcy - 16, gcx, gcy - 24);
+    // Hood fold highlights
+    grunt.fillStyle(0x33333d, 0.5);
+    grunt.fillRect(gcx - 3, gcy - 22, 2, 6);
+    grunt.fillRect(gcx + 2, gcy - 20, 2, 4);
+
+    // ── Face (pale gray in shadow) ──
+    grunt.fillStyle(0x0a0a14);
+    grunt.fillRect(gcx - 6, gcy - 12, 12, 8);
     grunt.fillStyle(0x888899);
-    grunt.fillRect(gcx + 10, gcy - 14, 2, 18);
-    grunt.fillStyle(0xaaaabb, 0.6);
-    grunt.fillRect(gcx + 10, gcy - 12, 1, 14);
-    // Sword guard
-    grunt.fillStyle(0x5a4a3a);
-    grunt.fillRect(gcx + 8, gcy + 2, 6, 2);
-    // Sword handle
+    grunt.fillRect(gcx - 5, gcy - 11, 10, 6);
+    grunt.fillStyle(0x999aaa, 0.5);
+    grunt.fillRect(gcx - 4, gcy - 10, 8, 4);
+
+    // ── Red glowing eyes ──
+    grunt.fillStyle(0xcc0000, 0.5);
+    grunt.fillCircle(gcx - 3, gcy - 9, 3);
+    grunt.fillCircle(gcx + 3, gcy - 9, 3);
+    grunt.fillStyle(0xff0000);
+    grunt.fillCircle(gcx - 3, gcy - 9, 2);
+    grunt.fillCircle(gcx + 3, gcy - 9, 2);
+    grunt.fillStyle(0xff4444);
+    grunt.fillCircle(gcx - 3, gcy - 9, 1);
+    grunt.fillCircle(gcx + 3, gcy - 9, 1);
+    grunt.fillStyle(0xffaaaa, 0.7);
+    grunt.fillCircle(gcx - 3, gcy - 10, 0.5);
+    grunt.fillCircle(gcx + 3, gcy - 10, 0.5);
+
+    // ── Dark sword (right side, dark blade with red tint) ──
+    // Blade
+    grunt.fillStyle(0x3a3044);
+    grunt.fillRect(gcx + 10, gcy - 18, 3, 22);
+    grunt.fillStyle(0x4a4055, 0.7);
+    grunt.fillRect(gcx + 11, gcy - 16, 1, 18);
+    // Red edge glow
+    grunt.fillStyle(0xaa2222, 0.4);
+    grunt.fillRect(gcx + 9, gcy - 16, 1, 18);
+    // Sword tip
+    grunt.fillStyle(0x3a3044);
+    grunt.fillTriangle(gcx + 10, gcy - 18, gcx + 13, gcy - 18, gcx + 11, gcy - 22);
+    // Guard
     grunt.fillStyle(0x4a3a2a);
-    grunt.fillRect(gcx + 10, gcy + 4, 2, 4);
-    // Sword pommel
+    grunt.fillRect(gcx + 8, gcy + 2, 7, 2);
+    // Handle
+    grunt.fillStyle(0x3a2a1a);
+    grunt.fillRect(gcx + 10, gcy + 4, 3, 5);
+    // Pommel
     grunt.fillStyle(0xaa2222);
-    grunt.fillRect(gcx + 10, gcy + 7, 2, 2);
-    // 1px dark outline
-    grunt.fillStyle(0x0a0a0a, 0.6);
-    grunt.fillRect(gcx - 9, gcy - 3, 1, 16);
-    grunt.fillRect(gcx + 8, gcy - 3, 1, 16);
-    grunt.fillRect(gcx - 8, gcy - 12, 1, 10);
-    grunt.fillRect(gcx + 7, gcy - 12, 1, 10);
-    grunt.fillRect(gcx - 7, gcy - 13, 14, 1);
+    grunt.fillRect(gcx + 10, gcy + 9, 3, 2);
+
+    // ── Hands (pale, gripping) ──
+    grunt.fillStyle(0x888899);
+    grunt.fillRect(gcx + 8, gcy - 2, 3, 4);
+    // Left hand (hanging)
+    grunt.fillStyle(0x888899);
+    grunt.fillRect(gcx - 10, gcy + 2, 3, 3);
+
+    // ── 1px dark outline ──
+    grunt.fillStyle(0x050508, 0.7);
+    // Body outline
+    grunt.fillRect(gcx - 11, gcy - 6, 1, 20);
+    grunt.fillRect(gcx + 10, gcy - 6, 1, 20);
+    // Hood outline
+    grunt.fillRect(gcx - 10, gcy - 16, 1, 11);
+    grunt.fillRect(gcx + 9, gcy - 16, 1, 11);
+    // Hood peak outline
+    grunt.fillRect(gcx - 1, gcy - 24, 2, 1);
+    // Bottom
+    grunt.fillRect(gcx - 10, gh - 5, 20, 1);
+
     grunt.generateTexture('enemy_grunt', gw, gh);
     grunt.destroy();
 
