@@ -113,6 +113,11 @@ export function placeBuilding(gameState, tileX, tileY, typeKey, mapContainer) {
         gameState.population.max += buildingType.populationAdd;
     }
 
+    // Update wall connections when placing a wall
+    if (buildingType.id === 'wall' && building.built) {
+        updateWallConnections(gameState, tileX, tileY);
+    }
+
     return building;
 }
 
@@ -158,6 +163,15 @@ export function placeStartingBuilding(gameState, tileX, tileY, typeKey, mapConta
 }
 
 /**
+ * Distance helper.
+ */
+function dist(ax, ay, bx, by) {
+    const dx = ax - bx;
+    const dy = ay - by;
+    return Math.sqrt(dx * dx + dy * dy);
+}
+
+/**
  * Updates build progress on all buildings.
  */
 export function updateBuildings(gameState, dt) {
@@ -180,6 +194,11 @@ export function updateBuildings(gameState, dt) {
                         gameState.resources.caps[key] += building.type.capsIncrease;
                     }
                 }
+
+                // Update wall connections when a wall finishes building
+                if (building.type.id === 'wall') {
+                    updateWallConnections(gameState, building.tileX, building.tileY);
+                }
             }
         }
 
@@ -193,6 +212,143 @@ export function updateBuildings(gameState, dt) {
                     addResource(gameState.resources, resource, amount);
                 }
             }
+        }
+    }
+
+    // Update defense building combat
+    updateDefenseBuildings(gameState, dt);
+}
+
+/**
+ * Updates defense building combat logic (towers, catapults).
+ */
+function updateDefenseBuildings(gameState, dt) {
+    for (const building of gameState.buildings) {
+        if (!building.built) continue;
+        if (!building.type.combat) continue;
+
+        const combat = building.type.combat;
+
+        // Initialize cooldown tracker
+        if (building._combatCooldown == null) building._combatCooldown = 0;
+        building._combatCooldown -= dt * gameState.gameSpeed;
+
+        if (building._combatCooldown > 0) continue;
+
+        // Determine cooldown interval: catapult 3s, towers 1s
+        const cooldown = combat.aoe ? 3 : 1;
+
+        // Building center in pixel coords
+        const bx = building.tileX * CONFIG.TILE_SIZE + CONFIG.TILE_SIZE / 2;
+        const by = building.tileY * CONFIG.TILE_SIZE + CONFIG.TILE_SIZE / 2;
+        const rangePixels = combat.range * CONFIG.TILE_SIZE;
+
+        // Find nearest enemy in range
+        let nearestEnemy = null;
+        let nearestDist = Infinity;
+        for (const enemy of gameState.enemies) {
+            if (enemy.hp <= 0) continue;
+            const d = dist(bx, by, enemy.x, enemy.y);
+            if (d <= rangePixels && d < nearestDist) {
+                nearestEnemy = enemy;
+                nearestDist = d;
+            }
+        }
+
+        if (!nearestEnemy) continue;
+
+        building._combatCooldown = cooldown;
+
+        if (combat.aoe) {
+            // Catapult: AoE damage at target location
+            const impactX = nearestEnemy.x;
+            const impactY = nearestEnemy.y;
+            const aoeRadius = 1.5 * CONFIG.TILE_SIZE;
+
+            for (const enemy of gameState.enemies) {
+                if (enemy.hp <= 0) continue;
+                const d = dist(impactX, impactY, enemy.x, enemy.y);
+                if (d <= aoeRadius) {
+                    enemy.hp -= combat.damage;
+                }
+            }
+
+            // Visual: impact circle that fades
+            const container = gameState.unitLayer || gameState.mapContainer;
+            const fx = new PIXI.Graphics();
+            fx.circle(0, 0, aoeRadius).fill({ color: 0xFF6600, alpha: 0.5 });
+            fx.x = impactX;
+            fx.y = impactY;
+            container.addChild(fx);
+            setTimeout(() => {
+                if (fx.parent) fx.parent.removeChild(fx);
+                fx.destroy();
+            }, 200);
+        } else {
+            // Tower: single target damage
+            nearestEnemy.hp -= combat.damage;
+
+            // Visual: line from tower to target that disappears quickly
+            const container = gameState.unitLayer || gameState.mapContainer;
+            const line = new PIXI.Graphics();
+            line.moveTo(bx, by).lineTo(nearestEnemy.x, nearestEnemy.y)
+                .stroke({ width: 2, color: 0xFFFF00, alpha: 0.8 });
+            container.addChild(line);
+            setTimeout(() => {
+                if (line.parent) line.parent.removeChild(line);
+                line.destroy();
+            }, 100);
+        }
+    }
+}
+
+/**
+ * Updates wall sprite appearance based on adjacent wall connections.
+ * Also updates neighboring walls.
+ */
+function updateWallConnections(gameState, tileX, tileY) {
+    // Update the wall at tileX,tileY and its 4 neighbors
+    const offsets = [
+        { dx: 0, dy: 0 },
+        { dx: -1, dy: 0 },
+        { dx: 1, dy: 0 },
+        { dx: 0, dy: -1 },
+        { dx: 0, dy: 1 },
+    ];
+
+    for (const off of offsets) {
+        const tx = tileX + off.dx;
+        const ty = tileY + off.dy;
+        const wall = gameState.buildings.find(
+            b => b.tileX === tx && b.tileY === ty && b.type.id === 'wall'
+        );
+        if (!wall) continue;
+
+        // Check 4 neighbors for walls
+        const hasLeft = gameState.buildings.some(b => b.tileX === tx - 1 && b.tileY === ty && b.type.id === 'wall');
+        const hasRight = gameState.buildings.some(b => b.tileX === tx + 1 && b.tileY === ty && b.type.id === 'wall');
+        const hasUp = gameState.buildings.some(b => b.tileX === tx && b.tileY === ty - 1 && b.type.id === 'wall');
+        const hasDown = gameState.buildings.some(b => b.tileX === tx && b.tileY === ty + 1 && b.type.id === 'wall');
+
+        const horizontal = hasLeft || hasRight;
+        const vertical = hasUp || hasDown;
+        const color = BUILDING_COLORS.wall;
+        const T = CONFIG.TILE_SIZE;
+
+        wall.sprite.clear();
+
+        if (horizontal && vertical) {
+            // Corner / T / Cross: fill most of the tile
+            wall.sprite.rect(1, 1, T - 2, T - 2).fill({ color, alpha: 1.0 });
+        } else if (horizontal) {
+            // Wide rectangle
+            wall.sprite.rect(0, T * 0.25, T, T * 0.5).fill({ color, alpha: 1.0 });
+        } else if (vertical) {
+            // Tall rectangle
+            wall.sprite.rect(T * 0.25, 0, T * 0.5, T).fill({ color, alpha: 1.0 });
+        } else {
+            // Isolated: small square
+            wall.sprite.rect(T * 0.2, T * 0.2, T * 0.6, T * 0.6).fill({ color, alpha: 1.0 });
         }
     }
 }

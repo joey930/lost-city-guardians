@@ -70,6 +70,44 @@ function dist(ax, ay, bx, by) {
 }
 
 /**
+ * Find the nearest unoccupied watchtower or defense_tower for an archer.
+ * Returns { x, y } pixel center of the tower tile, or null if none found.
+ */
+function findUnoccupiedTower(gameState, unit) {
+    let bestBuilding = null;
+    let bestDist = Infinity;
+
+    for (const building of gameState.buildings) {
+        if (!building.built || building.hp <= 0) continue;
+        if (building.type.id !== 'watchtower' && building.type.id !== 'defense_tower') continue;
+
+        const tx = building.tileX * CONFIG.TILE_SIZE + CONFIG.TILE_SIZE / 2;
+        const ty = building.tileY * CONFIG.TILE_SIZE + CONFIG.TILE_SIZE / 2;
+
+        // Check if another archer is already on this tower
+        const occupied = gameState.units.some(u =>
+            u !== unit && u.typeKey === 'ARCHER' && u.hp > 0 &&
+            Math.floor(u.x / CONFIG.TILE_SIZE) === building.tileX &&
+            Math.floor(u.y / CONFIG.TILE_SIZE) === building.tileY
+        );
+        if (occupied) continue;
+
+        const d = dist(unit.x, unit.y, tx, ty);
+        // Only consider towers within 10 tiles
+        if (d < bestDist && d <= 10 * CONFIG.TILE_SIZE) {
+            bestDist = d;
+            bestBuilding = building;
+        }
+    }
+
+    if (!bestBuilding) return null;
+    return {
+        x: bestBuilding.tileX * CONFIG.TILE_SIZE + CONFIG.TILE_SIZE / 2,
+        y: bestBuilding.tileY * CONFIG.TILE_SIZE + CONFIG.TILE_SIZE / 2,
+    };
+}
+
+/**
  * Move a unit toward a target point. Returns true if arrived.
  */
 function moveToward(unit, tx, ty, dt, gameSpeed) {
@@ -171,10 +209,26 @@ export function updateUnits(gameState, dt) {
 
         if (isNight) {
             // NIGHT behavior
-            const enemy = findNearestEnemy(unit, gameState.enemies, detectionRange);
+            // Archer tower bonus: archers on watchtower/defense_tower get +2 range
+            let effectiveDetection = detectionRange;
+            let effectiveRange = unit.type.range;
+            if (unit.typeKey === 'ARCHER') {
+                const unitTileX = Math.floor(unit.x / CONFIG.TILE_SIZE);
+                const unitTileY = Math.floor(unit.y / CONFIG.TILE_SIZE);
+                const onTower = gameState.buildings.some(b =>
+                    b.built && b.hp > 0 &&
+                    b.tileX === unitTileX && b.tileY === unitTileY &&
+                    (b.type.id === 'watchtower' || b.type.id === 'defense_tower')
+                );
+                if (onTower) {
+                    effectiveRange += 2;
+                    effectiveDetection += 2 * CONFIG.TILE_SIZE;
+                }
+            }
+            const enemy = findNearestEnemy(unit, gameState.enemies, effectiveDetection);
 
             if (enemy && enemy.hp > 0) {
-                const attackRange = unit.type.range * CONFIG.TILE_SIZE;
+                const attackRange = effectiveRange * CONFIG.TILE_SIZE;
                 const d = dist(unit.x, unit.y, enemy.x, enemy.y);
 
                 if (d <= attackRange) {
@@ -215,7 +269,15 @@ export function updateUnits(gameState, dt) {
                         unit.state = 'idle';
                     }
                 } else if (unit.state === 'idle') {
-                    unit.patrolTarget = randomPatrolPoint(3);
+                    // Archers prefer to move to unoccupied towers
+                    const towerTarget = unit.typeKey === 'ARCHER'
+                        ? findUnoccupiedTower(gameState, unit)
+                        : null;
+                    if (towerTarget) {
+                        unit.patrolTarget = towerTarget;
+                    } else {
+                        unit.patrolTarget = randomPatrolPoint(3);
+                    }
                     unit.state = 'patrol';
                 } else if (unit.state === 'patrol') {
                     const arrived = moveToward(unit, unit.patrolTarget.x, unit.patrolTarget.y, dt, gameState.gameSpeed);

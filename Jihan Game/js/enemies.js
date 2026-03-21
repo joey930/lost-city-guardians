@@ -221,7 +221,14 @@ export function updateEnemies(gameState, dt) {
 
         // --- Execute state behavior ---
         if (enemy.state === 'advance') {
-            moveEnemyToward(enemy, MAP_CENTER_X, MAP_CENTER_Y, dt, gameState.gameSpeed);
+            // Check for wall/gate in the path before moving
+            const wallTarget = findWallInPath(enemy, gameState);
+            if (wallTarget) {
+                enemy.state = 'attack_building';
+                enemy.target = wallTarget;
+            } else {
+                moveEnemyToward(enemy, MAP_CENTER_X, MAP_CENTER_Y, dt, gameState.gameSpeed);
+            }
         } else if (enemy.state === 'attack_building') {
             const building = enemy.target;
             if (!building || building.hp <= 0) {
@@ -239,14 +246,7 @@ export function updateEnemies(gameState, dt) {
                 }
 
                 if (building.hp <= 0) {
-                    // Remove building
-                    if (building.sprite && building.sprite.parent) {
-                        building.sprite.parent.removeChild(building.sprite);
-                    }
-                    const idx = gameState.buildings.indexOf(building);
-                    if (idx !== -1) {
-                        gameState.buildings.splice(idx, 1);
-                    }
+                    destroyBuilding(gameState, building);
                     enemy.state = 'advance';
                     enemy.target = null;
                 }
@@ -288,6 +288,50 @@ export function updateEnemies(gameState, dt) {
 
     // Remove dead enemies
     removeDeadEnemies(gameState);
+}
+
+/**
+ * Check if there is a wall or gate building on the tile the enemy is about to enter.
+ * Returns the building if found, null otherwise.
+ */
+function findWallInPath(enemy, gameState) {
+    // Determine direction toward map center
+    const dx = MAP_CENTER_X - enemy.x;
+    const dy = MAP_CENTER_Y - enemy.y;
+    const d = Math.sqrt(dx * dx + dy * dy);
+    if (d < 1) return null;
+
+    // Check the tile 1 step ahead
+    const stepX = (dx / d) * CONFIG.TILE_SIZE * 0.5;
+    const stepY = (dy / d) * CONFIG.TILE_SIZE * 0.5;
+    const nextTileX = Math.floor((enemy.x + stepX) / CONFIG.TILE_SIZE);
+    const nextTileY = Math.floor((enemy.y + stepY) / CONFIG.TILE_SIZE);
+
+    for (const building of gameState.buildings) {
+        if (!building.built || building.hp <= 0) continue;
+        if (building.tileX !== nextTileX || building.tileY !== nextTileY) continue;
+        if (building.type.id === 'wall' || building.type.id === 'gate') {
+            return building;
+        }
+    }
+    return null;
+}
+
+/**
+ * Destroy a building: remove sprite, remove from array, adjust population if hut.
+ */
+function destroyBuilding(gameState, building) {
+    if (building.sprite && building.sprite.parent) {
+        building.sprite.parent.removeChild(building.sprite);
+    }
+    const idx = gameState.buildings.indexOf(building);
+    if (idx !== -1) {
+        gameState.buildings.splice(idx, 1);
+    }
+    // If it was a hut, reduce population max
+    if (building.type.populationAdd) {
+        gameState.population.max = Math.max(0, gameState.population.max - building.type.populationAdd);
+    }
 }
 
 function moveEnemyToward(enemy, tx, ty, dt, gameSpeed) {
