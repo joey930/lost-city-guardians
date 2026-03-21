@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 import { GAME_WIDTH, GAME_HEIGHT, MAP_HEIGHT, MAP_AREA_HEIGHT, STARTING_GOLD, BASE_HP, GOLD_PER_SECOND, COLORS } from '../config.js';
 import { TOWERS } from '../data/towers.js';
-import { STAGE_1 } from '../data/stages.js';
+import { STAGES } from '../data/stages.js';
+import { ProgressManager } from '../systems/ProgressManager.js';
 import { MapRenderer } from '../systems/MapRenderer.js';
 import { WaveManager } from '../systems/WaveManager.js';
 import { PlacementManager } from '../systems/PlacementManager.js';
@@ -14,7 +15,11 @@ export class GameScene extends Phaser.Scene {
     super('Game');
   }
 
-  create() {
+  create(data) {
+    // Determine which stage to load
+    this.stageIndex = (data && typeof data.stageIndex === 'number') ? data.stageIndex : 0;
+    this.stageData = STAGES[this.stageIndex];
+
     this.gold = STARTING_GOLD;
     this.baseHp = BASE_HP;
     this.gameOver = false;
@@ -36,12 +41,12 @@ export class GameScene extends Phaser.Scene {
     });
 
     // Map
-    this.mapRenderer = new MapRenderer(this, STAGE_1);
+    this.mapRenderer = new MapRenderer(this, this.stageData);
     this.mapRenderer.render();
 
     // Systems
-    this.waveManager = new WaveManager(this, STAGE_1);
-    this.placementManager = new PlacementManager(this, STAGE_1);
+    this.waveManager = new WaveManager(this, this.stageData);
+    this.placementManager = new PlacementManager(this, this.stageData);
     this.combatManager = new CombatManager(this, this.soundMgr);
     this.synergyManager = new SynergyManager(this, this.placementManager);
 
@@ -142,7 +147,7 @@ export class GameScene extends Phaser.Scene {
     hudBg.lineBetween(0, hudH - 1, GAME_WIDTH, hudH - 1);
 
     // Stage info (left) — warmer color
-    this.add.text(16, 12, `🏰 ${STAGE_1.chapter} — ${STAGE_1.name}`, {
+    this.add.text(16, 12, `🏰 ${this.stageData.chapter} — ${this.stageData.name}`, {
       fontSize: '14px', color: '#e8c878', fontFamily: 'sans-serif', fontStyle: 'bold',
       stroke: '#000000', strokeThickness: 2,
     }).setDepth(101);
@@ -584,10 +589,10 @@ export class GameScene extends Phaser.Scene {
       duration: 500, delay: 300, ease: 'Back.easeOut',
     });
 
-    // Stars
+    // Stars + progress save
     if (victory) {
-      const ratio = this.baseHp / BASE_HP;
-      const starCount = ratio > 0.8 ? 3 : ratio > 0.4 ? 2 : 1;
+      const starCount = ProgressManager.calculateStars(this.baseHp, BASE_HP);
+      ProgressManager.completeStage(this.stageIndex, starCount);
 
       for (let i = 0; i < 3; i++) {
         const sx = GAME_WIDTH / 2 - 50 + i * 50;
@@ -615,14 +620,14 @@ export class GameScene extends Phaser.Scene {
       alpha: 1, delay: 800,
     });
 
-    // Menu button
+    // Back to stage select button
     const menuBtnBg = this.add.graphics().setDepth(202);
     menuBtnBg.fillStyle(0x333344);
     menuBtnBg.fillRoundedRect(GAME_WIDTH / 2 - 80, panelY + 55, 160, 44, 8);
     menuBtnBg.lineStyle(1, 0x666677);
     menuBtnBg.strokeRoundedRect(GAME_WIDTH / 2 - 80, panelY + 55, 160, 44, 8);
 
-    const menuBtn = this.add.text(GAME_WIDTH / 2, panelY + 77, '메뉴로 돌아가기', {
+    const menuBtn = this.add.text(GAME_WIDTH / 2, panelY + 77, '스테이지 선택', {
       fontSize: '16px', color: '#ffffff', fontFamily: 'sans-serif',
     }).setOrigin(0.5).setDepth(203);
 
@@ -632,7 +637,7 @@ export class GameScene extends Phaser.Scene {
     menuHit.on('pointerdown', () => {
       this.cameras.main.fadeOut(300, 0, 0, 0);
       this.cameras.main.once('camerafadeoutcomplete', () => {
-        this.scene.start('Menu');
+        this.scene.start('StageSelect');
       });
     });
   }
