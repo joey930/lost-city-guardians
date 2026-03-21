@@ -1,11 +1,15 @@
 import { CONFIG } from './config.js';
-import { generateMap, createMapContainer } from './map.js';
+import { generateMap, createMapContainer, updateVisibleTiles } from './map.js';
+import { createInput, resetFrameInput } from './input.js';
+import { createCamera, updateCamera, applyCamera } from './camera.js';
 
 const app = new PIXI.Application();
 
 const gameState = {
     mapData: null,
     mapContainer: null,
+    camera: null,
+    input: null,
 };
 
 async function init() {
@@ -18,6 +22,9 @@ async function init() {
     });
     document.getElementById('game-container').appendChild(app.canvas);
 
+    // Set up input handling
+    gameState.input = createInput(app.canvas);
+
     // Generate the map
     gameState.mapData = generateMap();
 
@@ -25,11 +32,37 @@ async function init() {
     gameState.mapContainer = createMapContainer(app, gameState.mapData);
     app.stage.addChild(gameState.mapContainer);
 
-    // Center the view on the starting area
-    const centerPixelX = (CONFIG.MAP_WIDTH / 2) * CONFIG.TILE_SIZE;
-    const centerPixelY = (CONFIG.MAP_HEIGHT / 2) * CONFIG.TILE_SIZE;
-    gameState.mapContainer.x = window.innerWidth / 2 - centerPixelX;
-    gameState.mapContainer.y = window.innerHeight / 2 - centerPixelY;
+    // Create camera centered on map
+    gameState.camera = createCamera();
+
+    // Apply initial camera position
+    applyCamera(gameState.camera, gameState.mapContainer);
+
+    // Start game loop
+    app.ticker.add((ticker) => {
+        const dt = ticker.deltaTime / 60; // normalize to seconds
+
+        updateCamera(
+            gameState.camera,
+            gameState.input,
+            dt,
+            window.innerWidth,
+            window.innerHeight
+        );
+
+        applyCamera(gameState.camera, gameState.mapContainer);
+
+        // Viewport culling
+        updateVisibleTiles(gameState.mapContainer, {
+            x: gameState.camera.x - (window.innerWidth / gameState.camera.zoom) / 2,
+            y: gameState.camera.y - (window.innerHeight / gameState.camera.zoom) / 2,
+            width: window.innerWidth,
+            height: window.innerHeight,
+            zoom: gameState.camera.zoom,
+        });
+
+        resetFrameInput(gameState.input);
+    });
 }
 
 init();
