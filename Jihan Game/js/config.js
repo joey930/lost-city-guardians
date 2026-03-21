@@ -30,6 +30,7 @@ export const RESOURCES = {
 };
 
 export const BUILDING_TYPES = {
+    // ─── Stage 1: 오두막 ───
     HUT: {
         id: 'hut', name: '오두막', nameEn: 'Hut', stage: 1,
         cost: { wood: 15 }, size: 1, buildTime: 5,
@@ -48,6 +49,8 @@ export const BUILDING_TYPES = {
         production: { food: 2 }, populationAdd: 0,
         description: '식량을 채집하는 시설',
     },
+
+    // ─── Stage 2: 정착지 ───
     FARM: {
         id: 'farm', name: '농장', nameEn: 'Farm', stage: 2,
         cost: { wood: 25, stone: 10 }, size: 1, buildTime: 10,
@@ -72,17 +75,19 @@ export const BUILDING_TYPES = {
         production: { food: 3, leather: 1 }, populationAdd: 0,
         description: '식량과 가죽을 생산하는 시설',
     },
+
+    // ─── Stage 3: 마을 ─── (적 습격 시작, 금 획득 시작)
+    MINE: {
+        id: 'mine', name: '광산', nameEn: 'Mine', stage: 3,
+        cost: { wood: 35, stone: 25 }, size: 1, buildTime: 18,
+        production: { iron: 2, gold: 1 }, populationAdd: 0,
+        description: '철과 소량의 금을 채굴하는 시설',
+    },
     BLACKSMITH: {
         id: 'blacksmith', name: '대장간', nameEn: 'Blacksmith', stage: 3,
         cost: { wood: 35, stone: 30, iron: 10 }, size: 1, buildTime: 18,
         production: null, populationAdd: 0,
         description: '장비 업그레이드를 할 수 있는 시설',
-    },
-    MINE: {
-        id: 'mine', name: '광산', nameEn: 'Mine', stage: 3,
-        cost: { wood: 35, stone: 25 }, size: 1, buildTime: 18,
-        production: { iron: 2 }, populationAdd: 0,
-        description: '철을 생산하는 시설',
     },
     ARCHERY_RANGE: {
         id: 'archery_range', name: '궁술 훈련장', nameEn: 'Archery Range', stage: 3,
@@ -104,6 +109,14 @@ export const BUILDING_TYPES = {
         combat: { range: 5, damage: 8 },
         description: '적을 자동으로 공격하는 방어 시설',
     },
+
+    // ─── Stage 4: 도시 ─── (금 본격 사용)
+    GOLD_MINE: {
+        id: 'gold_mine', name: '금광', nameEn: 'Gold Mine', stage: 4,
+        cost: { wood: 50, stone: 40, iron: 15 }, size: 1, buildTime: 22,
+        production: { gold: 3 }, populationAdd: 0,
+        description: '금을 전문적으로 채굴하는 시설',
+    },
     BARRACKS: {
         id: 'barracks', name: '병영', nameEn: 'Barracks', stage: 4,
         cost: { wood: 50, stone: 35, iron: 15 }, size: 1, buildTime: 25,
@@ -112,9 +125,9 @@ export const BUILDING_TYPES = {
     },
     MARKET: {
         id: 'market', name: '시장', nameEn: 'Market', stage: 4,
-        cost: { wood: 40, stone: 30, gold: 5 }, size: 1, buildTime: 20,
-        production: { gold: 1 }, productionInterval: 20, populationAdd: 0,
-        description: '금을 생산하는 시설',
+        cost: { wood: 40, stone: 30, iron: 10 }, size: 1, buildTime: 20,
+        production: { gold: 2 }, productionInterval: 15, populationAdd: 0,
+        description: '교역으로 금을 생산하는 시설',
     },
     DEFENSE_TOWER: {
         id: 'defense_tower', name: '방어탑', nameEn: 'Defense Tower', stage: 4,
@@ -142,6 +155,8 @@ export const BUILDING_TYPES = {
         production: null, populationAdd: 0, produces: 'cavalry',
         description: '기마병을 훈련하는 시설',
     },
+
+    // ─── Stage 5: 요새 ─── (최종 병기)
     CITADEL: {
         id: 'citadel', name: '성채', nameEn: 'Citadel', stage: 5,
         cost: { stone: 80, iron: 50, gold: 30 }, size: 1, buildTime: 35,
@@ -156,6 +171,12 @@ export const BUILDING_TYPES = {
         combat: { range: 9, damage: 35, aoe: true },
         description: '광역 공격이 가능한 공성 무기',
     },
+    TANK_FACTORY: {
+        id: 'tank_factory', name: '전차 공장', nameEn: 'Tank Factory', stage: 5,
+        cost: { wood: 70, stone: 60, iron: 40, gold: 25 }, size: 1, buildTime: 35,
+        production: null, populationAdd: 0, produces: 'tank',
+        description: '전차를 생산하는 시설',
+    },
 };
 
 export const UNIT_TYPES = {
@@ -163,6 +184,7 @@ export const UNIT_TYPES = {
     ARCHER: { id: 'archer', name: '궁병', hp: 40, attack: 14, defense: 2, speed: 1.2, range: 6, prodTime: 30 },
     MUSKETEER: { id: 'musketeer', name: '총병', hp: 45, attack: 22, defense: 3, speed: 1.0, range: 7, prodTime: 40 },
     CAVALRY: { id: 'cavalry', name: '기마병', hp: 90, attack: 18, defense: 6, speed: 3.0, range: 1, prodTime: 40 },
+    TANK: { id: 'tank', name: '전차', hp: 250, attack: 35, defense: 15, speed: 0.7, range: 3, prodTime: 60 },
 };
 
 export const VILLAGE_STAGES = {

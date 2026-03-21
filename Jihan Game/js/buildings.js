@@ -21,8 +21,10 @@ const BUILDING_COLORS = {
     market: 0xFFD700,
     defense_tower: 0x505050,
     gate: 0xB8860B,
+    gold_mine: 0xB8860B,
     gun_smithy: 0x3A3A3A,
     stable: 0xD2691E,
+    tank_factory: 0x556B2F,
     citadel: 0x1C1C1C,
     catapult: 0x8B6914,
 };
@@ -360,6 +362,46 @@ export function drawBuildingSprite(buildingId, tileSize, alpha) {
         g.circle(S / 2 - 8, m + 3, 5).fill(0x888888);
         g.circle(S / 2 - 8, m + 3, 3).fill(0x999999);
         g.rect(m, m, s, s).stroke({ width: 1, color: 0x3A5A10 });
+    } else if (buildingId === 'gold_mine') {
+        shadow(m, m + 4, s, s - 4);
+        // Rocky golden-brown entrance
+        g.roundRect(m, m + 4, s, s - 4, 2).fill(0x8B7355);
+        // Mine entrance (dark arch)
+        g.arc(S / 2, S / 2 + 4, 8, Math.PI, 0).fill(0x222222);
+        g.rect(S / 2 - 8, S / 2 + 4, 16, 8).fill(0x222222);
+        // Wooden support beams
+        g.moveTo(S / 2 - 9, S / 2 - 2).lineTo(S / 2 - 9, S / 2 + 12).stroke({ width: 2, color: 0x8B6914 });
+        g.moveTo(S / 2 + 9, S / 2 - 2).lineTo(S / 2 + 9, S / 2 + 12).stroke({ width: 2, color: 0x8B6914 });
+        g.moveTo(S / 2 - 10, S / 2 - 2).lineTo(S / 2 + 10, S / 2 - 2).stroke({ width: 2, color: 0x8B6914 });
+        // Gold nuggets / ore
+        g.circle(m + 5, m + 8, 3).fill(0xFFD700);
+        g.circle(m + 10, m + 6, 2).fill(0xFFC200);
+        g.circle(S - m - 6, m + 7, 2.5).fill(0xFFD700);
+        // Gold sparkle
+        g.circle(m + 5, m + 7, 1).fill({ color: 0xFFFFFF, alpha: 0.6 });
+        g.roundRect(m, m + 4, s, s - 4, 2).stroke({ width: 1, color: 0x6B5335 });
+    } else if (buildingId === 'tank_factory') {
+        shadow(m, m + 2, s, s - 2);
+        // Large industrial building (olive/military green)
+        g.roundRect(m, m + 2, s, s - 2, 2).fill(0x4A5A30);
+        // Roof (corrugated metal look — horizontal lines)
+        g.rect(m, m + 2, s, 8).fill(0x555555);
+        for (let i = 0; i < s; i += 4) {
+            g.rect(m + i, m + 2, 2, 8).fill(0x4A4A4A);
+        }
+        // Large factory door
+        g.rect(S / 2 - 8, S / 2 + 2, 16, 10).fill(0x333333);
+        g.rect(S / 2 - 7, S / 2 + 3, 14, 8).fill(0x3A3A3A);
+        // Door gap line
+        g.moveTo(S / 2, S / 2 + 3).lineTo(S / 2, S / 2 + 11).stroke({ width: 1, color: 0x222222 });
+        // Smokestack
+        g.rect(S - m - 6, m - 2, 4, 8).fill(0x444444);
+        g.circle(S - m - 4, m - 3, 2).fill({ color: 0x888888, alpha: 0.5 });
+        g.circle(S - m - 5, m - 6, 1.5).fill({ color: 0x999999, alpha: 0.3 });
+        // Military star on side
+        g.moveTo(m + 6, S / 2 + 4).lineTo(m + 10, S / 2 + 4).stroke({ width: 1.5, color: 0xCCCC44 });
+        g.moveTo(m + 8, S / 2 + 2).lineTo(m + 8, S / 2 + 6).stroke({ width: 1.5, color: 0xCCCC44 });
+        g.roundRect(m, m + 2, s, s - 2, 2).stroke({ width: 1, color: 0x3A4A20 });
     } else {
         // Fallback colored rectangle
         const color = BUILDING_COLORS[buildingId] || 0xFFFFFF;

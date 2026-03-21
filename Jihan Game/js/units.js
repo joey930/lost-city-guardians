@@ -5,6 +5,7 @@ const UNIT_COLORS = {
     ARCHER: 0x8B0000,
     MUSKETEER: 0x4A5568,
     CAVALRY: 0xD2691E,
+    TANK: 0x556B2F,
 };
 
 const MAP_CENTER_X = Math.floor(CONFIG.MAP_WIDTH / 2) * CONFIG.TILE_SIZE;
@@ -102,6 +103,33 @@ function drawUnitSprite(unitTypeKey) {
         g.moveTo(4, -6).lineTo(12, -10).stroke({ width: 2, color: 0x8B6914 });
         // Lance tip
         g.moveTo(12, -10).lineTo(13, -11).stroke({ width: 1.5, color: 0xCCCCCC });
+    } else if (unitTypeKey === 'TANK') {
+        // Large armored vehicle — nearly tile-sized
+        // Track shadow
+        g.roundRect(-10, -4, 20, 14, 2).fill({ color: 0x000000, alpha: 0.3 });
+        // Tank body (olive green, wide rectangle)
+        g.roundRect(-9, -3, 18, 12, 2).fill(0x556B2F);
+        // Track treads (dark stripes on sides)
+        g.rect(-9, -3, 18, 3).fill(0x3A4A1F);
+        g.rect(-9, 6, 18, 3).fill(0x3A4A1F);
+        // Track detail lines
+        for (let i = -8; i < 9; i += 3) {
+            g.rect(i, -3, 1, 3).fill(0x2A3A10);
+            g.rect(i, 6, 1, 3).fill(0x2A3A10);
+        }
+        // Turret (rotated rectangle on top)
+        g.roundRect(-5, -1, 10, 8, 2).fill(0x4A5F25);
+        // Turret top highlight
+        g.rect(-4, 0, 8, 2).fill({ color: 0xFFFFFF, alpha: 0.1 });
+        // Main cannon (long barrel extending right)
+        g.moveTo(5, 3).lineTo(14, 1).stroke({ width: 3, color: 0x444444 });
+        g.moveTo(14, 1).lineTo(16, 0.5).stroke({ width: 2.5, color: 0x555555 });
+        // Hatch on turret
+        g.circle(0, 3, 2).fill(0x3A4F1A);
+        g.circle(0, 3, 2).stroke({ width: 0.5, color: 0x2A3F0A });
+        // Star emblem
+        g.moveTo(-3, 3).lineTo(-1, 3).stroke({ width: 1, color: 0xCCCC44 });
+        g.moveTo(-2, 2).lineTo(-2, 4).stroke({ width: 1, color: 0xCCCC44 });
     } else {
         // Fallback circle (bigger)
         const color = UNIT_COLORS[unitTypeKey] || 0xFFFFFF;
