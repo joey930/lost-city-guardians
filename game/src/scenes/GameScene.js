@@ -76,6 +76,29 @@ export class GameScene extends Phaser.Scene {
       }
     });
 
+    // Tower upgrade event
+    this.events.on('tower-upgrade', (tower) => {
+      const cost = tower.getUpgradeCost();
+      if (cost === null || this.gold < cost) return;
+      this.gold -= cost;
+      tower.upgrade();
+      this.soundMgr.playSfxPlace();
+      this.updateHUD();
+      this.updateBarAffordability();
+    });
+
+    // Tower sell event
+    this.events.on('tower-sell', (tower) => {
+      this.gold += tower.sellValue;
+      const tileKey = `${tower.col},${tower.row}`;
+      this.placementManager.occupiedTiles.delete(tileKey);
+      this.placementManager.towers = this.placementManager.towers.filter((t) => t !== tower);
+      tower.destroy();
+      this.soundMgr.playSfxDeath();
+      this.updateHUD();
+      this.updateBarAffordability();
+    });
+
     // Gold timer
     this.time.addEvent({
       delay: 1000,
