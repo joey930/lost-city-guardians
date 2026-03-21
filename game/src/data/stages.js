@@ -1846,7 +1846,7 @@ export const STAGE_12 = {
   theme: 'swamp',
   terrain: 'swamp',
   decoSeed: 'stage12_deco',
-  enemyScale: { hp: 2.5, speed: 1.3 },
+  enemyScale: { hp: 2.8, speed: 1.35 },
   mapWidth: 1440,
   mapHeight: 770,
 
@@ -1998,7 +1998,7 @@ export const STAGE_13 = {
   theme: 'swamp',
   terrain: 'swamp',
   decoSeed: 'stage13_deco',
-  enemyScale: { hp: 2.7, speed: 1.3 },
+  enemyScale: { hp: 3.3, speed: 1.4 },
   mapWidth: 1440,
   mapHeight: 770,
 
@@ -2403,7 +2403,7 @@ export const STAGE_15 = {
   theme: 'swamp',
   terrain: 'swamp',
   decoSeed: 'stage15_deco',
-  enemyScale: { hp: 3.2, speed: 1.4 },
+  enemyScale: { hp: 3.5, speed: 1.45 },
   mapWidth: 1440,
   mapHeight: 770,
 
@@ -2591,7 +2591,7 @@ export const STAGE_16 = {
   theme: 'neverseen',
   terrain: 'gravel',
   decoSeed: 'stage16_deco',
-  enemyScale: { hp: 3.0, speed: 1.3 },
+  enemyScale: { hp: 3.4, speed: 1.4 },
   mapWidth: 1800,
   mapHeight: 770,
 
@@ -2786,7 +2786,7 @@ export const STAGE_17 = {
   theme: 'neverseen',
   terrain: 'gravel',
   decoSeed: 'stage17_deco',
-  enemyScale: { hp: 3.2, speed: 1.35 },
+  enemyScale: { hp: 3.5, speed: 1.4 },
   mapWidth: 1800,
   mapHeight: 770,
 
@@ -2954,7 +2954,7 @@ export const STAGE_18 = {
   theme: 'neverseen',
   terrain: 'lava',
   decoSeed: 'stage18_deco',
-  enemyScale: { hp: 3.5, speed: 1.4 },
+  enemyScale: { hp: 4.0, speed: 1.5 },
   mapWidth: 1800,
   mapHeight: 770,
 
@@ -3180,7 +3180,7 @@ export const STAGE_19 = {
   theme: 'neverseen',
   terrain: 'lava',
   decoSeed: 'stage19_deco',
-  enemyScale: { hp: 3.8, speed: 1.4 },
+  enemyScale: { hp: 4.3, speed: 1.5 },
   mapWidth: 1800,
   mapHeight: 770,
 
