@@ -1,4 +1,6 @@
 import { CONFIG } from './config.js';
+import { shouldRaid, spawnRaid, getDawnSummary } from './enemies.js';
+import { showNotification } from './ui.js';
 
 export function createDayNightState() {
     return {
@@ -15,13 +17,25 @@ export function updateDayNight(state, gameState, dt) {
         if (state.phase === 'day') {
             state.phase = 'night';
             state.timer = CONFIG.NIGHT_DURATION;
+
+            // Trigger raid if conditions met
+            if (shouldRaid(gameState)) {
+                spawnRaid(gameState);
+            }
         } else if (state.phase === 'night') {
             state.phase = 'dawn';
             state.timer = 5;
+
+            // Show dawn summary
+            const summary = getDawnSummary(gameState);
+            if (summary) {
+                showNotification(gameState, summary, 5000);
+            }
         } else if (state.phase === 'dawn') {
             state.phase = 'day';
             state.timer = CONFIG.DAY_DURATION;
             state.day++;
+            gameState.raidWarning = false;
         }
     }
 

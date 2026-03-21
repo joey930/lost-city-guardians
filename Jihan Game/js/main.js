@@ -7,6 +7,7 @@ import { handleBuildingInput, updateBuildings, placeStartingBuilding } from './b
 import { createDayNightState, updateDayNight, createDayNightOverlay, updateDayNightOverlay } from './daynight.js';
 import { createUI, updateUI, showNotification } from './ui.js';
 import { updateUnits } from './units.js';
+import { updateEnemies, checkRaidWarning } from './enemies.js';
 
 const app = new PIXI.Application();
 
@@ -28,6 +29,9 @@ const gameState = {
     dayNightState: null,
     dayNightOverlay: null,
     ui: null,
+    lastRaidDay: 0,
+    raidWarning: false,
+    _nightStats: null,
 };
 
 async function init() {
@@ -108,6 +112,14 @@ async function init() {
 
         // Unit system (auto-production + AI)
         updateUnits(gameState, dt);
+
+        // Enemy system
+        updateEnemies(gameState, dt);
+
+        // Raid warning during day phase
+        if (gameState.timeOfDay === 'day') {
+            checkRaidWarning(gameState);
+        }
 
         // Resource production is handled inside updateBuildings
         // Population growth and village stage progression
