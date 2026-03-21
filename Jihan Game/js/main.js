@@ -4,6 +4,7 @@ import { createInput, resetFrameInput } from './input.js';
 import { createCamera, updateCamera, applyCamera } from './camera.js';
 import { createResourceState } from './resources.js';
 import { handleBuildingInput, updateBuildings, placeStartingBuilding } from './buildings.js';
+import { createDayNightState, updateDayNight, createDayNightOverlay, updateDayNightOverlay } from './daynight.js';
 
 const app = new PIXI.Application();
 
@@ -22,6 +23,8 @@ const gameState = {
     timeOfDay: 'day',
     timeRemaining: CONFIG.DAY_DURATION,
     gameSpeed: 1,
+    dayNightState: null,
+    dayNightOverlay: null,
 };
 
 async function init() {
@@ -49,6 +52,11 @@ async function init() {
     gameState.buildingLayer.label = 'buildingLayer';
     gameState.mapContainer.addChild(gameState.buildingLayer);
 
+    // Create day/night cycle state and overlay
+    gameState.dayNightState = createDayNightState();
+    gameState.dayNightOverlay = createDayNightOverlay(app);
+    app.stage.addChild(gameState.dayNightOverlay);
+
     // Create camera centered on map
     gameState.camera = createCamera();
 
@@ -73,6 +81,15 @@ async function init() {
         );
 
         applyCamera(gameState.camera, gameState.mapContainer);
+
+        // Day/night cycle
+        updateDayNight(gameState.dayNightState, gameState, dt);
+        updateDayNightOverlay(
+            gameState.dayNightOverlay,
+            gameState.dayNightState,
+            window.innerWidth,
+            window.innerHeight
+        );
 
         // Building input and updates
         handleBuildingInput(gameState, app);
