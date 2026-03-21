@@ -9,6 +9,7 @@ export const UI_HEIGHT = 128;
 export const MAP_HEIGHT = GAME_HEIGHT - UI_HEIGHT;
 
 export const MAP_WIDTH = 1024;
+export const MAP_WIDE_WIDTH = 1280; // wider maps for later stages
 export const MAP_AREA_HEIGHT = 640;
 
 export const COLORS = {

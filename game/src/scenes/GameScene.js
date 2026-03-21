@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { GAME_WIDTH, GAME_HEIGHT, MAP_HEIGHT, MAP_AREA_HEIGHT, STARTING_GOLD, BASE_HP, GOLD_PER_SECOND, COLORS } from '../config.js';
+import { GAME_WIDTH, GAME_HEIGHT, MAP_HEIGHT, MAP_AREA_HEIGHT, STARTING_GOLD, BASE_HP, GOLD_PER_SECOND, COLORS, MAP_WIDE_WIDTH } from '../config.js';
 import { TOWERS } from '../data/towers.js';
 import { STAGES } from '../data/stages.js';
 import { ProgressManager } from '../systems/ProgressManager.js';
@@ -44,6 +44,23 @@ export class GameScene extends Phaser.Scene {
     this.mapRenderer = new MapRenderer(this, this.stageData);
     this.mapRenderer.render();
 
+    // Wider map camera setup
+    const mapW = this.stageData.mapWidth || GAME_WIDTH;
+    if (mapW > GAME_WIDTH) {
+      this.cameras.main.setBounds(0, 0, mapW, GAME_HEIGHT);
+      // Edge scrolling
+      this.input.on('pointermove', (pointer) => {
+        if (pointer.y < MAP_AREA_HEIGHT) {
+          if (pointer.x < 50) {
+            this.cameras.main.scrollX = Math.max(0, this.cameras.main.scrollX - 8);
+          }
+          if (pointer.x > GAME_WIDTH - 50) {
+            this.cameras.main.scrollX = Math.min(mapW - GAME_WIDTH, this.cameras.main.scrollX + 8);
+          }
+        }
+      });
+    }
+
     // Systems
     this.waveManager = new WaveManager(this, this.stageData);
     this.placementManager = new PlacementManager(this, this.stageData);
@@ -63,7 +80,7 @@ export class GameScene extends Phaser.Scene {
     // Input — placement clicks within map area
     this.input.on('pointerdown', (pointer) => {
       if (pointer.y < MAP_AREA_HEIGHT && pointer.y > 44) {
-        const result = this.placementManager.tryPlace(pointer.x, pointer.y, this.gold);
+        const result = this.placementManager.tryPlace(pointer.worldX, pointer.worldY, this.gold);
         if (result) {
           this.gold -= result.cost;
           this.updateHUD();
@@ -76,7 +93,7 @@ export class GameScene extends Phaser.Scene {
 
     this.input.on('pointermove', (pointer) => {
       if (pointer.y < MAP_AREA_HEIGHT && pointer.y > 44) {
-        this.placementManager.showPreview(pointer.x, pointer.y);
+        this.placementManager.showPreview(pointer.worldX, pointer.worldY);
       }
     });
 
@@ -130,13 +147,13 @@ export class GameScene extends Phaser.Scene {
     this.waveAnnouncement = this.add.text(GAME_WIDTH / 2, MAP_AREA_HEIGHT / 2, '', {
       fontSize: '28px', color: '#ffd740', fontFamily: 'sans-serif',
       stroke: '#000000', strokeThickness: 4, fontStyle: 'bold',
-    }).setOrigin(0.5).setDepth(100).setAlpha(0);
+    }).setOrigin(0.5).setDepth(100).setAlpha(0).setScrollFactor(0);
   }
 
   createHUD() {
     const hudH = 40;
     // Top bar background — gradient darker at top edge
-    const hudBg = this.add.graphics().setDepth(100);
+    const hudBg = this.add.graphics().setDepth(100).setScrollFactor(0);
     hudBg.fillGradientStyle(0x040a10, 0x040a10, 0x0c1a28, 0x0c1a28, 0.95, 0.95, 0.88, 0.88);
     hudBg.fillRect(0, 0, GAME_WIDTH, hudH);
     // Thin golden/amber bottom border
@@ -150,41 +167,41 @@ export class GameScene extends Phaser.Scene {
     this.add.text(16, 12, `🏰 ${this.stageData.chapter} — ${this.stageData.name}`, {
       fontSize: '14px', color: '#e8c878', fontFamily: 'sans-serif', fontStyle: 'bold',
       stroke: '#000000', strokeThickness: 2,
-    }).setDepth(101);
+    }).setDepth(101).setScrollFactor(0);
 
     this.hud = {};
     // Wave icon + text (center-left)
     this.add.text(GAME_WIDTH / 2 - 80, 12, '💀', {
       fontSize: '15px',
-    }).setDepth(101);
+    }).setDepth(101).setScrollFactor(0);
     this.hud.wave = this.add.text(GAME_WIDTH / 2 - 58, 12, '', {
       fontSize: '15px', color: '#ffffff', fontFamily: 'sans-serif', fontStyle: 'bold',
       stroke: '#000000', strokeThickness: 3,
-    }).setDepth(101);
+    }).setDepth(101).setScrollFactor(0);
 
     // Gold icon + text
     this.add.text(GAME_WIDTH / 2 + 70, 12, '💎', {
       fontSize: '15px',
-    }).setDepth(101);
+    }).setDepth(101).setScrollFactor(0);
     this.hud.gold = this.add.text(GAME_WIDTH / 2 + 92, 12, '', {
       fontSize: '15px', color: '#5ad8ff', fontFamily: 'sans-serif', fontStyle: 'bold',
       stroke: '#000000', strokeThickness: 3,
-    }).setDepth(101);
+    }).setDepth(101).setScrollFactor(0);
 
     // HP icon + text
     this.add.text(GAME_WIDTH / 2 + 185, 12, '❤️', {
       fontSize: '15px',
-    }).setDepth(101);
+    }).setDepth(101).setScrollFactor(0);
     this.hud.hp = this.add.text(GAME_WIDTH / 2 + 207, 12, '', {
       fontSize: '15px', color: '#ff7777', fontFamily: 'sans-serif', fontStyle: 'bold',
       stroke: '#000000', strokeThickness: 3,
-    }).setDepth(101);
+    }).setDepth(101).setScrollFactor(0);
 
     // Info (right)
     this.hud.info = this.add.text(GAME_WIDTH - 16, 13, '', {
       fontSize: '12px', color: '#aabbcc', fontFamily: 'sans-serif',
       stroke: '#000000', strokeThickness: 2,
-    }).setOrigin(1, 0).setDepth(101);
+    }).setOrigin(1, 0).setDepth(101).setScrollFactor(0);
 
     this.updateHUD();
   }
@@ -192,7 +209,7 @@ export class GameScene extends Phaser.Scene {
   createTowerBar() {
     const barH = GAME_HEIGHT - MAP_AREA_HEIGHT;
     // Bottom bar background — gradient darker at bottom
-    const barBg = this.add.graphics().setDepth(50);
+    const barBg = this.add.graphics().setDepth(50).setScrollFactor(0);
     barBg.fillGradientStyle(0x18283a, 0x18283a, 0x0a1420, 0x0a1420, 0.95, 0.95, 0.98, 0.98);
     barBg.fillRect(0, MAP_AREA_HEIGHT, GAME_WIDTH, barH);
     // Top border — subtle golden line
@@ -218,7 +235,7 @@ export class GameScene extends Phaser.Scene {
       const colorStr = `rgba(${colorR},${colorG},${colorB},`;
 
       // Card background
-      const cardBg = this.add.graphics().setDepth(51);
+      const cardBg = this.add.graphics().setDepth(51).setScrollFactor(0);
       cardBg.fillStyle(0x0d1624, 0.97);
       cardBg.fillRoundedRect(x, y, cardWidth, cardHeight, 6);
       // Colored top accent stripe (3px)
@@ -232,11 +249,11 @@ export class GameScene extends Phaser.Scene {
       this.add.text(x + cardWidth / 2, y + 15, tower.name, {
         fontSize: '14px', color: '#ffffff', fontFamily: 'sans-serif',
         fontStyle: 'bold', stroke: '#000000', strokeThickness: 2,
-      }).setOrigin(0.5).setDepth(53);
+      }).setOrigin(0.5).setDepth(53).setScrollFactor(0);
 
       // Portrait image — more prominent, fill more of the card
       const portrait = this.add.image(x + cardWidth / 2, y + 55, `face_${key}`)
-        .setDisplaySize(cardWidth - 8, 58).setDepth(53);
+        .setDisplaySize(cardWidth - 8, 58).setDepth(53).setScrollFactor(0);
 
       // Rectangular mask for portrait
       const maskShape = this.make.graphics({ add: false });
@@ -245,7 +262,7 @@ export class GameScene extends Phaser.Scene {
       portrait.setMask(maskShape.createGeometryMask());
 
       // Dark gradient overlay at bottom of portrait
-      const gradOverlay = this.add.graphics().setDepth(53);
+      const gradOverlay = this.add.graphics().setDepth(53).setScrollFactor(0);
       gradOverlay.fillGradientStyle(0x0d1624, 0x0d1624, 0x0d1624, 0x0d1624, 0, 0, 0.95, 0.95);
       gradOverlay.fillRect(x + 4, y + 74, cardWidth - 8, 12);
 
@@ -253,24 +270,24 @@ export class GameScene extends Phaser.Scene {
       this.add.text(x + cardWidth / 2, y + 101, `💎 ${tower.cost}`, {
         fontSize: '13px', color: '#60dcff', fontFamily: 'sans-serif',
         fontStyle: 'bold', stroke: '#000000', strokeThickness: 2,
-      }).setOrigin(0.5).setDepth(53);
+      }).setOrigin(0.5).setDepth(53).setScrollFactor(0);
 
       // Hover glow effect (hidden by default)
-      const hoverGlow = this.add.graphics().setDepth(52).setAlpha(0);
+      const hoverGlow = this.add.graphics().setDepth(52).setAlpha(0).setScrollFactor(0);
       hoverGlow.lineStyle(3, tower.color, 0.5);
       hoverGlow.strokeRoundedRect(x - 2, y - 2, cardWidth + 4, cardHeight + 4, 8);
 
       // Dim overlay for unaffordable state
-      const dimOverlay = this.add.graphics().setDepth(54).setAlpha(0);
+      const dimOverlay = this.add.graphics().setDepth(54).setAlpha(0).setScrollFactor(0);
       dimOverlay.fillStyle(0x000000, 0.55);
       dimOverlay.fillRoundedRect(x, y, cardWidth, cardHeight, 6);
 
       // Hit area
       const hitArea = this.add.rectangle(x + cardWidth / 2, y + cardHeight / 2, cardWidth, cardHeight, 0x000000, 0)
-        .setInteractive({ useHandCursor: true }).setDepth(56);
+        .setInteractive({ useHandCursor: true }).setDepth(56).setScrollFactor(0);
 
       // Selection highlight — bright border + glow
-      const highlight = this.add.graphics().setDepth(55).setAlpha(0);
+      const highlight = this.add.graphics().setDepth(55).setAlpha(0).setScrollFactor(0);
       highlight.lineStyle(3, tower.color, 1);
       highlight.strokeRoundedRect(x - 2, y - 2, cardWidth + 4, cardHeight + 4, 8);
       highlight.fillStyle(tower.color, 0.12);
@@ -337,22 +354,22 @@ export class GameScene extends Phaser.Scene {
     const btnW = 116;
     const btnH = 50;
 
-    this.startBtnBg = this.add.graphics().setDepth(55);
+    this.startBtnBg = this.add.graphics().setDepth(55).setScrollFactor(0);
     this.drawStartBtn(0xffd740, 0xc8a030);
 
     this.startBtnText = this.add.text(btnX, btnY, '▶  시작', {
       fontSize: '20px', color: '#1a1a00', fontFamily: 'sans-serif', fontStyle: 'bold',
-    }).setOrigin(0.5).setDepth(56);
+    }).setOrigin(0.5).setDepth(56).setScrollFactor(0);
 
     // Wave counter badge on start button
-    this.waveBadge = this.add.graphics().setDepth(57);
+    this.waveBadge = this.add.graphics().setDepth(57).setScrollFactor(0);
     this.waveBadgeText = this.add.text(btnX + btnW / 2 - 6, btnY - btnH / 2 - 4, '', {
       fontSize: '11px', color: '#ffffff', fontFamily: 'sans-serif', fontStyle: 'bold',
-    }).setOrigin(0.5).setDepth(58);
+    }).setOrigin(0.5).setDepth(58).setScrollFactor(0);
     this.updateWaveBadge();
 
     const startHit = this.add.rectangle(btnX, btnY, btnW, btnH, 0x000000, 0)
-      .setInteractive({ useHandCursor: true }).setDepth(59);
+      .setInteractive({ useHandCursor: true }).setDepth(59).setScrollFactor(0);
 
     startHit.on('pointerover', () => {
       if (!this.waveManager.waveActive && !this.gameOver) {
@@ -380,15 +397,15 @@ export class GameScene extends Phaser.Scene {
     const spdX = GAME_WIDTH - 68;
     const spdY = MAP_AREA_HEIGHT + 98;
 
-    this.speedBtnBg = this.add.graphics().setDepth(55);
+    this.speedBtnBg = this.add.graphics().setDepth(55).setScrollFactor(0);
     this.drawSpeedBtn(false);
 
     this.speedText = this.add.text(spdX, spdY, '▶  1x', {
       fontSize: '15px', color: '#ffd740', fontFamily: 'sans-serif', fontStyle: 'bold',
-    }).setOrigin(0.5).setDepth(56);
+    }).setOrigin(0.5).setDepth(56).setScrollFactor(0);
 
     const spdHit = this.add.rectangle(spdX, spdY, 100, 36, 0x000000, 0)
-      .setInteractive({ useHandCursor: true }).setDepth(57);
+      .setInteractive({ useHandCursor: true }).setDepth(57).setScrollFactor(0);
 
     spdHit.on('pointerdown', () => {
       this.gameSpeed = this.gameSpeed === 1 ? 2 : 1;
@@ -482,7 +499,7 @@ export class GameScene extends Phaser.Scene {
     // Screen flash for rush/boss
     if (wave.type === 'rush' || wave.type === 'boss') {
       const flash = this.add.rectangle(GAME_WIDTH / 2, MAP_AREA_HEIGHT / 2, GAME_WIDTH, MAP_AREA_HEIGHT,
-        wave.type === 'boss' ? 0xff0000 : 0xff8800, 0.15).setDepth(99);
+        wave.type === 'boss' ? 0xff0000 : 0xff8800, 0.15).setDepth(99).setScrollFactor(0);
       this.tweens.add({
         targets: flash, alpha: 0, duration: 500,
         onComplete: () => flash.destroy(),
