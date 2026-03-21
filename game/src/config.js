@@ -23,7 +23,7 @@ export const COLORS = {
   WHITE: 0xffffff,
 };
 
-export const STARTING_GOLD = 200;
-export const BASE_HP = 20;
-export const GOLD_PER_SECOND = 2;
+export const STARTING_GOLD = 250;
+export const BASE_HP = 25;
+export const GOLD_PER_SECOND = 3;
 export const GOLD_PER_KILL = 10;
