@@ -7,6 +7,7 @@ import { WaveManager } from '../systems/WaveManager.js';
 import { PlacementManager } from '../systems/PlacementManager.js';
 import { CombatManager } from '../systems/CombatManager.js';
 import { SoundManager } from '../systems/SoundManager.js';
+import { SynergyManager } from '../systems/SynergyManager.js';
 
 export class GameScene extends Phaser.Scene {
   constructor() {
@@ -42,6 +43,12 @@ export class GameScene extends Phaser.Scene {
     this.waveManager = new WaveManager(this, STAGE_1);
     this.placementManager = new PlacementManager(this, STAGE_1);
     this.combatManager = new CombatManager(this, this.soundMgr);
+    this.synergyManager = new SynergyManager(this, this.placementManager);
+
+    // Beam gauge: increment by 1 each time any tower attacks
+    this.events.on('tower-attacked', () => {
+      this.synergyManager.incrementBeamGauge(1);
+    });
 
     // UI
     this.createHUD();
@@ -57,6 +64,7 @@ export class GameScene extends Phaser.Scene {
           this.updateHUD();
           this.updateBarAffordability();
           this.soundMgr.playSfxPlace();
+          this.synergyManager.checkSynergies();
         }
       }
     });
@@ -97,6 +105,7 @@ export class GameScene extends Phaser.Scene {
       this.soundMgr.playSfxDeath();
       this.updateHUD();
       this.updateBarAffordability();
+      this.synergyManager.checkSynergies();
     });
 
     // Gold timer
@@ -493,6 +502,9 @@ export class GameScene extends Phaser.Scene {
       this.gold += enemy.reward;
       this.soundMgr.playSfxDeath();
     });
+
+    // Apply synergy passive effects before combat
+    this.synergyManager.applyPassiveSynergies();
 
     this.combatManager.update(
       time, adjustedDelta,

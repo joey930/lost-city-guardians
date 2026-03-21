@@ -88,12 +88,14 @@ export class CombatManager {
       let bestTarget = null;
       let bestProgress = -1;
 
+      const towerRange = tower.getRange ? tower.getRange() : tower.data.range;
+
       enemies.forEach((enemy) => {
         if (!enemy.alive) return;
         const dx = enemy.x - tower.x;
         const dy = enemy.y - tower.y;
         const dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist <= tower.data.range && enemy.pathIndex > bestProgress) {
+        if (dist <= towerRange && enemy.pathIndex > bestProgress) {
           bestTarget = enemy;
           bestProgress = enemy.pathIndex;
         }
@@ -103,6 +105,9 @@ export class CombatManager {
 
       tower.attack(time);
       const damage = tower.getDamage();
+
+      // Notify scene for beam gauge
+      this.scene.events.emit('tower-attacked');
 
       // ── Create attack effect based on tower type ──
       const sfx = this.soundMgr;

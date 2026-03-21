@@ -267,11 +267,33 @@ export class Tower {
   hideRange() { this.rangeCircle.setVisible(false); }
 
   canAttack(time) {
-    return time - this.lastAttackTime >= this.data.attackSpeed;
+    let attackSpeed = this.data.attackSpeed;
+    // Synergy: attack speed multiplier (higher = faster, so divide cooldown)
+    if (this._synergyAttackSpeedMultiplier && this._synergyAttackSpeedMultiplier !== 1) {
+      attackSpeed = Math.floor(attackSpeed / this._synergyAttackSpeedMultiplier);
+    }
+    // Synergy: cooldown multiplier (lower = faster)
+    if (this._synergyCooldownMultiplier && this._synergyCooldownMultiplier !== 1) {
+      attackSpeed = Math.floor(attackSpeed * this._synergyCooldownMultiplier);
+    }
+    return time - this.lastAttackTime >= attackSpeed;
+  }
+
+  getRange() {
+    let range = this.data.range;
+    if (this._synergyRangeMultiplier && this._synergyRangeMultiplier !== 1) {
+      range = Math.floor(range * this._synergyRangeMultiplier);
+    }
+    return range;
   }
 
   getDamage() {
-    return this.data.damage + this.buffedDamage;
+    let dmg = this.data.damage + this.buffedDamage;
+    // Synergy: damage multiplier
+    if (this._synergyDamageMultiplier && this._synergyDamageMultiplier !== 1) {
+      dmg = Math.floor(dmg * this._synergyDamageMultiplier);
+    }
+    return dmg;
   }
 
   attack(time) {
