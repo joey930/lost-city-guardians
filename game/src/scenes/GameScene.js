@@ -120,49 +120,72 @@ export class GameScene extends Phaser.Scene {
   }
 
   createHUD() {
-    // Top bar background — dark semi-transparent
+    const hudH = 40;
+    // Top bar background — gradient darker at top edge
     const hudBg = this.add.graphics().setDepth(100);
-    hudBg.fillStyle(0x0a1520, 0.85);
-    hudBg.fillRect(0, 0, GAME_WIDTH, 36);
-    hudBg.lineStyle(1, 0x3a5a6a, 0.4);
-    hudBg.lineBetween(0, 36, GAME_WIDTH, 36);
+    hudBg.fillGradientStyle(0x040a10, 0x040a10, 0x0c1a28, 0x0c1a28, 0.95, 0.95, 0.88, 0.88);
+    hudBg.fillRect(0, 0, GAME_WIDTH, hudH);
+    // Thin golden/amber bottom border
+    hudBg.lineStyle(2, 0xc8a030, 0.6);
+    hudBg.lineBetween(0, hudH, GAME_WIDTH, hudH);
+    // Subtle inner glow line
+    hudBg.lineStyle(1, 0xffd740, 0.12);
+    hudBg.lineBetween(0, hudH - 1, GAME_WIDTH, hudH - 1);
 
-    // Stage info (left)
-    this.add.text(16, 10, `🏰 ${STAGE_1.chapter} — ${STAGE_1.name}`, {
-      fontSize: '13px', color: '#ccaa77', fontFamily: 'sans-serif', fontStyle: 'bold',
+    // Stage info (left) — warmer color
+    this.add.text(16, 12, `🏰 ${STAGE_1.chapter} — ${STAGE_1.name}`, {
+      fontSize: '14px', color: '#e8c878', fontFamily: 'sans-serif', fontStyle: 'bold',
+      stroke: '#000000', strokeThickness: 2,
     }).setDepth(101);
 
     this.hud = {};
-    // Wave (center-left)
-    this.hud.wave = this.add.text(GAME_WIDTH / 2 - 60, 10, '', {
-      fontSize: '14px', color: '#ffffff', fontFamily: 'sans-serif', fontStyle: 'bold',
+    // Wave icon + text (center-left)
+    this.add.text(GAME_WIDTH / 2 - 80, 12, '💀', {
+      fontSize: '15px',
+    }).setDepth(101);
+    this.hud.wave = this.add.text(GAME_WIDTH / 2 - 58, 12, '', {
+      fontSize: '15px', color: '#ffffff', fontFamily: 'sans-serif', fontStyle: 'bold',
+      stroke: '#000000', strokeThickness: 3,
     }).setDepth(101);
 
-    // Gold
-    this.hud.gold = this.add.text(GAME_WIDTH / 2 + 80, 10, '', {
-      fontSize: '14px', color: '#4ac8ff', fontFamily: 'sans-serif', fontStyle: 'bold',
+    // Gold icon + text
+    this.add.text(GAME_WIDTH / 2 + 70, 12, '💎', {
+      fontSize: '15px',
+    }).setDepth(101);
+    this.hud.gold = this.add.text(GAME_WIDTH / 2 + 92, 12, '', {
+      fontSize: '15px', color: '#5ad8ff', fontFamily: 'sans-serif', fontStyle: 'bold',
+      stroke: '#000000', strokeThickness: 3,
     }).setDepth(101);
 
-    // HP
-    this.hud.hp = this.add.text(GAME_WIDTH / 2 + 190, 10, '', {
-      fontSize: '14px', color: '#ff6666', fontFamily: 'sans-serif', fontStyle: 'bold',
+    // HP icon + text
+    this.add.text(GAME_WIDTH / 2 + 185, 12, '❤️', {
+      fontSize: '15px',
+    }).setDepth(101);
+    this.hud.hp = this.add.text(GAME_WIDTH / 2 + 207, 12, '', {
+      fontSize: '15px', color: '#ff7777', fontFamily: 'sans-serif', fontStyle: 'bold',
+      stroke: '#000000', strokeThickness: 3,
     }).setDepth(101);
 
     // Info (right)
-    this.hud.info = this.add.text(GAME_WIDTH - 16, 10, '', {
-      fontSize: '12px', color: '#99aabb', fontFamily: 'sans-serif',
+    this.hud.info = this.add.text(GAME_WIDTH - 16, 13, '', {
+      fontSize: '12px', color: '#aabbcc', fontFamily: 'sans-serif',
+      stroke: '#000000', strokeThickness: 2,
     }).setOrigin(1, 0).setDepth(101);
 
     this.updateHUD();
   }
 
   createTowerBar() {
-    // Bottom bar background — dark teal like screenshot
+    const barH = GAME_HEIGHT - MAP_AREA_HEIGHT;
+    // Bottom bar background — gradient darker at bottom
     const barBg = this.add.graphics().setDepth(50);
-    barBg.fillStyle(0x1a2a3a, 0.95);
-    barBg.fillRect(0, MAP_AREA_HEIGHT, GAME_WIDTH, GAME_HEIGHT - MAP_AREA_HEIGHT);
-    barBg.lineStyle(2, 0x3a5a6a, 0.6);
+    barBg.fillGradientStyle(0x18283a, 0x18283a, 0x0a1420, 0x0a1420, 0.95, 0.95, 0.98, 0.98);
+    barBg.fillRect(0, MAP_AREA_HEIGHT, GAME_WIDTH, barH);
+    // Top border — subtle golden line
+    barBg.lineStyle(2, 0x3a5a6a, 0.5);
     barBg.lineBetween(0, MAP_AREA_HEIGHT, GAME_WIDTH, MAP_AREA_HEIGHT);
+    barBg.lineStyle(1, 0xc8a030, 0.25);
+    barBg.lineBetween(0, MAP_AREA_HEIGHT + 1, GAME_WIDTH, MAP_AREA_HEIGHT + 1);
 
     const keys = Object.keys(TOWERS);
     const cardWidth = 90;
@@ -175,55 +198,74 @@ export class GameScene extends Phaser.Scene {
       const tower = TOWERS[key];
       const x = startX + i * (cardWidth + gap);
       const y = MAP_AREA_HEIGHT + 5;
+      const colorR = (tower.color >> 16) & 0xff;
+      const colorG = (tower.color >> 8) & 0xff;
+      const colorB = tower.color & 0xff;
+      const colorStr = `rgba(${colorR},${colorG},${colorB},`;
 
-      // Card background with colored border
+      // Card background
       const cardBg = this.add.graphics().setDepth(51);
-      cardBg.fillStyle(0x0f1a2a, 0.95);
+      cardBg.fillStyle(0x0d1624, 0.97);
       cardBg.fillRoundedRect(x, y, cardWidth, cardHeight, 6);
-      cardBg.lineStyle(2, tower.color, 0.6);
+      // Colored top accent stripe (3px)
+      cardBg.fillStyle(tower.color, 0.85);
+      cardBg.fillRect(x + 4, y, cardWidth - 8, 3);
+      // Border
+      cardBg.lineStyle(1.5, tower.color, 0.35);
       cardBg.strokeRoundedRect(x, y, cardWidth, cardHeight, 6);
 
-      // Character name on top
-      this.add.text(x + cardWidth / 2, y + 12, tower.name, {
-        fontSize: '13px', color: '#ffffff', fontFamily: 'sans-serif',
-        fontStyle: 'bold',
+      // Character name — bold white, slightly larger
+      this.add.text(x + cardWidth / 2, y + 15, tower.name, {
+        fontSize: '14px', color: '#ffffff', fontFamily: 'sans-serif',
+        fontStyle: 'bold', stroke: '#000000', strokeThickness: 2,
       }).setOrigin(0.5).setDepth(53);
 
-      // Portrait image (upper body)
-      const portrait = this.add.image(x + cardWidth / 2, y + 56, `face_${key}`)
-        .setDisplaySize(cardWidth - 12, 54).setDepth(53);
+      // Portrait image — more prominent, fill more of the card
+      const portrait = this.add.image(x + cardWidth / 2, y + 55, `face_${key}`)
+        .setDisplaySize(cardWidth - 8, 58).setDepth(53);
 
       // Rectangular mask for portrait
       const maskShape = this.make.graphics({ add: false });
       maskShape.fillStyle(0xffffff);
-      maskShape.fillRoundedRect(x + 6, y + 24, cardWidth - 12, 60, 4);
+      maskShape.fillRoundedRect(x + 4, y + 22, cardWidth - 8, 64, 4);
       portrait.setMask(maskShape.createGeometryMask());
 
       // Dark gradient overlay at bottom of portrait
       const gradOverlay = this.add.graphics().setDepth(53);
-      gradOverlay.fillGradientStyle(0x0f1a2a, 0x0f1a2a, 0x0f1a2a, 0x0f1a2a, 0, 0, 0.9, 0.9);
-      gradOverlay.fillRect(x + 6, y + 72, cardWidth - 12, 12);
+      gradOverlay.fillGradientStyle(0x0d1624, 0x0d1624, 0x0d1624, 0x0d1624, 0, 0, 0.95, 0.95);
+      gradOverlay.fillRect(x + 4, y + 74, cardWidth - 8, 12);
 
-      // Cost at bottom
-      this.add.text(x + cardWidth / 2, y + 100, `💎 ${tower.cost}`, {
-        fontSize: '13px', color: '#4ac8ff', fontFamily: 'sans-serif',
-        fontStyle: 'bold',
+      // Cost at bottom — diamond icon + brighter color
+      this.add.text(x + cardWidth / 2, y + 101, `💎 ${tower.cost}`, {
+        fontSize: '13px', color: '#60dcff', fontFamily: 'sans-serif',
+        fontStyle: 'bold', stroke: '#000000', strokeThickness: 2,
       }).setOrigin(0.5).setDepth(53);
+
+      // Hover glow effect (hidden by default)
+      const hoverGlow = this.add.graphics().setDepth(52).setAlpha(0);
+      hoverGlow.lineStyle(3, tower.color, 0.5);
+      hoverGlow.strokeRoundedRect(x - 2, y - 2, cardWidth + 4, cardHeight + 4, 8);
+
+      // Dim overlay for unaffordable state
+      const dimOverlay = this.add.graphics().setDepth(54).setAlpha(0);
+      dimOverlay.fillStyle(0x000000, 0.55);
+      dimOverlay.fillRoundedRect(x, y, cardWidth, cardHeight, 6);
 
       // Hit area
       const hitArea = this.add.rectangle(x + cardWidth / 2, y + cardHeight / 2, cardWidth, cardHeight, 0x000000, 0)
-        .setInteractive({ useHandCursor: true }).setDepth(54);
+        .setInteractive({ useHandCursor: true }).setDepth(56);
 
-      // Selection highlight
+      // Selection highlight — bright border + glow
       const highlight = this.add.graphics().setDepth(55).setAlpha(0);
       highlight.lineStyle(3, tower.color, 1);
-      highlight.strokeRoundedRect(x - 1, y - 1, cardWidth + 2, cardHeight + 2, 7);
-      highlight.fillStyle(tower.color, 0.15);
+      highlight.strokeRoundedRect(x - 2, y - 2, cardWidth + 4, cardHeight + 4, 8);
+      highlight.fillStyle(tower.color, 0.12);
       highlight.fillRoundedRect(x, y, cardWidth, cardHeight, 6);
+      // Outer glow for selected
+      highlight.lineStyle(5, tower.color, 0.25);
+      highlight.strokeRoundedRect(x - 4, y - 4, cardWidth + 8, cardHeight + 8, 10);
 
-      const icon = portrait; // for affordability alpha
-
-      this.barItems.push({ key, hitArea, highlight, icon, cost: tower.cost });
+      this.barItems.push({ key, hitArea, highlight, icon: portrait, cost: tower.cost, hoverGlow, dimOverlay, cardBg });
 
       hitArea.on('pointerdown', (pointer) => {
         pointer.event.stopPropagation();
@@ -234,12 +276,14 @@ export class GameScene extends Phaser.Scene {
 
       hitArea.on('pointerover', () => {
         if (this.selectedBarItem !== i) {
-          icon.setScale(1.1);
+          portrait.setScale(1.08);
+          hoverGlow.setAlpha(1);
         }
       });
       hitArea.on('pointerout', () => {
         if (this.selectedBarItem !== i) {
-          icon.setScale(1);
+          portrait.setScale(1);
+          hoverGlow.setAlpha(0);
         }
       });
     });
@@ -248,14 +292,18 @@ export class GameScene extends Phaser.Scene {
   selectBarItem(index) {
     this.clearBarSelection();
     this.selectedBarItem = index;
-    this.barItems[index].highlight.setAlpha(1);
-    this.barItems[index].icon.setScale(1.15);
+    const item = this.barItems[index];
+    item.highlight.setAlpha(1);
+    item.icon.setScale(1.12);
+    item.hoverGlow.setAlpha(0);
   }
 
   clearBarSelection() {
     if (this.selectedBarItem !== null && this.barItems[this.selectedBarItem]) {
-      this.barItems[this.selectedBarItem].highlight.setAlpha(0);
-      this.barItems[this.selectedBarItem].icon.setScale(1);
+      const item = this.barItems[this.selectedBarItem];
+      item.highlight.setAlpha(0);
+      item.icon.setScale(1);
+      item.hoverGlow.setAlpha(0);
     }
     this.selectedBarItem = null;
   }
@@ -263,68 +311,136 @@ export class GameScene extends Phaser.Scene {
   updateBarAffordability() {
     this.barItems.forEach((item) => {
       const affordable = this.gold >= item.cost;
-      item.icon.setAlpha(affordable ? 1 : 0.4);
+      item.dimOverlay.setAlpha(affordable ? 0 : 1);
+      item.icon.setAlpha(affordable ? 1 : 0.5);
     });
   }
 
   createControls() {
-    // Start/next wave button — right side
-    const btnX = GAME_WIDTH - 62;
-    const btnY = MAP_AREA_HEIGHT + 42;
+    // Start/next wave button — right side, larger and more prominent
+    const btnX = GAME_WIDTH - 68;
+    const btnY = MAP_AREA_HEIGHT + 40;
+    const btnW = 116;
+    const btnH = 50;
 
     this.startBtnBg = this.add.graphics().setDepth(55);
     this.drawStartBtn(0xffd740, 0xc8a030);
 
-    this.startBtnText = this.add.text(btnX, btnY, '▶ 시작', {
-      fontSize: '18px', color: '#1a1a00', fontFamily: 'sans-serif', fontStyle: 'bold',
+    this.startBtnText = this.add.text(btnX, btnY, '▶  시작', {
+      fontSize: '20px', color: '#1a1a00', fontFamily: 'sans-serif', fontStyle: 'bold',
     }).setOrigin(0.5).setDepth(56);
 
-    const startHit = this.add.rectangle(btnX, btnY, 110, 50, 0x000000, 0)
-      .setInteractive({ useHandCursor: true }).setDepth(57);
+    // Wave counter badge on start button
+    this.waveBadge = this.add.graphics().setDepth(57);
+    this.waveBadgeText = this.add.text(btnX + btnW / 2 - 6, btnY - btnH / 2 - 4, '', {
+      fontSize: '11px', color: '#ffffff', fontFamily: 'sans-serif', fontStyle: 'bold',
+    }).setOrigin(0.5).setDepth(58);
+    this.updateWaveBadge();
+
+    const startHit = this.add.rectangle(btnX, btnY, btnW, btnH, 0x000000, 0)
+      .setInteractive({ useHandCursor: true }).setDepth(59);
+
+    startHit.on('pointerover', () => {
+      if (!this.waveManager.waveActive && !this.gameOver) {
+        this.startBtnText.setScale(1.05);
+      }
+    });
+    startHit.on('pointerout', () => {
+      this.startBtnText.setScale(1);
+    });
 
     startHit.on('pointerdown', () => {
       if (!this.waveManager.waveActive && !this.waveManager.allWavesComplete && !this.gameOver) {
         this.waveManager.startNextWave();
-        this.startBtnText.setText('진행중...');
+        this.startBtnText.setText('⏳ 진행중');
         this.drawStartBtn(0x555555, 0x444444);
         this.updateHUD();
+        this.updateWaveBadge();
         this.showWaveAnnouncement();
         this.soundMgr.playSfxWaveStart();
         this.soundMgr.playBgm('battle');
       }
     });
 
-    // Speed button — below start button
-    const spdX = GAME_WIDTH - 62;
-    const spdY = MAP_AREA_HEIGHT + 96;
+    // Speed button — below start button, with visual toggle state
+    const spdX = GAME_WIDTH - 68;
+    const spdY = MAP_AREA_HEIGHT + 98;
 
-    this.add.graphics().setDepth(55)
-      .fillStyle(0x0f1a2a, 0.9)
-      .fillRoundedRect(spdX - 45, spdY - 18, 90, 36, 6)
-      .lineStyle(1, 0xffd740, 0.3)
-      .strokeRoundedRect(spdX - 45, spdY - 18, 90, 36, 6);
+    this.speedBtnBg = this.add.graphics().setDepth(55);
+    this.drawSpeedBtn(false);
 
-    this.speedText = this.add.text(spdX, spdY, '▶ 1x', {
-      fontSize: '14px', color: '#ffd740', fontFamily: 'sans-serif', fontStyle: 'bold',
+    this.speedText = this.add.text(spdX, spdY, '▶  1x', {
+      fontSize: '15px', color: '#ffd740', fontFamily: 'sans-serif', fontStyle: 'bold',
     }).setOrigin(0.5).setDepth(56);
 
-    const spdHit = this.add.rectangle(spdX, spdY, 90, 36, 0x000000, 0)
+    const spdHit = this.add.rectangle(spdX, spdY, 100, 36, 0x000000, 0)
       .setInteractive({ useHandCursor: true }).setDepth(57);
 
     spdHit.on('pointerdown', () => {
       this.gameSpeed = this.gameSpeed === 1 ? 2 : 1;
-      this.speedText.setText(this.gameSpeed === 1 ? '▶ 1x' : '▶▶ 2x');
+      const is2x = this.gameSpeed === 2;
+      this.speedText.setText(is2x ? '▶▶ 2x' : '▶  1x');
+      this.speedText.setColor(is2x ? '#ffaa40' : '#ffd740');
+      this.drawSpeedBtn(is2x);
     });
   }
 
   drawStartBtn(color1, color2) {
-    const btnX = GAME_WIDTH - 62;
-    const btnY = MAP_AREA_HEIGHT + 42;
+    const btnX = GAME_WIDTH - 68;
+    const btnY = MAP_AREA_HEIGHT + 40;
+    const btnW = 116;
+    const btnH = 50;
     this.startBtnBg.clear();
+    // Shadow
+    this.startBtnBg.fillStyle(0x000000, 0.3);
+    this.startBtnBg.fillRoundedRect(btnX - btnW / 2 + 2, btnY - btnH / 2 + 2, btnW, btnH, 10);
+    // Main button
     this.startBtnBg.fillGradientStyle(color1, color1, color2, color2);
-    this.startBtnBg.fillRoundedRect(btnX - 50, btnY - 22, 100, 44, 8);
-    this.startBtnBg.lineStyle(2, color1, 0.6);
-    this.startBtnBg.strokeRoundedRect(btnX - 50, btnY - 22, 100, 44, 8);
+    this.startBtnBg.fillRoundedRect(btnX - btnW / 2, btnY - btnH / 2, btnW, btnH, 10);
+    // Border
+    this.startBtnBg.lineStyle(2, color1, 0.7);
+    this.startBtnBg.strokeRoundedRect(btnX - btnW / 2, btnY - btnH / 2, btnW, btnH, 10);
+    // Inner highlight line at top
+    this.startBtnBg.lineStyle(1, 0xffffff, 0.2);
+    this.startBtnBg.lineBetween(btnX - btnW / 2 + 8, btnY - btnH / 2 + 2, btnX + btnW / 2 - 8, btnY - btnH / 2 + 2);
+  }
+
+  drawSpeedBtn(active) {
+    const spdX = GAME_WIDTH - 68;
+    const spdY = MAP_AREA_HEIGHT + 98;
+    this.speedBtnBg.clear();
+    if (active) {
+      this.speedBtnBg.fillStyle(0x2a1a08, 0.95);
+      this.speedBtnBg.fillRoundedRect(spdX - 50, spdY - 18, 100, 36, 6);
+      this.speedBtnBg.lineStyle(2, 0xffaa40, 0.6);
+      this.speedBtnBg.strokeRoundedRect(spdX - 50, spdY - 18, 100, 36, 6);
+    } else {
+      this.speedBtnBg.fillStyle(0x0f1a2a, 0.9);
+      this.speedBtnBg.fillRoundedRect(spdX - 50, spdY - 18, 100, 36, 6);
+      this.speedBtnBg.lineStyle(1, 0xffd740, 0.3);
+      this.speedBtnBg.strokeRoundedRect(spdX - 50, spdY - 18, 100, 36, 6);
+    }
+  }
+
+  updateWaveBadge() {
+    const btnX = GAME_WIDTH - 68;
+    const btnY = MAP_AREA_HEIGHT + 40;
+    const btnW = 116;
+    const btnH = 50;
+    this.waveBadge.clear();
+    const wNum = this.waveManager.waveNumber;
+    const wTotal = this.waveManager.totalWaves;
+    const badgeText = `${wNum}/${wTotal}`;
+    this.waveBadgeText.setText(badgeText);
+    const bw = 36;
+    const bh = 18;
+    const bx = btnX + btnW / 2 - bw / 2 - 6;
+    const by = btnY - btnH / 2 - bh / 2 - 2;
+    this.waveBadge.fillStyle(0xee4444, 0.95);
+    this.waveBadge.fillRoundedRect(bx, by, bw, bh, 9);
+    this.waveBadge.lineStyle(1, 0xff6666, 0.6);
+    this.waveBadge.strokeRoundedRect(bx, by, bw, bh, 9);
+    this.waveBadgeText.setPosition(bx + bw / 2, by + bh / 2);
   }
 
   showWaveAnnouncement() {
@@ -407,16 +523,17 @@ export class GameScene extends Phaser.Scene {
 
     // Wave complete → enable next wave button, switch to idle BGM
     if (this.waveManager.waveComplete && !this.waveManager.allWavesComplete) {
-      this.startBtnText.setText('▶ 다음');
+      this.startBtnText.setText('▶  다음');
       this.drawStartBtn(0xffd740, 0xc8a030);
+      this.updateWaveBadge();
       this.soundMgr.playBgm('idle');
     }
   }
 
   updateHUD() {
-    this.hud.wave.setText(`⚔️ 웨이브 ${this.waveManager.waveNumber} / ${this.waveManager.totalWaves}`);
-    this.hud.gold.setText(`💎 ${this.gold}`);
-    this.hud.hp.setText(`❤️ ${this.baseHp} / ${BASE_HP}`);
+    this.hud.wave.setText(`웨이브 ${this.waveManager.waveNumber} / ${this.waveManager.totalWaves}`);
+    this.hud.gold.setText(`${this.gold}`);
+    this.hud.hp.setText(`${this.baseHp} / ${BASE_HP}`);
 
     if (this.placementManager.selectedTowerType) {
       const t = TOWERS[this.placementManager.selectedTowerType];
