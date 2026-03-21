@@ -1,4 +1,4 @@
-import { GAME_WIDTH, MAP_HEIGHT } from '../config.js';
+import { GAME_WIDTH, MAP_AREA_HEIGHT } from '../config.js';
 
 export class MapRenderer {
   constructor(scene, stageData) {
@@ -7,186 +7,218 @@ export class MapRenderer {
   }
 
   render() {
-    this.drawTileMap();
-    this.drawDecorations();
-    this.drawWaterFeature();
+    this.drawGrassBackground();
     this.drawPaths();
-    this.drawPlacementSpots();
+    this.drawWaterFeature();
+    this.drawDecorations();
+    this.drawEdgeVignette();
     this.drawBase();
   }
 
-  // ── Layer 0: Tile-based background from Kenney tilesheet ──
-  drawTileMap() {
-    const { tileMap } = this.stageData;
-    if (!tileMap) {
-      // Fallback: fill with solid green if no tileMap defined
-      const g = this.scene.add.graphics().setDepth(0);
-      g.fillStyle(0x3a7a30);
-      g.fillRect(0, 0, GAME_WIDTH, MAP_HEIGHT);
-      return;
+  // ── Layer 0: Full grass tile background ──
+  drawGrassBackground() {
+    const cols = Math.ceil(GAME_WIDTH / 64);
+    const rows = Math.ceil(MAP_AREA_HEIGHT / 64);
+    const grassFrames = [23, 23, 23, 23, 23, 23, 23, 23]; // tile024 variants (mostly plain grass)
+
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const frame = grassFrames[Math.floor(Math.random() * grassFrames.length)];
+        this.scene.add.image(c * 64 + 32, r * 64 + 32, 'tileset', frame)
+          .setDisplaySize(64, 64).setDepth(0);
+      }
     }
 
-    for (let row = 0; row < tileMap.length; row++) {
-      for (let col = 0; col < tileMap[row].length; col++) {
-        const frame = tileMap[row][col];
-        const x = col * 64 + 32;
-        const y = row * 64 + 32;
-        this.scene.add.image(x, y, 'tileset', frame)
-          .setDisplaySize(64, 64)
-          .setDepth(0);
-      }
+    // Add subtle darker grass patches for variation
+    const rng = new Phaser.Math.RandomDataGenerator(['grass22']);
+    for (let i = 0; i < 20; i++) {
+      const px = rng.between(0, GAME_WIDTH);
+      const py = rng.between(0, MAP_AREA_HEIGHT);
+      const patch = this.scene.add.circle(px, py, rng.between(30, 80), 0x2a6a22, 0.12)
+        .setDepth(0);
     }
   }
 
-  // ── Layer 1: Decorations (trees, rocks, bushes from tilesheet) ──
-  drawDecorations() {
-    const { decorations } = this.stageData;
-    if (!decorations) return;
-
-    decorations.forEach((deco) => {
-      const img = this.scene.add.image(deco.x, deco.y, 'tileset', deco.frame)
-        .setDisplaySize(64, 64)
-        .setDepth(deco.depth || 2);
-
-      if (deco.scale) img.setScale(deco.scale);
-
-      // Gentle sway animation for trees/bushes (frames 130-133)
-      if (deco.frame >= 130 && deco.frame <= 133) {
-        this.scene.tweens.add({
-          targets: img,
-          angle: { from: -1.5, to: 1.5 },
-          duration: 3000 + Math.random() * 2000,
-          yoyo: true,
-          repeat: -1,
-          ease: 'Sine.easeInOut',
-          delay: Math.random() * 1000,
-        });
-      }
-    });
-  }
-
-  // ── Layer 2: Enemy paths (drawn on top of tiles for smooth curves) ──
+  // ── Layer 1: Enemy paths (smooth procedural curves) ──
   drawPaths() {
-    const g = this.scene.add.graphics().setDepth(1);
-    this._drawSinglePath(g, this.stageData.pathA);
-    this._drawSinglePath(g, this.stageData.pathB);
+    // Draw path B first (behind), then path A
+    this._drawSinglePath(this.stageData.pathB, 0.4);
+    this._drawSinglePath(this.stageData.pathA, 0.55);
   }
 
-  _drawSinglePath(g, waypoints) {
-    if (waypoints.length < 2) return;
+  _drawSinglePath(waypoints, alpha) {
+    if (!waypoints || waypoints.length < 2) return;
+    const g = this.scene.add.graphics().setDepth(1);
 
-    // Dark edge (wider)
-    g.lineStyle(46, 0x8a7a4a, 0.5);
-    g.beginPath();
-    g.moveTo(waypoints[0].x, waypoints[0].y);
-    for (let i = 1; i < waypoints.length; i++) {
-      g.lineTo(waypoints[i].x, waypoints[i].y);
-    }
-    g.strokePath();
+    // Grass-dirt edge (dark brown, widest)
+    g.lineStyle(52, 0x6a5a3a, alpha * 0.7);
+    this._strokeWaypoints(g, waypoints);
 
-    // Main dirt path
-    g.lineStyle(40, 0xc4a46a, 0.65);
-    g.beginPath();
-    g.moveTo(waypoints[0].x, waypoints[0].y);
-    for (let i = 1; i < waypoints.length; i++) {
-      g.lineTo(waypoints[i].x, waypoints[i].y);
-    }
-    g.strokePath();
+    // Main dirt fill
+    g.lineStyle(44, 0xc4a46a, alpha);
+    this._strokeWaypoints(g, waypoints);
 
-    // Inner lighter highlight
-    g.lineStyle(24, 0xd4b87a, 0.2);
-    g.beginPath();
-    g.moveTo(waypoints[0].x, waypoints[0].y);
-    for (let i = 1; i < waypoints.length; i++) {
-      g.lineTo(waypoints[i].x, waypoints[i].y);
-    }
-    g.strokePath();
+    // Lighter center highlight
+    g.lineStyle(28, 0xd8c088, alpha * 0.35);
+    this._strokeWaypoints(g, waypoints);
 
-    // Scattered path details (small pebbles/texture)
-    const rng = new Phaser.Math.RandomDataGenerator(['pathDeco']);
+    // Very light center line
+    g.lineStyle(8, 0xe8d4a0, alpha * 0.2);
+    this._strokeWaypoints(g, waypoints);
+
+    // Pebbles & dirt detail
+    const rng = new Phaser.Math.RandomDataGenerator(['pebbles']);
     for (let i = 0; i < waypoints.length - 1; i++) {
       const a = waypoints[i];
       const b = waypoints[i + 1];
-      const steps = 3;
-      for (let s = 0; s < steps; s++) {
-        const t = (s + 0.5) / steps;
-        const px = a.x + (b.x - a.x) * t + rng.between(-12, 12);
-        const py = a.y + (b.y - a.y) * t + rng.between(-12, 12);
-        g.fillStyle(0xb09458, 0.15 + rng.frac() * 0.1);
-        g.fillCircle(px, py, 2 + rng.frac() * 3);
+      for (let s = 0; s < 4; s++) {
+        const t = (s + 0.3) / 4;
+        const px = a.x + (b.x - a.x) * t + rng.between(-14, 14);
+        const py = a.y + (b.y - a.y) * t + rng.between(-14, 14);
+        g.fillStyle(rng.frac() > 0.5 ? 0xaa8a55 : 0x9a7a45, 0.15 + rng.frac() * 0.1);
+        g.fillCircle(px, py, 1 + rng.frac() * 2.5);
       }
     }
   }
 
-  // ── Layer 3: Water features ──
-  drawWaterFeature() {
-    const g = this.scene.add.graphics().setDepth(3);
+  _strokeWaypoints(g, waypoints) {
+    g.beginPath();
+    g.moveTo(waypoints[0].x, waypoints[0].y);
+    for (let i = 1; i < waypoints.length; i++) {
+      g.lineTo(waypoints[i].x, waypoints[i].y);
+    }
+    g.strokePath();
+  }
 
-    // A small stream crossing the lower-left area
+  // ── Layer 2: Water feature ──
+  drawWaterFeature() {
+    const g = this.scene.add.graphics().setDepth(2);
+
     const streamPoints = [
-      { x: 0, y: 420 },
-      { x: 40, y: 435 },
-      { x: 90, y: 460 },
-      { x: 140, y: 480 },
-      { x: 200, y: 495 },
-      { x: 260, y: 510 },
-      { x: 310, y: 530 },
-      { x: 340, y: 560 },
-      { x: 350, y: 600 },
-      { x: 345, y: 650 },
+      { x: 0, y: 430 }, { x: 50, y: 450 }, { x: 110, y: 475 },
+      { x: 170, y: 500 }, { x: 220, y: 520 }, { x: 260, y: 545 },
+      { x: 280, y: 575 }, { x: 285, y: 610 }, { x: 280, y: 650 },
     ];
 
-    // Water body
-    g.lineStyle(18, 0x2a7aaa, 0.6);
-    g.beginPath();
-    g.moveTo(streamPoints[0].x, streamPoints[0].y);
-    for (let i = 1; i < streamPoints.length; i++) {
-      g.lineTo(streamPoints[i].x, streamPoints[i].y);
-    }
-    g.strokePath();
+    // Bank (dark edge)
+    g.lineStyle(28, 0x3a6a3a, 0.5);
+    this._strokeWaypoints(g, streamPoints);
 
-    // Foam / lighter edges
-    g.lineStyle(22, 0x6abadd, 0.15);
-    g.beginPath();
-    g.moveTo(streamPoints[0].x, streamPoints[0].y);
-    for (let i = 1; i < streamPoints.length; i++) {
-      g.lineTo(streamPoints[i].x, streamPoints[i].y);
-    }
-    g.strokePath();
+    // Water body
+    g.lineStyle(20, 0x3088bb, 0.7);
+    this._strokeWaypoints(g, streamPoints);
 
     // Inner highlight
-    g.lineStyle(8, 0x5aadcc, 0.35);
-    g.beginPath();
-    g.moveTo(streamPoints[0].x, streamPoints[0].y);
-    for (let i = 1; i < streamPoints.length; i++) {
-      g.lineTo(streamPoints[i].x, streamPoints[i].y);
-    }
-    g.strokePath();
+    g.lineStyle(10, 0x5aaddd, 0.4);
+    this._strokeWaypoints(g, streamPoints);
 
-    // Animated wave shimmer
+    // Center sparkle
+    g.lineStyle(4, 0x8ad4ee, 0.3);
+    this._strokeWaypoints(g, streamPoints);
+
+    // Animated shimmer
     for (let i = 1; i < streamPoints.length - 1; i += 2) {
       const wave = this.scene.add.ellipse(
         streamPoints[i].x, streamPoints[i].y,
-        14, 4, 0x8ad4ee, 0.25,
-      ).setDepth(3);
+        12, 3, 0xaaddff, 0.2,
+      ).setDepth(2);
       this.scene.tweens.add({
         targets: wave,
-        alpha: { from: 0.1, to: 0.35 },
-        scaleX: { from: 0.8, to: 1.3 },
+        alpha: { from: 0.1, to: 0.3 },
+        scaleX: { from: 0.7, to: 1.4 },
         duration: 1500 + i * 200,
-        yoyo: true,
-        repeat: -1,
-        ease: 'Sine.easeInOut',
+        yoyo: true, repeat: -1, ease: 'Sine.easeInOut',
       });
     }
   }
 
-  // ── Layer 4: Placement spots ──
-  drawPlacementSpots() {
-    // Spots are drawn/managed by PlacementManager
+  // ── Layer 3: Decorations (Kenney tiles + generated) ──
+  drawDecorations() {
+    // Trees using Kenney tileset frames (tree tiles are around 130-134)
+    const treePositions = [
+      { x: 50, y: 40, f: 131 }, { x: 160, y: 50, f: 132 }, { x: 340, y: 35, f: 130 },
+      { x: 500, y: 45, f: 131 }, { x: 650, y: 30, f: 132 }, { x: 920, y: 40, f: 130 },
+      { x: 40, y: 130, f: 131 }, { x: 30, y: 400, f: 132 },
+      { x: 990, y: 180, f: 130 }, { x: 1000, y: 420, f: 131 },
+      { x: 100, y: 100, f: 130 }, { x: 290, y: 90, f: 132 },
+      { x: 450, y: 100, f: 131 }, { x: 850, y: 120, f: 130 },
+      { x: 180, y: 430, f: 132 }, { x: 40, y: 550, f: 131 },
+      { x: 600, y: 570, f: 130 }, { x: 750, y: 560, f: 132 },
+      { x: 420, y: 590, f: 131 }, { x: 950, y: 580, f: 130 },
+      // Extra background trees
+      { x: 80, y: 600, f: 132 }, { x: 320, y: 610, f: 130 },
+      { x: 700, y: 600, f: 131 }, { x: 870, y: 610, f: 132 },
+    ];
+
+    treePositions.forEach((pos) => {
+      const isEdge = pos.x < 60 || pos.x > 970 || pos.y < 60 || pos.y > 590;
+      const img = this.scene.add.image(pos.x, pos.y, 'tileset', pos.f)
+        .setDisplaySize(72, 72).setDepth(isEdge ? 3 : 30)
+        .setAlpha(isEdge ? 0.9 : 0.85);
+
+      this.scene.tweens.add({
+        targets: img,
+        angle: { from: -1.2, to: 1.2 },
+        duration: 3000 + Math.random() * 2000,
+        yoyo: true, repeat: -1, ease: 'Sine.easeInOut',
+        delay: Math.random() * 1000,
+      });
+    });
+
+    // Rock clusters (Kenney rock tiles around 135-137)
+    const rockPositions = [
+      { x: 440, y: 280, f: 135 }, { x: 160, y: 380, f: 136 },
+      { x: 680, y: 450, f: 135 }, { x: 550, y: 140, f: 136 },
+      { x: 820, y: 200, f: 135 }, { x: 950, y: 470, f: 136 },
+    ];
+    rockPositions.forEach((pos) => {
+      this.scene.add.image(pos.x, pos.y, 'tileset', pos.f)
+        .setDisplaySize(48, 48).setAlpha(0.7).setDepth(2);
+    });
+
+    // Flower/bush clusters (use existing generated textures as fallback)
+    if (this.scene.textures.exists('bush')) {
+      const bushPositions = [
+        { x: 70, y: 200 }, { x: 300, y: 340 }, { x: 190, y: 550 },
+        { x: 480, y: 200 }, { x: 720, y: 180 }, { x: 880, y: 300 },
+      ];
+      bushPositions.forEach((pos) => {
+        this.scene.add.image(pos.x, pos.y, 'bush')
+          .setScale(0.7 + Math.random() * 0.3).setAlpha(0.7).setDepth(2);
+      });
+    }
+
+    if (this.scene.textures.exists('flower_patch')) {
+      const flowerPositions = [
+        { x: 120, y: 80 }, { x: 380, y: 160 }, { x: 660, y: 560 },
+        { x: 900, y: 120 }, { x: 250, y: 480 },
+      ];
+      flowerPositions.forEach((pos) => {
+        this.scene.add.image(pos.x, pos.y, 'flower_patch')
+          .setScale(0.8).setAlpha(0.6).setDepth(2);
+      });
+    }
   }
 
-  // ── Layer 7: Base castle ──
+  // ── Layer 4: Edge vignette for depth ──
+  drawEdgeVignette() {
+    const g = this.scene.add.graphics().setDepth(35);
+
+    // Top edge dark hills
+    g.fillStyle(0x1e5518, 0.5);
+    g.fillEllipse(100, -25, 300, 80);
+    g.fillEllipse(400, -20, 250, 70);
+    g.fillEllipse(700, -30, 350, 90);
+    g.fillEllipse(950, -15, 200, 60);
+
+    // Bottom edge
+    g.fillStyle(0x1a4e15, 0.4);
+    g.fillEllipse(150, MAP_AREA_HEIGHT + 20, 280, 70);
+    g.fillEllipse(500, MAP_AREA_HEIGHT + 25, 320, 80);
+    g.fillEllipse(850, MAP_AREA_HEIGHT + 15, 250, 60);
+  }
+
+  // ── Layer 5: Base castle ──
   drawBase() {
     const base = this.stageData.base;
 
