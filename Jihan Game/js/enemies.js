@@ -1,6 +1,26 @@
 import { CONFIG } from './config.js';
 import { showNotification } from './ui.js';
 
+// Module-level texture reference, set via setEnemyTextures()
+let _textures = null;
+
+/**
+ * Sets the loaded textures for sprite-based enemy rendering.
+ */
+export function setEnemyTextures(textures) {
+    _textures = textures;
+}
+
+// Mapping from enemy type keys to texture keys for sprite-based rendering
+const ENEMY_TEXTURE_MAP = {
+    BANDIT: 'militia',
+    BANDIT_ARCHER: 'archer',
+    SOLDIER: 'militia',
+    ENEMY_CAVALRY: 'cavalry',
+    ENEMY_MUSKETEER: 'archer',
+    SIEGE: null, // no sprite match, use Graphics fallback
+};
+
 const ENEMY_TYPES = {
     BANDIT: { name: '도적', hp: 45, attack: 9, defense: 3, speed: 1.2, range: 1, color: 0xFF4444 },
     BANDIT_ARCHER: { name: '도적 궁수', hp: 30, attack: 14, defense: 2, speed: 0.9, range: 5, color: 0xFF6666 },
@@ -21,7 +41,19 @@ function dist(ax, ay, bx, by) {
     return Math.sqrt(dx * dx + dy * dy);
 }
 
-function createEnemySprite(enemyType) {
+function createEnemySprite(enemyType, enemyTypeKey) {
+    // Try sprite-based rendering if textures are loaded
+    const texKey = enemyTypeKey ? ENEMY_TEXTURE_MAP[enemyTypeKey] : null;
+    if (_textures && texKey && _textures[texKey]) {
+        const sprite = new PIXI.Sprite(_textures[texKey]);
+        sprite.width = 24;
+        sprite.height = 24;
+        sprite.anchor.set(0.5);
+        sprite.tint = 0xFF4444; // red tint to distinguish from player units
+        return sprite;
+    }
+
+    // Fallback to Graphics-based rendering
     const g = new PIXI.Graphics();
 
     if (enemyType === ENEMY_TYPES.BANDIT) {
@@ -154,8 +186,8 @@ function createEnemySprite(enemyType) {
     return g;
 }
 
-function createEnemy(type, x, y) {
-    const sprite = createEnemySprite(type);
+function createEnemy(type, x, y, typeKey) {
+    const sprite = createEnemySprite(type, typeKey);
     sprite.x = x;
     sprite.y = y;
     return {
@@ -224,7 +256,7 @@ function spawnEnemiesOfType(gameState, typeKey, count, positions, startIdx) {
     const container = gameState.unitLayer || gameState.mapContainer;
     for (let i = 0; i < count; i++) {
         const pos = positions[(startIdx + i) % positions.length];
-        const enemy = createEnemy(type, pos.x, pos.y);
+        const enemy = createEnemy(type, pos.x, pos.y, typeKey);
         container.addChild(enemy.sprite);
         gameState.enemies.push(enemy);
     }

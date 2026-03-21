@@ -3,6 +3,16 @@ import { canAfford, spendResources, addResource } from './resources.js';
 import { getTile, revealTiles } from './map.js';
 import { screenToTile } from './camera.js';
 
+// Module-level texture reference, set via setBuildingTextures()
+let _textures = null;
+
+/**
+ * Sets the loaded textures for sprite-based building rendering.
+ */
+export function setBuildingTextures(textures) {
+    _textures = textures;
+}
+
 // Building placeholder colors
 const BUILDING_COLORS = {
     hut: 0x8B4513,
@@ -36,6 +46,16 @@ const BUILDING_COLORS = {
  * alpha: overall alpha (0.7 for under construction, 1.0 for built)
  */
 export function drawBuildingSprite(buildingId, tileSize, alpha) {
+    // Try sprite-based rendering if textures are loaded
+    if (_textures && _textures[buildingId]) {
+        const sprite = new PIXI.Sprite(_textures[buildingId]);
+        sprite.width = tileSize;
+        sprite.height = tileSize;
+        sprite.alpha = alpha;
+        return sprite;
+    }
+
+    // Fallback to Graphics-based rendering
     const g = new PIXI.Graphics();
     const S = tileSize;
     const m = 1; // small margin for 80%+ fill
@@ -735,6 +755,8 @@ function updateWallConnections(gameState, tileX, tileY) {
         const vertical = hasUp || hasDown;
         const T = CONFIG.TILE_SIZE;
 
+        // Wall sprites are always Graphics-based (no texture for walls)
+        if (typeof wall.sprite.clear !== 'function') continue;
         wall.sprite.clear();
         wall.sprite.alpha = wall.built ? 1.0 : 0.7;
 

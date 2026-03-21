@@ -1,15 +1,16 @@
 import { CONFIG, BUILDING_TYPES, VILLAGE_STAGES } from './config.js';
-import { generateMap, createMapContainer, updateVisibleTiles, revealTiles } from './map.js';
+import { generateMap, createMapContainer, updateVisibleTiles, revealTiles, setMapTextures } from './map.js';
 import { createInput, resetFrameInput } from './input.js';
 import { createCamera, updateCamera, applyCamera } from './camera.js';
 import { createResourceState, updatePopulation, checkVillageStage } from './resources.js';
-import { handleBuildingInput, updateBuildings, updateBuildingHPBars, placeStartingBuilding } from './buildings.js';
+import { handleBuildingInput, updateBuildings, updateBuildingHPBars, placeStartingBuilding, setBuildingTextures } from './buildings.js';
 import { createDayNightState, updateDayNight, createDayNightOverlay, updateDayNightOverlay } from './daynight.js';
 import { createUI, updateUI, showNotification } from './ui.js';
-import { updateUnits } from './units.js';
+import { updateUnits, setUnitTextures } from './units.js';
 import { spawnUnit } from './units.js';
-import { updateEnemies, checkRaidWarning } from './enemies.js';
+import { updateEnemies, checkRaidWarning, setEnemyTextures } from './enemies.js';
 import { saveGame, loadGame, hasSave, deleteSave } from './save.js';
+import { loadAssets } from './assets.js';
 
 const app = new PIXI.Application();
 
@@ -163,11 +164,17 @@ function restoreFromSave(gameState, saveData, mapContainer) {
         building.maxHp = bData.maxHp;
         building._capsApplied = bData._capsApplied;
 
-        // If not built, redraw sprite with partial alpha
+        // If not built, show partial alpha
         if (!building.built) {
-            const size = CONFIG.TILE_SIZE - 4;
-            building.sprite.clear();
-            building.sprite.rect(2, 2, size, size).fill({ color: 0xFFFFFF, alpha: 0.7 });
+            if (typeof building.sprite.clear === 'function') {
+                // Graphics-based sprite: redraw as placeholder
+                const size = CONFIG.TILE_SIZE - 4;
+                building.sprite.clear();
+                building.sprite.rect(2, 2, size, size).fill({ color: 0xFFFFFF, alpha: 0.7 });
+            } else {
+                // Texture-based sprite: just set alpha
+                building.sprite.alpha = 0.7;
+            }
         }
     }
 
@@ -205,6 +212,15 @@ async function init() {
         }
     } else {
         await showTitleScreen();
+    }
+
+    // Load sprite assets (Kenney packs)
+    const textures = await loadAssets();
+    if (textures) {
+        setMapTextures(textures);
+        setBuildingTextures(textures);
+        setUnitTextures(textures);
+        setEnemyTextures(textures);
     }
 
     // Set up input handling

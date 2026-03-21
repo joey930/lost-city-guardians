@@ -1,5 +1,15 @@
 import { CONFIG, UNIT_TYPES } from './config.js';
 
+// Module-level texture reference, set via setUnitTextures()
+let _textures = null;
+
+/**
+ * Sets the loaded textures for sprite-based unit rendering.
+ */
+export function setUnitTextures(textures) {
+    _textures = textures;
+}
+
 const UNIT_COLORS = {
     MILITIA: 0x800000,
     ARCHER: 0x8B0000,
@@ -16,6 +26,17 @@ const MAP_CENTER_Y = Math.floor(CONFIG.MAP_HEIGHT / 2) * CONFIG.TILE_SIZE;
  * Units are 10-12px for better visibility.
  */
 function drawUnitSprite(unitTypeKey) {
+    // Try sprite-based rendering if textures are loaded
+    const texKey = unitTypeKey.toLowerCase();
+    if (_textures && _textures[texKey]) {
+        const sprite = new PIXI.Sprite(_textures[texKey]);
+        sprite.width = 24;
+        sprite.height = 24;
+        sprite.anchor.set(0.5);
+        return sprite;
+    }
+
+    // Fallback to Graphics-based rendering
     const g = new PIXI.Graphics();
 
     if (unitTypeKey === 'MILITIA') {

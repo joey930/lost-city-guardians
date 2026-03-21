@@ -1,5 +1,15 @@
 import { CONFIG, TILE_TYPES } from './config.js';
 
+// Module-level texture reference, set via setTextures()
+let _textures = null;
+
+/**
+ * Sets the loaded textures for sprite-based tile rendering.
+ */
+export function setMapTextures(textures) {
+    _textures = textures;
+}
+
 const TILE_COLORS = {
     [TILE_TYPES.GRASS]: 0x7ACC5A,
     [TILE_TYPES.FOREST]: 0x3D8A28,
@@ -191,9 +201,49 @@ export function generateMap(seed) {
 }
 
 /**
+ * Creates a sprite-based tile if textures are available.
+ * Returns a PIXI.Sprite or null if no texture matches.
+ */
+function createTileSprite(tileType, tx, ty, size) {
+    if (!_textures) return null;
+    const rand = seededRandom(tx * 1000 + ty);
+
+    let texture = null;
+    let scale = 2; // default: Tiny Town 16x16 -> 32x32
+
+    if (tileType === TILE_TYPES.GRASS) {
+        texture = rand() < 0.5 ? _textures.grass1 : _textures.grass2;
+    } else if (tileType === TILE_TYPES.FOREST) {
+        const trees = [_textures.tree1, _textures.tree2, _textures.tree3].filter(Boolean);
+        if (trees.length > 0) {
+            texture = trees[Math.floor(rand() * trees.length)];
+        }
+    } else if (tileType === TILE_TYPES.ROCK) {
+        texture = _textures.rock;
+    } else if (tileType === TILE_TYPES.WATER) {
+        texture = _textures.water;
+        if (texture) scale = 0.5; // Medieval RTS 64x64 -> 32x32
+    } else if (tileType === TILE_TYPES.MOUNTAIN) {
+        texture = _textures.mountain;
+    }
+
+    if (!texture) return null;
+
+    const sprite = new PIXI.Sprite(texture);
+    sprite.width = size;
+    sprite.height = size;
+    return sprite;
+}
+
+/**
  * Draw a detailed tile graphic based on tile type, with seeded variation.
+ * Tries sprite-based rendering first, falls back to PIXI.Graphics.
  */
 function drawTileGraphic(tileType, tx, ty, size) {
+    // Try sprite-based rendering
+    const sprite = createTileSprite(tileType, tx, ty, size);
+    if (sprite) return sprite;
+
     const gfx = new PIXI.Graphics();
     const rand = seededRandom(tx * 1000 + ty);
 
