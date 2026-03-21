@@ -14,6 +14,36 @@ export class WaveManager {
     this.allWavesComplete = false;
     this.totalSpawned = 0;
     this.totalToSpawn = 0;
+
+    // Listen for necromancer summon events
+    this.scene.events.on('enemy-summon', (data) => {
+      this.handleSummon(data);
+    });
+  }
+
+  handleSummon(data) {
+    const enemyData = ENEMIES[data.type];
+    if (!enemyData) return;
+
+    const scale = this.stageData.enemyScale || { hp: 1.0, speed: 1.0 };
+    const scaledData = {
+      ...enemyData,
+      hp: Math.round(enemyData.hp * scale.hp),
+      speed: Math.round(enemyData.speed * scale.speed),
+    };
+
+    for (let i = 0; i < data.count; i++) {
+      this.scene.time.delayedCall(i * 200, () => {
+        const enemy = new Enemy(this.scene, scaledData, data.path);
+        // Start at the necromancer's death position
+        enemy.sprite.x = data.x + (Math.random() - 0.5) * 20;
+        enemy.sprite.y = data.y + (Math.random() - 0.5) * 20;
+        enemy.pathIndex = data.pathIndex;
+        this.enemies.push(enemy);
+        this.totalSpawned++;
+        this.totalToSpawn++;
+      });
+    }
   }
 
   startNextWave() {
@@ -50,6 +80,10 @@ export class WaveManager {
         const spawnTime = delay + i * group.interval;
         const timer = this.scene.time.delayedCall(spawnTime, () => {
           const enemy = new Enemy(this.scene, scaledData, path);
+          // Pass base position for flying enemies
+          if (scaledData.flying && this.stageData.base) {
+            enemy.basePosition = this.stageData.base;
+          }
           this.enemies.push(enemy);
           this.totalSpawned++;
         });

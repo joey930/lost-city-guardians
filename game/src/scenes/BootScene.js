@@ -1961,6 +1961,629 @@ export class BootScene extends Phaser.Scene {
     boss.fillRect(bcx + 22, bh - 5, 1, 4);
     boss.generateTexture('enemy_boss', bw, bh);
     boss.destroy();
+
+    // ── Troll (massive green regenerating brute, huge arms, crude club, regen glow) ──
+    const troll = this.make.graphics({ add: false });
+    const trW = 52, trH = 56;
+    const trcx = trW / 2, trcy = trH / 2 + 2;
+    // Regeneration glow particles (baked in, green shimmer)
+    troll.fillStyle(0x44ff66, 0.12);
+    troll.fillCircle(trcx - 12, trcy + 6, 5);
+    troll.fillCircle(trcx + 14, trcy + 4, 4);
+    troll.fillCircle(trcx - 6, trcy - 10, 4);
+    troll.fillCircle(trcx + 8, trcy - 8, 3);
+    troll.fillStyle(0x66ff88, 0.08);
+    troll.fillCircle(trcx + 16, trcy - 2, 3);
+    troll.fillCircle(trcx - 16, trcy + 2, 3);
+    troll.fillCircle(trcx, trcy + 14, 4);
+    // Green regen sparkle dots
+    troll.fillStyle(0x88ffaa, 0.2);
+    troll.fillRect(trcx - 18, trcy - 4, 2, 2);
+    troll.fillRect(trcx + 18, trcy + 2, 2, 2);
+    troll.fillRect(trcx - 14, trcy + 12, 2, 2);
+    troll.fillRect(trcx + 12, trcy + 14, 2, 2);
+    // Shadow
+    troll.fillStyle(0x000000, 0.2);
+    troll.fillEllipse(trcx, trH - 3, 34, 8);
+    // Tattered loincloth
+    troll.fillStyle(0x5a4a30);
+    troll.fillRect(trcx - 10, trcy + 14, 20, 6);
+    troll.fillStyle(0x4a3a22, 0.7);
+    troll.fillRect(trcx - 8, trcy + 18, 4, 3);
+    troll.fillRect(trcx + 4, trcy + 18, 4, 3);
+    troll.fillStyle(0x6a5a40, 0.4);
+    troll.fillRect(trcx - 6, trcy + 14, 2, 5);
+    troll.fillRect(trcx + 5, trcy + 15, 2, 4);
+    // Legs (thick, stumpy)
+    troll.fillStyle(0x2a6a2a);
+    troll.fillRect(trcx - 10, trH - 14, 8, 12);
+    troll.fillRect(trcx + 2, trH - 14, 8, 12);
+    // Feet (large, bare)
+    troll.fillStyle(0x1a5a1a);
+    troll.fillRect(trcx - 12, trH - 5, 10, 3);
+    troll.fillRect(trcx + 2, trH - 5, 10, 3);
+    // Toes
+    troll.fillStyle(0x1a4a1a);
+    troll.fillRect(trcx - 12, trH - 3, 3, 1);
+    troll.fillRect(trcx - 8, trH - 3, 3, 1);
+    troll.fillRect(trcx + 3, trH - 3, 3, 1);
+    troll.fillRect(trcx + 7, trH - 3, 3, 1);
+    // Body (massive, hunched)
+    troll.fillStyle(0x336633);
+    troll.fillRoundedRect(trcx - 14, trcy - 4, 28, 20, 5);
+    // Belly
+    troll.fillStyle(0x2a5a2a);
+    troll.fillRoundedRect(trcx - 10, trcy + 2, 20, 12, 3);
+    // Mossy patches
+    troll.fillStyle(0x448844, 0.5);
+    troll.fillRect(trcx - 12, trcy, 4, 3);
+    troll.fillRect(trcx + 8, trcy + 4, 4, 3);
+    troll.fillRect(trcx - 6, trcy + 10, 3, 2);
+    troll.fillStyle(0x557755, 0.3);
+    troll.fillRect(trcx + 4, trcy - 2, 3, 2);
+    // Enormous arms (hanging low)
+    troll.fillStyle(0x3a7a3a);
+    troll.fillRect(trcx - 22, trcy - 2, 10, 18);
+    troll.fillRect(trcx + 12, trcy - 2, 10, 18);
+    // Arm muscle highlights
+    troll.fillStyle(0x4a8a4a, 0.5);
+    troll.fillRect(trcx - 20, trcy, 6, 4);
+    troll.fillRect(trcx + 14, trcy, 6, 4);
+    // Huge fists (hanging below knees)
+    troll.fillStyle(0x2a6a2a);
+    troll.fillRect(trcx - 24, trcy + 14, 12, 8);
+    troll.fillRect(trcx + 12, trcy + 14, 12, 8);
+    // Knuckle detail
+    troll.fillStyle(0x1a5a1a, 0.6);
+    troll.fillRect(trcx - 22, trcy + 14, 2, 2);
+    troll.fillRect(trcx - 18, trcy + 14, 2, 2);
+    troll.fillRect(trcx - 14, trcy + 14, 2, 2);
+    troll.fillRect(trcx + 14, trcy + 14, 2, 2);
+    troll.fillRect(trcx + 18, trcy + 14, 2, 2);
+    troll.fillRect(trcx + 22, trcy + 14, 2, 2);
+    // Small head
+    troll.fillStyle(0x3a7a3a);
+    troll.fillCircle(trcx, trcy - 10, 8);
+    troll.fillStyle(0x2a6a2a);
+    troll.fillCircle(trcx, trcy - 9, 6);
+    // Brow ridge (heavy)
+    troll.fillStyle(0x1a5a1a);
+    troll.fillRect(trcx - 7, trcy - 14, 14, 3);
+    // Beady eyes (small, yellow-green)
+    troll.fillStyle(0x88aa00);
+    troll.fillCircle(trcx - 3, trcy - 10, 1.5);
+    troll.fillCircle(trcx + 3, trcy - 10, 1.5);
+    troll.fillStyle(0xccdd22, 0.7);
+    troll.fillCircle(trcx - 3, trcy - 10, 0.7);
+    troll.fillCircle(trcx + 3, trcy - 10, 0.7);
+    // Wide mouth with underbite
+    troll.fillStyle(0x1a4a1a);
+    troll.fillRect(trcx - 5, trcy - 5, 10, 3);
+    // Teeth/tusks (small, jutting)
+    troll.fillStyle(0xddddbb);
+    troll.fillRect(trcx - 4, trcy - 6, 2, 3);
+    troll.fillRect(trcx + 2, trcy - 6, 2, 3);
+    // Club weapon (right side, crude wooden)
+    troll.fillStyle(0x5a4030);
+    troll.fillRect(trcx + 22, trcy - 14, 5, 24);
+    troll.fillStyle(0x6a5040, 0.5);
+    troll.fillRect(trcx + 23, trcy - 12, 3, 20);
+    // Club head (knotted, large)
+    troll.fillStyle(0x4a3420);
+    troll.fillCircle(trcx + 24, trcy - 14, 7);
+    troll.fillStyle(0x5a4430, 0.6);
+    troll.fillCircle(trcx + 24, trcy - 14, 5);
+    // Club knots
+    troll.fillStyle(0x3a2a1a, 0.5);
+    troll.fillCircle(trcx + 22, trcy - 12, 2);
+    troll.fillCircle(trcx + 26, trcy - 16, 2);
+    // 1px dark outline
+    troll.fillStyle(0x0a0a0a, 0.6);
+    troll.fillRect(trcx - 23, trcy - 3, 1, 20);
+    troll.fillRect(trcx + 22, trcy - 3, 1, 20);
+    troll.fillRect(trcx - 12, trH - 14, 1, 12);
+    troll.fillRect(trcx + 10, trH - 14, 1, 12);
+    troll.fillRect(trcx - 12, trH - 4, 24, 1);
+    troll.generateTexture('enemy_troll', trW, trH);
+    troll.destroy();
+
+    // ── Necromancer (dark purple-robed skeleton mage, skull staff, soul wisps) ──
+    const necro = this.make.graphics({ add: false });
+    const ncW = 44, ncH = 52;
+    const nccx = ncW / 2, nccy = ncH / 2 + 2;
+    // Purple soul wisps (floating around)
+    necro.fillStyle(0x9944cc, 0.15);
+    necro.fillCircle(nccx - 16, nccy - 4, 4);
+    necro.fillCircle(nccx + 16, nccy + 2, 3);
+    necro.fillCircle(nccx - 10, nccy + 14, 3);
+    necro.fillCircle(nccx + 12, nccy - 8, 3);
+    necro.fillStyle(0xbb66ee, 0.1);
+    necro.fillCircle(nccx - 14, nccy + 8, 3);
+    necro.fillCircle(nccx + 14, nccy + 10, 3);
+    // Wisp tails
+    necro.fillStyle(0x7733aa, 0.12);
+    necro.fillRect(nccx - 18, nccy - 2, 3, 5);
+    necro.fillRect(nccx + 15, nccy + 4, 2, 4);
+    necro.fillRect(nccx - 12, nccy + 16, 2, 3);
+    // Shadow
+    necro.fillStyle(0x000000, 0.2);
+    necro.fillEllipse(nccx, ncH - 3, 26, 6);
+    // Long dark robe body
+    necro.fillStyle(0x221133);
+    necro.beginPath();
+    necro.moveTo(nccx - 12, ncH - 4);
+    necro.lineTo(nccx + 12, ncH - 4);
+    necro.lineTo(nccx + 8, nccy - 8);
+    necro.lineTo(nccx - 8, nccy - 8);
+    necro.closePath();
+    necro.fillPath();
+    // Robe highlight folds
+    necro.fillStyle(0x331144, 0.5);
+    necro.fillRect(nccx - 2, nccy - 6, 3, 22);
+    necro.fillRect(nccx + 4, nccy - 4, 2, 18);
+    // Robe dark fold
+    necro.fillStyle(0x110022, 0.4);
+    necro.fillRect(nccx - 6, nccy, 2, 16);
+    // Robe hem tattered
+    necro.fillStyle(0x331144, 0.3);
+    necro.fillRect(nccx - 10, ncH - 6, 2, 3);
+    necro.fillRect(nccx + 8, ncH - 7, 2, 4);
+    // Bone hand (left, skeletal)
+    necro.fillStyle(0xccccaa);
+    necro.fillRect(nccx - 10, nccy + 2, 3, 2);
+    necro.fillStyle(0xbbbbaa);
+    necro.fillRect(nccx - 11, nccy + 4, 1, 3);
+    necro.fillRect(nccx - 9, nccy + 4, 1, 3);
+    necro.fillRect(nccx - 7, nccy + 4, 1, 2);
+    // Skull face
+    necro.fillStyle(0xddddbb);
+    necro.fillCircle(nccx, nccy - 12, 7);
+    necro.fillStyle(0xccccaa, 0.6);
+    necro.fillRect(nccx - 5, nccy - 16, 10, 6);
+    // Jaw
+    necro.fillStyle(0xccccaa);
+    necro.fillRect(nccx - 4, nccy - 7, 8, 3);
+    // Teeth
+    necro.fillStyle(0xbbbbaa);
+    necro.fillRect(nccx - 3, nccy - 6, 6, 2);
+    necro.fillStyle(0x110011, 0.5);
+    necro.fillRect(nccx - 2, nccy - 6, 1, 2);
+    necro.fillRect(nccx + 1, nccy - 6, 1, 2);
+    // Eye sockets
+    necro.fillStyle(0x110011);
+    necro.fillCircle(nccx - 3, nccy - 12, 2.5);
+    necro.fillCircle(nccx + 3, nccy - 12, 2.5);
+    // Glowing purple eyes
+    necro.fillStyle(0x8833cc, 0.6);
+    necro.fillCircle(nccx - 3, nccy - 12, 2);
+    necro.fillCircle(nccx + 3, nccy - 12, 2);
+    necro.fillStyle(0xbb66ff);
+    necro.fillCircle(nccx - 3, nccy - 12, 1);
+    necro.fillCircle(nccx + 3, nccy - 12, 1);
+    necro.fillStyle(0xddaaff, 0.7);
+    necro.fillCircle(nccx - 3, nccy - 13, 0.5);
+    necro.fillCircle(nccx + 3, nccy - 13, 0.5);
+    // Hood (dark purple, pointed)
+    necro.fillStyle(0x1a0a22);
+    necro.fillRect(nccx - 8, nccy - 18, 16, 8);
+    necro.fillStyle(0x221133);
+    necro.fillRect(nccx - 7, nccy - 16, 14, 5);
+    necro.fillTriangle(nccx - 6, nccy - 18, nccx + 6, nccy - 18, nccx, nccy - 26);
+    // Hood fold highlight
+    necro.fillStyle(0x331144, 0.4);
+    necro.fillRect(nccx - 2, nccy - 24, 2, 6);
+    // Skull staff (right side)
+    necro.fillStyle(0x4a3a2a);
+    necro.fillRect(nccx + 12, nccy - 20, 2, 30);
+    necro.fillStyle(0x5a4a3a, 0.5);
+    necro.fillRect(nccx + 13, nccy - 18, 1, 26);
+    // Skull on staff top
+    necro.fillStyle(0xccccaa);
+    necro.fillCircle(nccx + 13, nccy - 20, 4);
+    necro.fillStyle(0xbbbb99, 0.6);
+    necro.fillCircle(nccx + 13, nccy - 20, 3);
+    // Skull staff eyes
+    necro.fillStyle(0x110011);
+    necro.fillCircle(nccx + 11, nccy - 20, 1);
+    necro.fillCircle(nccx + 15, nccy - 20, 1);
+    necro.fillStyle(0x8833cc, 0.5);
+    necro.fillCircle(nccx + 11, nccy - 20, 0.7);
+    necro.fillCircle(nccx + 15, nccy - 20, 0.7);
+    // Staff glow
+    necro.fillStyle(0x8833cc, 0.15);
+    necro.fillCircle(nccx + 13, nccy - 20, 7);
+    // Right hand on staff
+    necro.fillStyle(0xccccaa);
+    necro.fillRect(nccx + 10, nccy, 3, 3);
+    // 1px dark outline
+    necro.fillStyle(0x050508, 0.6);
+    necro.fillRect(nccx - 9, nccy - 9, 1, 20);
+    necro.fillRect(nccx + 8, nccy - 9, 1, 20);
+    necro.fillRect(nccx - 12, ncH - 4, 24, 1);
+    necro.fillRect(nccx - 1, nccy - 26, 2, 1);
+    necro.generateTexture('enemy_necromancer', ncW, ncH);
+    necro.destroy();
+
+    // ── Golem (massive stone construct, cracks with orange glow, blocky) ──
+    const golem = this.make.graphics({ add: false });
+    const glW = 60, glH = 64;
+    const glcx = glW / 2, glcy = glH / 2 + 2;
+    // Shadow
+    golem.fillStyle(0x000000, 0.22);
+    golem.fillEllipse(glcx, glH - 2, 40, 9);
+    // Legs (massive stone pillars)
+    golem.fillStyle(0x555544);
+    golem.fillRect(glcx - 12, glH - 16, 10, 14);
+    golem.fillRect(glcx + 2, glH - 16, 10, 14);
+    // Leg crack glow
+    golem.fillStyle(0xff6600, 0.3);
+    golem.fillRect(glcx - 8, glH - 12, 1, 6);
+    golem.fillRect(glcx + 6, glH - 10, 1, 5);
+    // Feet (huge stone blocks)
+    golem.fillStyle(0x4a4a3a);
+    golem.fillRect(glcx - 14, glH - 5, 12, 3);
+    golem.fillRect(glcx + 2, glH - 5, 12, 3);
+    // Body (very blocky, angular stone)
+    golem.fillStyle(0x666655);
+    golem.fillRect(glcx - 18, glcy - 6, 36, 24);
+    // Body stone texture
+    golem.fillStyle(0x777766, 0.5);
+    golem.fillRect(glcx - 16, glcy - 4, 14, 10);
+    golem.fillRect(glcx + 4, glcy + 2, 12, 8);
+    // Stone cracks
+    golem.fillStyle(0x444433);
+    golem.lineStyle(1, 0x333322, 0.6);
+    golem.lineBetween(glcx - 14, glcy - 2, glcx - 6, glcy + 6);
+    golem.lineBetween(glcx + 8, glcy - 4, glcx + 14, glcy + 4);
+    golem.lineBetween(glcx - 4, glcy + 8, glcx + 6, glcy + 14);
+    // Orange glow through cracks
+    golem.fillStyle(0xff6600, 0.35);
+    golem.fillRect(glcx - 12, glcy, 2, 4);
+    golem.fillRect(glcx + 10, glcy - 2, 2, 4);
+    golem.fillRect(glcx - 2, glcy + 10, 3, 3);
+    golem.fillStyle(0xff8800, 0.2);
+    golem.fillRect(glcx - 10, glcy + 2, 1, 3);
+    golem.fillRect(glcx + 12, glcy, 1, 3);
+    golem.fillRect(glcx, glcy + 12, 1, 2);
+    // Moss patches
+    golem.fillStyle(0x557744, 0.4);
+    golem.fillRect(glcx - 16, glcy - 4, 4, 3);
+    golem.fillRect(glcx + 12, glcy + 8, 3, 3);
+    golem.fillRect(glcx - 8, glcy + 14, 4, 2);
+    golem.fillStyle(0x668855, 0.3);
+    golem.fillRect(glcx + 6, glcy - 6, 3, 2);
+    // Shoulder boulders
+    golem.fillStyle(0x5a5a4a);
+    golem.fillRect(glcx - 22, glcy - 6, 8, 10);
+    golem.fillRect(glcx + 14, glcy - 6, 8, 10);
+    // Shoulder crack glow
+    golem.fillStyle(0xff6600, 0.25);
+    golem.fillRect(glcx - 18, glcy - 2, 1, 4);
+    golem.fillRect(glcx + 18, glcy, 1, 3);
+    // Enormous arms (stone pillars)
+    golem.fillStyle(0x5a5a4a);
+    golem.fillRect(glcx - 24, glcy + 2, 8, 16);
+    golem.fillRect(glcx + 16, glcy + 2, 8, 16);
+    // Arm stone texture
+    golem.fillStyle(0x6a6a5a, 0.4);
+    golem.fillRect(glcx - 22, glcy + 4, 4, 6);
+    golem.fillRect(glcx + 18, glcy + 6, 4, 6);
+    // Enormous fists (boulder-like)
+    golem.fillStyle(0x4a4a3a);
+    golem.fillRect(glcx - 26, glcy + 16, 12, 10);
+    golem.fillRect(glcx + 14, glcy + 16, 12, 10);
+    // Fist crack glow
+    golem.fillStyle(0xff6600, 0.3);
+    golem.fillRect(glcx - 22, glcy + 18, 1, 4);
+    golem.fillRect(glcx + 20, glcy + 20, 1, 4);
+    // Head (small, blocky stone)
+    golem.fillStyle(0x5a5a4a);
+    golem.fillRect(glcx - 8, glcy - 18, 16, 14);
+    // Head stone texture
+    golem.fillStyle(0x6a6a5a, 0.5);
+    golem.fillRect(glcx - 6, glcy - 16, 12, 8);
+    // Head crack
+    golem.fillStyle(0x444433, 0.6);
+    golem.fillRect(glcx + 2, glcy - 16, 1, 6);
+    // Head crack glow
+    golem.fillStyle(0xff6600, 0.3);
+    golem.fillRect(glcx + 3, glcy - 14, 1, 4);
+    // Tiny glowing eyes (orange embers)
+    golem.fillStyle(0xff6600, 0.5);
+    golem.fillCircle(glcx - 4, glcy - 10, 2.5);
+    golem.fillCircle(glcx + 4, glcy - 10, 2.5);
+    golem.fillStyle(0xff8800);
+    golem.fillCircle(glcx - 4, glcy - 10, 1.5);
+    golem.fillCircle(glcx + 4, glcy - 10, 1.5);
+    golem.fillStyle(0xffcc44, 0.7);
+    golem.fillCircle(glcx - 4, glcy - 10, 0.7);
+    golem.fillCircle(glcx + 4, glcy - 10, 0.7);
+    // Rune on chest (faint orange)
+    golem.fillStyle(0xff6600, 0.2);
+    golem.fillRect(glcx - 3, glcy + 2, 6, 1);
+    golem.fillRect(glcx - 1, glcy, 2, 5);
+    golem.fillRect(glcx - 4, glcy + 4, 2, 2);
+    golem.fillRect(glcx + 2, glcy + 4, 2, 2);
+    // 1px dark outline
+    golem.fillStyle(0x0a0a0a, 0.6);
+    golem.fillRect(glcx - 25, glcy + 1, 1, 26);
+    golem.fillRect(glcx + 24, glcy + 1, 1, 26);
+    golem.fillRect(glcx - 19, glcy - 7, 1, 10);
+    golem.fillRect(glcx + 18, glcy - 7, 1, 10);
+    golem.fillRect(glcx - 9, glcy - 19, 18, 1);
+    golem.fillRect(glcx - 14, glH - 4, 28, 1);
+    golem.generateTexture('enemy_golem', glW, glH);
+    golem.destroy();
+
+    // ── Dragon (dark winged serpent, wide wings, flying, fire/shadow particles) ──
+    const dragon = this.make.graphics({ add: false });
+    const drW = 56, drH = 48;
+    const drcx = drW / 2, drcy = drH / 2 + 2;
+    // Shadow/fire breath particles (baked in)
+    drcy;
+    dragon.fillStyle(0xff4400, 0.1);
+    dragon.fillCircle(drcx + 20, drcy + 8, 3);
+    dragon.fillCircle(drcx + 24, drcy + 6, 2);
+    dragon.fillStyle(0x442244, 0.12);
+    dragon.fillCircle(drcx + 22, drcy + 10, 3);
+    dragon.fillCircle(drcx + 18, drcy + 12, 2);
+    // NO ground shadow (dragon is flying)
+    // Tail (trailing behind, curved)
+    dragon.fillStyle(0x332244);
+    dragon.fillRect(drcx - 24, drcy + 2, 10, 3);
+    dragon.fillRect(drcx - 26, drcy + 1, 4, 2);
+    dragon.fillStyle(0x443355, 0.7);
+    dragon.fillRect(drcx - 22, drcy + 3, 8, 1);
+    // Tail tip (pointed)
+    dragon.fillStyle(0x442244);
+    dragon.fillTriangle(drcx - 28, drcy + 2, drcx - 26, drcy + 4, drcx - 26, drcy);
+    // Body (serpentine, central)
+    dragon.fillStyle(0x332244);
+    dragon.fillRoundedRect(drcx - 14, drcy - 4, 28, 12, 4);
+    // Body scales
+    dragon.fillStyle(0x443355, 0.5);
+    dragon.fillRect(drcx - 10, drcy - 2, 4, 3);
+    dragon.fillRect(drcx - 4, drcy - 2, 4, 3);
+    dragon.fillRect(drcx + 2, drcy - 2, 4, 3);
+    dragon.fillRect(drcx + 8, drcy - 2, 4, 3);
+    // Underbelly
+    dragon.fillStyle(0x553366, 0.4);
+    dragon.fillRect(drcx - 10, drcy + 4, 20, 3);
+    // Spine ridge
+    dragon.fillStyle(0x221133);
+    dragon.fillRect(drcx - 12, drcy - 5, 2, 2);
+    dragon.fillRect(drcx - 6, drcy - 6, 2, 2);
+    dragon.fillRect(drcx, drcy - 6, 2, 2);
+    dragon.fillRect(drcx + 6, drcy - 5, 2, 2);
+    // Left wing (large, spread)
+    dragon.fillStyle(0x332244);
+    dragon.fillTriangle(drcx - 6, drcy - 4, drcx - 26, drcy - 20, drcx - 14, drcy + 2);
+    dragon.fillStyle(0x442255, 0.6);
+    dragon.fillTriangle(drcx - 8, drcy - 2, drcx - 24, drcy - 18, drcx - 14, drcy);
+    // Wing membrane lines
+    dragon.lineStyle(1, 0x221133, 0.5);
+    dragon.lineBetween(drcx - 8, drcy - 2, drcx - 22, drcy - 16);
+    dragon.lineBetween(drcx - 10, drcy, drcx - 24, drcy - 10);
+    // Wing claw
+    dragon.fillStyle(0x221133);
+    dragon.fillRect(drcx - 26, drcy - 22, 2, 3);
+    // Right wing (large, spread)
+    dragon.fillStyle(0x332244);
+    dragon.fillTriangle(drcx + 6, drcy - 4, drcx + 26, drcy - 20, drcx + 14, drcy + 2);
+    dragon.fillStyle(0x442255, 0.6);
+    dragon.fillTriangle(drcx + 8, drcy - 2, drcx + 24, drcy - 18, drcx + 14, drcy);
+    // Wing membrane lines
+    dragon.lineStyle(1, 0x221133, 0.5);
+    dragon.lineBetween(drcx + 8, drcy - 2, drcx + 22, drcy - 16);
+    dragon.lineBetween(drcx + 10, drcy, drcx + 24, drcy - 10);
+    // Wing claw
+    dragon.fillStyle(0x221133);
+    dragon.fillRect(drcx + 24, drcy - 22, 2, 3);
+    // Head (angular, forward-facing)
+    dragon.fillStyle(0x332244);
+    dragon.fillRect(drcx + 10, drcy - 2, 10, 6);
+    dragon.fillStyle(0x443355, 0.5);
+    dragon.fillRect(drcx + 12, drcy - 1, 6, 4);
+    // Snout
+    dragon.fillStyle(0x332244);
+    dragon.fillRect(drcx + 18, drcy, 4, 3);
+    // Horns (small, swept back)
+    dragon.fillStyle(0x221133);
+    dragon.fillTriangle(drcx + 12, drcy - 2, drcx + 14, drcy - 2, drcx + 10, drcy - 6);
+    dragon.fillTriangle(drcx + 16, drcy - 2, drcx + 18, drcy - 2, drcx + 14, drcy - 6);
+    // Glowing red eyes
+    dragon.fillStyle(0xcc0000, 0.5);
+    dragon.fillCircle(drcx + 16, drcy, 2);
+    dragon.fillStyle(0xff0000);
+    dragon.fillCircle(drcx + 16, drcy, 1.2);
+    dragon.fillStyle(0xff4444, 0.8);
+    dragon.fillCircle(drcx + 16, drcy - 0.5, 0.5);
+    // Claws (small, dangling)
+    dragon.fillStyle(0x221133);
+    dragon.fillRect(drcx - 6, drcy + 6, 2, 3);
+    dragon.fillRect(drcx - 2, drcy + 6, 2, 3);
+    dragon.fillRect(drcx + 4, drcy + 6, 2, 3);
+    dragon.fillRect(drcx + 8, drcy + 6, 2, 3);
+    // 1px dark outline
+    dragon.fillStyle(0x050508, 0.6);
+    dragon.fillRect(drcx - 15, drcy - 5, 1, 12);
+    dragon.fillRect(drcx + 14, drcy - 5, 1, 12);
+    dragon.fillRect(drcx - 14, drcy - 3, 28, 1);
+    dragon.fillRect(drcx + 20, drcy - 1, 1, 5);
+    dragon.generateTexture('enemy_dragon', drW, drH);
+    dragon.destroy();
+
+    // ── Commander (Neverseen commander, ornate dark armor, crown, dual blades, shield aura) ──
+    const cmdr = this.make.graphics({ add: false });
+    const cmW = 48, cmH = 56;
+    const cmcx = cmW / 2, cmcy = cmH / 2 + 2;
+    // Purple shield aura (around body)
+    cmdr.fillStyle(0x8833cc, 0.08);
+    cmdr.fillCircle(cmcx, cmcy + 2, 24);
+    cmdr.fillStyle(0xaa55ee, 0.06);
+    cmdr.fillCircle(cmcx, cmcy + 2, 20);
+    // Aura ring
+    cmdr.lineStyle(1, 0x8833cc, 0.2);
+    cmdr.strokeCircle(cmcx, cmcy + 2, 22);
+    cmdr.lineStyle(1, 0xaa55ee, 0.12);
+    cmdr.strokeCircle(cmcx, cmcy + 2, 18);
+    // Shadow
+    cmdr.fillStyle(0x000000, 0.2);
+    cmdr.fillEllipse(cmcx, cmH - 3, 30, 7);
+    // Cape (dark with red inner lining, flowing)
+    cmdr.fillStyle(0x1a0a0a);
+    cmdr.beginPath();
+    cmdr.moveTo(cmcx - 18, cmH - 4);
+    cmdr.lineTo(cmcx + 18, cmH - 4);
+    cmdr.lineTo(cmcx + 14, cmcy - 6);
+    cmdr.lineTo(cmcx - 14, cmcy - 6);
+    cmdr.closePath();
+    cmdr.fillPath();
+    // Cape inner (red lining)
+    cmdr.fillStyle(0x660000);
+    cmdr.beginPath();
+    cmdr.moveTo(cmcx - 14, cmH - 6);
+    cmdr.lineTo(cmcx + 14, cmH - 6);
+    cmdr.lineTo(cmcx + 12, cmcy - 4);
+    cmdr.lineTo(cmcx - 12, cmcy - 4);
+    cmdr.closePath();
+    cmdr.fillPath();
+    // Cape folds
+    cmdr.fillStyle(0x880000, 0.3);
+    cmdr.fillRect(cmcx - 8, cmcy + 4, 2, 16);
+    cmdr.fillRect(cmcx + 6, cmcy + 6, 2, 14);
+    // Legs (armored)
+    cmdr.fillStyle(0x1a1a22);
+    cmdr.fillRect(cmcx - 7, cmH - 12, 5, 10);
+    cmdr.fillRect(cmcx + 2, cmH - 12, 5, 10);
+    // Boots (ornate)
+    cmdr.fillStyle(0x222230);
+    cmdr.fillRect(cmcx - 8, cmH - 5, 6, 3);
+    cmdr.fillRect(cmcx + 2, cmH - 5, 6, 3);
+    // Boot trim (gold)
+    cmdr.fillStyle(0xccaa44, 0.5);
+    cmdr.fillRect(cmcx - 8, cmH - 5, 6, 1);
+    cmdr.fillRect(cmcx + 2, cmH - 5, 6, 1);
+    // Body (ornate dark armor)
+    cmdr.fillStyle(0x1a1a22);
+    cmdr.fillRect(cmcx - 12, cmcy - 4, 24, 20);
+    // Chest plate (darker, more ornate)
+    cmdr.fillStyle(0x2a2a33);
+    cmdr.fillRect(cmcx - 10, cmcy - 2, 20, 8);
+    cmdr.fillStyle(0x333340, 0.5);
+    cmdr.fillRect(cmcx - 8, cmcy - 1, 16, 4);
+    // Gold trim on chest
+    cmdr.fillStyle(0xccaa44, 0.6);
+    cmdr.fillRect(cmcx - 10, cmcy - 3, 20, 1);
+    cmdr.fillRect(cmcx - 10, cmcy + 6, 20, 1);
+    // Larger red eye emblem on chest (commander rank)
+    cmdr.fillStyle(0x660000);
+    cmdr.fillCircle(cmcx, cmcy + 2, 6);
+    cmdr.fillStyle(0xaa0000);
+    cmdr.fillCircle(cmcx, cmcy + 2, 4.5);
+    cmdr.fillStyle(0x220000);
+    cmdr.fillCircle(cmcx, cmcy + 2, 2);
+    cmdr.fillStyle(0xff0000, 0.6);
+    cmdr.fillCircle(cmcx, cmcy + 2, 1);
+    // Red eye emblem radiating lines
+    cmdr.fillStyle(0xaa0000, 0.3);
+    cmdr.fillRect(cmcx - 8, cmcy + 1, 3, 1);
+    cmdr.fillRect(cmcx + 5, cmcy + 1, 3, 1);
+    cmdr.fillRect(cmcx - 1, cmcy - 3, 1, 2);
+    cmdr.fillRect(cmcx - 1, cmcy + 5, 1, 2);
+    // Belt
+    cmdr.fillStyle(0x3a2a1a);
+    cmdr.fillRect(cmcx - 12, cmcy + 14, 24, 2);
+    cmdr.fillStyle(0xccaa44, 0.5);
+    cmdr.fillRect(cmcx - 2, cmcy + 14, 4, 2);
+    // Ornate shoulder spaulders (gold-trimmed)
+    cmdr.fillStyle(0x2a2a33);
+    cmdr.fillRect(cmcx - 16, cmcy - 6, 6, 8);
+    cmdr.fillRect(cmcx + 10, cmcy - 6, 6, 8);
+    cmdr.fillStyle(0xccaa44, 0.5);
+    cmdr.fillRect(cmcx - 16, cmcy - 6, 6, 1);
+    cmdr.fillRect(cmcx + 10, cmcy - 6, 6, 1);
+    // Shoulder spikes
+    cmdr.fillStyle(0x444455);
+    cmdr.fillRect(cmcx - 16, cmcy - 8, 2, 3);
+    cmdr.fillRect(cmcx + 14, cmcy - 8, 2, 3);
+    // Helmet (with golden crown/circlet)
+    cmdr.fillStyle(0x1a1a22);
+    cmdr.fillRect(cmcx - 8, cmcy - 16, 16, 12);
+    cmdr.fillStyle(0x22222a);
+    cmdr.fillRect(cmcx - 7, cmcy - 14, 14, 8);
+    // Golden crown/circlet
+    cmdr.fillStyle(0xddb830);
+    cmdr.fillRect(cmcx - 8, cmcy - 17, 16, 3);
+    // Crown points (3 small)
+    cmdr.fillTriangle(cmcx - 6, cmcy - 17, cmcx - 3, cmcy - 17, cmcx - 4, cmcy - 21);
+    cmdr.fillTriangle(cmcx - 1, cmcy - 17, cmcx + 1, cmcy - 17, cmcx, cmcy - 23);
+    cmdr.fillTriangle(cmcx + 3, cmcy - 17, cmcx + 6, cmcy - 17, cmcx + 4, cmcy - 21);
+    // Crown highlight
+    cmdr.fillStyle(0xffdd55, 0.5);
+    cmdr.fillRect(cmcx - 6, cmcy - 16, 12, 1);
+    // Crown center gem (red)
+    cmdr.fillStyle(0xff0000);
+    cmdr.fillCircle(cmcx, cmcy - 16, 1.5);
+    cmdr.fillStyle(0xff4444, 0.5);
+    cmdr.fillCircle(cmcx, cmcy - 16, 0.7);
+    // Face (shadowed, pale)
+    cmdr.fillStyle(0x0a0a12);
+    cmdr.fillRect(cmcx - 5, cmcy - 12, 10, 6);
+    cmdr.fillStyle(0x888899);
+    cmdr.fillRect(cmcx - 4, cmcy - 11, 8, 4);
+    // Red glowing eyes (intense, commander)
+    cmdr.fillStyle(0xcc0000, 0.5);
+    cmdr.fillCircle(cmcx - 2, cmcy - 9, 2.5);
+    cmdr.fillCircle(cmcx + 2, cmcy - 9, 2.5);
+    cmdr.fillStyle(0xff0000);
+    cmdr.fillCircle(cmcx - 2, cmcy - 9, 1.5);
+    cmdr.fillCircle(cmcx + 2, cmcy - 9, 1.5);
+    cmdr.fillStyle(0xff4444);
+    cmdr.fillCircle(cmcx - 2, cmcy - 9, 0.8);
+    cmdr.fillCircle(cmcx + 2, cmcy - 9, 0.8);
+    // Dual dark blades
+    // Left blade
+    cmdr.fillStyle(0x3a3044);
+    cmdr.fillRect(cmcx - 20, cmcy - 18, 3, 26);
+    cmdr.fillStyle(0x4a4055, 0.6);
+    cmdr.fillRect(cmcx - 19, cmcy - 16, 1, 22);
+    cmdr.fillStyle(0xaa2222, 0.3);
+    cmdr.fillRect(cmcx - 21, cmcy - 16, 1, 22);
+    cmdr.fillTriangle(cmcx - 20, cmcy - 18, cmcx - 17, cmcy - 18, cmcx - 19, cmcy - 22);
+    // Left guard
+    cmdr.fillStyle(0xccaa44);
+    cmdr.fillRect(cmcx - 21, cmcy + 6, 5, 2);
+    // Left handle
+    cmdr.fillStyle(0x3a2a1a);
+    cmdr.fillRect(cmcx - 20, cmcy + 8, 3, 4);
+    // Right blade
+    cmdr.fillStyle(0x3a3044);
+    cmdr.fillRect(cmcx + 17, cmcy - 18, 3, 26);
+    cmdr.fillStyle(0x4a4055, 0.6);
+    cmdr.fillRect(cmcx + 18, cmcy - 16, 1, 22);
+    cmdr.fillStyle(0xaa2222, 0.3);
+    cmdr.fillRect(cmcx + 16, cmcy - 16, 1, 22);
+    cmdr.fillTriangle(cmcx + 17, cmcy - 18, cmcx + 20, cmcy - 18, cmcx + 18, cmcy - 22);
+    // Right guard
+    cmdr.fillStyle(0xccaa44);
+    cmdr.fillRect(cmcx + 16, cmcy + 6, 5, 2);
+    // Right handle
+    cmdr.fillStyle(0x3a2a1a);
+    cmdr.fillRect(cmcx + 17, cmcy + 8, 3, 4);
+    // Hands (gauntleted)
+    cmdr.fillStyle(0x333340);
+    cmdr.fillRect(cmcx - 18, cmcy + 1, 3, 4);
+    cmdr.fillRect(cmcx + 15, cmcy + 1, 3, 4);
+    // 1px dark outline
+    cmdr.fillStyle(0x050508, 0.7);
+    cmdr.fillRect(cmcx - 13, cmcy - 7, 1, 22);
+    cmdr.fillRect(cmcx + 12, cmcy - 7, 1, 22);
+    cmdr.fillRect(cmcx - 9, cmcy - 17, 18, 1);
+    cmdr.fillRect(cmcx - 1, cmcy - 23, 2, 1);
+    cmdr.fillRect(cmcx - 18, cmH - 4, 36, 1);
+    cmdr.generateTexture('enemy_commander', cmW, cmH);
+    cmdr.destroy();
   }
 
   // ─── PROJECTILES & FX ────────────────────────────────
