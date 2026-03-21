@@ -13,15 +13,16 @@ export class Tower {
     this.buffedDamage = 0;
 
     // Ground shadow
-    this.shadow = scene.add.ellipse(this.x, this.y + 18, 34, 10, 0x000000, 0.3)
+    this.shadow = scene.add.ellipse(this.x, this.y + 16, 28, 8, 0x000000, 0.3)
       .setDepth(7);
 
-    // Character sprite — full AI art character on the map
-    this.sprite = scene.add.image(this.x, this.y - 4, `char_${towerKey}`)
-      .setDisplaySize(54, 54).setDepth(9);
+    // Pixel art sprite (40x48 source → 52x62 display, nearest-neighbor)
+    this.sprite = scene.add.image(this.x, this.y - 8, `sprite_${towerKey}`)
+      .setDisplaySize(52, 62).setDepth(9);
+    this.sprite.texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
 
     // Idle animation — gentle bob
-    this.baseY = this.y - 4;
+    this.baseY = this.y - 8;
     scene.tweens.add({
       targets: this.sprite,
       y: this.baseY - 3,
