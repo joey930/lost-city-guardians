@@ -4,8 +4,9 @@ import {
 } from '../entities/Projectile.js';
 
 export class CombatManager {
-  constructor(scene) {
+  constructor(scene, soundMgr) {
     this.scene = scene;
+    this.soundMgr = soundMgr;
     this.projectiles = [];
   }
 
@@ -49,9 +50,10 @@ export class CombatManager {
       const damage = tower.getDamage();
 
       // ── Create attack effect based on tower type ──
+      const sfx = this.soundMgr;
       switch (tower.towerKey) {
         case 'sophie': {
-          // Magic orb + AoE secondary
+          sfx.playSfxMagicOrb();
           const orb = new MagicOrb(
             this.scene, tower.x, tower.y - 6,
             bestTarget, damage, tower.data.color,
@@ -77,7 +79,7 @@ export class CombatManager {
         }
 
         case 'fitz': {
-          // Instant laser beam
+          sfx.playSfxLaser();
           new LaserBeam(
             this.scene, tower.x, tower.y - 6,
             bestTarget, damage, tower.data.color,
@@ -86,7 +88,7 @@ export class CombatManager {
         }
 
         case 'keefe': {
-          // Emotion pulse wave (area slow)
+          sfx.playSfxPulse();
           new PulseWave(
             this.scene, tower.x, tower.y,
             tower.data.specialRange, tower.data.color,
@@ -108,7 +110,7 @@ export class CombatManager {
         }
 
         case 'biana': {
-          // Teleport slash
+          sfx.playSfxSlash();
           new TeleportSlash(
             this.scene, tower.sprite, bestTarget, damage, tower.data.color,
           );
@@ -126,7 +128,7 @@ export class CombatManager {
         }
 
         case 'dex': {
-          // Spinning gear projectile
+          sfx.playSfxGear();
           const gear = new GearTrap(
             this.scene, tower.x, tower.y - 6,
             bestTarget, damage, tower.data.color,
@@ -136,7 +138,7 @@ export class CombatManager {
         }
 
         case 'tam': {
-          // Shadow zone DoT
+          sfx.playSfxShadow();
           new ShadowZone(
             this.scene, tower.x, tower.y,
             tower.data.range, tower.data.color,
@@ -161,7 +163,7 @@ export class CombatManager {
         }
 
         case 'linh': {
-          // Water wave with knockback
+          sfx.playSfxWater();
           new WaterWave(
             this.scene, tower.x, tower.y - 6,
             bestTarget, damage, tower.data.color,
@@ -178,7 +180,7 @@ export class CombatManager {
         }
 
         case 'wylie': {
-          // Light aura buff - show beams to buffed towers
+          sfx.playSfxLight();
           new LightAura(
             this.scene, tower.x, tower.y - 6,
             towers.filter((t) => t !== tower), tower.data.buffRange, tower.data.color,

@@ -6,6 +6,7 @@ import { MapRenderer } from '../systems/MapRenderer.js';
 import { WaveManager } from '../systems/WaveManager.js';
 import { PlacementManager } from '../systems/PlacementManager.js';
 import { CombatManager } from '../systems/CombatManager.js';
+import { SoundManager } from '../systems/SoundManager.js';
 
 export class GameScene extends Phaser.Scene {
   constructor() {
@@ -22,6 +23,17 @@ export class GameScene extends Phaser.Scene {
     // Fade in
     this.cameras.main.fadeIn(400, 0, 0, 0);
 
+    // Sound — init on first click (browser autoplay policy)
+    this.soundMgr = new SoundManager(this);
+    this.soundInited = false;
+    this.input.once('pointerdown', async () => {
+      this.soundMgr.init();
+      this.soundInited = true;
+      await this.soundMgr.loadBgm('idle', './bgm_idle.mp3');
+      await this.soundMgr.loadBgm('battle', './bgm_battle.mp3');
+      this.soundMgr.playBgm('idle');
+    });
+
     // Map
     this.mapRenderer = new MapRenderer(this, STAGE_1);
     this.mapRenderer.render();
@@ -29,7 +41,7 @@ export class GameScene extends Phaser.Scene {
     // Systems
     this.waveManager = new WaveManager(this, STAGE_1);
     this.placementManager = new PlacementManager(this, this.mapRenderer);
-    this.combatManager = new CombatManager(this);
+    this.combatManager = new CombatManager(this, this.soundMgr);
 
     // UI
     this.createHUD();
@@ -44,6 +56,7 @@ export class GameScene extends Phaser.Scene {
           this.gold -= result.cost;
           this.updateHUD();
           this.updateBarAffordability();
+          this.soundMgr.playSfxPlace();
         }
       }
     });
@@ -246,6 +259,8 @@ export class GameScene extends Phaser.Scene {
         this.drawStartBtn(0x555555, 0x444444);
         this.updateHUD();
         this.showWaveAnnouncement();
+        this.soundMgr.playSfxWaveStart();
+        this.soundMgr.playBgm('battle');
       }
     });
 
@@ -324,12 +339,13 @@ export class GameScene extends Phaser.Scene {
 
     reached.forEach((enemy) => {
       this.baseHp -= enemy.damage;
-      // Base hit effect
       this.cameras.main.shake(200, 0.005);
+      this.soundMgr.playSfxBaseHit();
     });
 
     dead.forEach((enemy) => {
       this.gold += enemy.reward;
+      this.soundMgr.playSfxDeath();
     });
 
     this.combatManager.update(
@@ -359,10 +375,11 @@ export class GameScene extends Phaser.Scene {
       return;
     }
 
-    // Wave complete → enable next wave button
+    // Wave complete → enable next wave button, switch to idle BGM
     if (this.waveManager.waveComplete && !this.waveManager.allWavesComplete) {
       this.startBtnText.setText('▶ 다음');
       this.drawStartBtn(0xffd740, 0xc8a030);
+      this.soundMgr.playBgm('idle');
     }
   }
 
