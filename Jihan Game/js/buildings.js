@@ -35,215 +35,317 @@ const BUILDING_COLORS = {
 export function drawBuildingSprite(buildingId, tileSize, alpha) {
     const g = new PIXI.Graphics();
     const S = tileSize;
-    const m = 2; // margin
-    const s = S - 4; // inner size
+    const m = 1; // small margin for 80%+ fill
+    const s = S - 2;
 
     g.alpha = alpha;
 
+    // Helper: drop shadow behind building
+    const shadow = (ox, oy, w, h) => {
+        g.rect(ox + 2, oy + 2, w, h).fill({ color: 0x000000, alpha: 0.25 });
+    };
+
     if (buildingId === 'hut') {
-        // Brown wooden walls
-        g.rect(m, m + 8, s, s - 8).fill(0x8B4513);
-        // Darker brown roof triangle
-        g.moveTo(S / 2, m).lineTo(m, m + 10).lineTo(S - m, m + 10).closePath().fill(0x5C2E0E);
-        // Yellow door/window
-        g.rect(S / 2 - 3, S - 10, 6, 6).fill(0xFFD700);
+        shadow(m, m + 6, s, s - 6);
+        // Dark brown wooden walls with plank lines
+        g.rect(m, m + 8, s, s - 8).fill(0x7A3B10);
+        // Plank texture lines
+        for (let i = 0; i < 3; i++) {
+            const ly = m + 12 + i * 6;
+            g.moveTo(m + 2, ly).lineTo(S - m - 2, ly).stroke({ width: 0.5, color: 0x5C2E0E });
+        }
+        // Pointed triangular roof in red-brown
+        g.moveTo(S / 2, m).lineTo(m - 1, m + 10).lineTo(S - m + 1, m + 10).closePath().fill(0x8B2500);
+        // Roof highlight
+        g.moveTo(S / 2, m).lineTo(S / 2 + 2, m + 5).lineTo(S / 2 - 2, m + 5).closePath().fill({ color: 0xCC4422, alpha: 0.5 });
+        // Warm yellow window glow
+        g.rect(S / 2 - 3, S / 2 + 2, 6, 5).fill(0xFFDD44);
+        g.rect(S / 2 - 2, S / 2 + 3, 4, 3).fill(0xFFEE88);
+        // Outline
+        g.rect(m, m + 8, s, s - 8).stroke({ width: 1, color: 0x4A2008 });
     } else if (buildingId === 'lumber_camp') {
-        // Open shed (3 walls)
-        g.rect(m, m + 6, s, s - 6).fill(0x654321);
-        // Open front (overwrite front wall with darker interior)
-        g.rect(m + 4, S - 10, s - 8, 6).fill(0x3a2510);
-        // Log stack on side (small brown circles)
-        g.circle(S - 8, S - 8, 3).fill(0x8B6914);
-        g.circle(S - 8, S - 14, 3).fill(0x7A5C12);
-        g.circle(S - 14, S - 8, 3).fill(0x8B6914);
-        // Axe symbol (two crossed lines)
-        g.moveTo(m + 4, m + 8).lineTo(m + 10, m + 16).stroke({ width: 1.5, color: 0xAAAAAA });
-        g.moveTo(m + 10, m + 8).lineTo(m + 4, m + 16).stroke({ width: 1.5, color: 0xAAAAAA });
+        shadow(m, m + 4, s, s - 4);
+        // Green canvas roof covering top half
+        g.rect(m, m, s, s * 0.45).fill(0x4A7A28);
+        g.rect(m, m, s, 2).fill(0x5C9030);
+        // Open wooden structure
+        g.rect(m, m + s * 0.4, s, s * 0.6).fill(0x5C3A1E);
+        // Interior darker
+        g.rect(m + 3, m + s * 0.5, s - 6, s * 0.35).fill(0x3A2510);
+        // 3-4 log circles
+        g.circle(S - 7, S - 7, 3.5).fill(0x8B6914);
+        g.circle(S - 7, S - 13, 3.5).fill(0x7A5C12);
+        g.circle(S - 13, S - 7, 3.5).fill(0x9A7824);
+        g.circle(S - 13, S - 13, 3).fill(0x8B6914);
+        // Axe (crossed lines)
+        g.moveTo(m + 5, m + 10).lineTo(m + 12, m + 18).stroke({ width: 2, color: 0xBBBBBB });
+        g.moveTo(m + 9, m + 9).lineTo(m + 14, m + 12).stroke({ width: 2.5, color: 0x999999 });
+        // Outline
+        g.rect(m, m, s, s).stroke({ width: 1, color: 0x3A2008 });
     } else if (buildingId === 'gathering_post') {
-        // Green lean-to tent
-        g.moveTo(S / 2, m + 2).lineTo(m, S - m - 4).lineTo(S - m, S - m - 4).closePath().fill(0x6B8E23);
+        shadow(m, m, s, s);
+        // Green lean-to tent filling most of tile
+        g.moveTo(S / 2, m).lineTo(m, S - m - 2).lineTo(S - m, S - m - 2).closePath().fill(0x6B8E23);
+        g.moveTo(S / 2, m).lineTo(S / 2 + 3, m + 8).lineTo(S / 2 - 3, m + 8).closePath().fill({ color: 0x8BB840, alpha: 0.5 });
         // Tent pole
-        g.moveTo(S / 2, m + 2).lineTo(S / 2, S - m - 4).stroke({ width: 1, color: 0x5C3A1E });
-        // Basket arc
-        g.arc(S / 2, S - m, 5, Math.PI, 0).fill(0xD2B48C);
+        g.moveTo(S / 2, m).lineTo(S / 2, S - m - 2).stroke({ width: 1.5, color: 0x5C3A1E });
+        // Basket
+        g.arc(S / 2, S - m, 6, Math.PI, 0).fill(0xD2B48C);
+        g.arc(S / 2, S - m, 4, Math.PI, 0).fill(0xC4A67A);
+        g.rect(m, m, s, s).stroke({ width: 1, color: 0x4A6818 });
     } else if (buildingId === 'farm') {
-        // Tan base
-        g.rect(m, m, s, s).fill(0xDAA520);
-        // Crop rows (3x3 grid of green dots)
-        for (let row = 0; row < 3; row++) {
-            for (let col = 0; col < 3; col++) {
-                const cx = m + 6 + col * 8;
-                const cy = m + 6 + row * 8;
-                g.circle(cx, cy, 2).fill(0x228B22);
+        shadow(m, m, s, s);
+        // Golden wheat field base
+        g.rect(m, m, s, s).fill(0xD4A017);
+        // Alternating rows of golden-yellow crop lines
+        for (let row = 0; row < s; row += 3) {
+            const rowColor = row % 6 === 0 ? 0xE8B830 : 0xC09010;
+            g.rect(m, m + row, s, 2).fill(rowColor);
+            // Wheat grain dots along rows
+            if (row % 6 === 0) {
+                for (let col = 0; col < s; col += 5) {
+                    g.circle(m + col + 2, m + row + 1, 1).fill(0xF0D060);
+                }
             }
         }
-        // Fence edges
-        g.rect(m, m, s, 1).fill(0x8B6914);
-        g.rect(m, S - m - 1, s, 1).fill(0x8B6914);
-        g.rect(m, m, 1, s).fill(0x8B6914);
-        g.rect(S - m - 1, m, 1, s).fill(0x8B6914);
+        // Green border (fence)
+        g.rect(m, m, s, s).stroke({ width: 2, color: 0x5A8828 });
     } else if (buildingId === 'quarry') {
-        // Gray rocky terrain
-        g.rect(m, m, s, s).fill(0x696969);
-        // Rock pile
-        g.circle(S / 2 + 4, S - 10, 4).fill(0x888888);
-        g.circle(S / 2 - 3, S - 8, 3).fill(0x777777);
-        g.circle(S / 2, S - 14, 3).fill(0x999999);
+        shadow(m, m, s, s);
+        g.rect(m, m, s, s).fill(0x7A6A5A);
+        // Large rock pile
+        g.roundRect(m + 3, m + 3, s * 0.5, s * 0.4, 4).fill(0x999999);
+        g.roundRect(m + s * 0.3, m + s * 0.35, s * 0.55, s * 0.45, 4).fill(0x888888);
+        g.roundRect(m + 2, m + s * 0.5, s * 0.4, s * 0.35, 3).fill(0xAAAAAA);
         // Pick-axe
-        g.moveTo(m + 4, m + 6).lineTo(m + 14, m + 16).stroke({ width: 1.5, color: 0x8B6914 });
-        g.moveTo(m + 10, m + 8).lineTo(m + 16, m + 8).stroke({ width: 2, color: 0xAAAAAA });
+        g.moveTo(S - 8, m + 4).lineTo(S - 16, m + 16).stroke({ width: 2, color: 0x8B6914 });
+        g.moveTo(S - 12, m + 6).lineTo(S - 6, m + 6).stroke({ width: 2.5, color: 0xBBBBBB });
+        g.rect(m, m, s, s).stroke({ width: 1, color: 0x5A4A3A });
     } else if (buildingId === 'storage') {
-        // Larger brown building
-        g.rect(m, m + 4, s, s - 4).fill(0xCD853F);
+        shadow(m, m + 3, s, s - 3);
+        // Large brown building
+        g.rect(m, m + 5, s, s - 5).fill(0xCD853F);
         // Roof
-        g.rect(m, m, s, 6).fill(0x8B5A2B);
-        // Barrel shape (circles)
-        g.circle(S / 2 - 5, S / 2 + 4, 4).fill(0x8B6914);
-        g.circle(S / 2 + 5, S / 2 + 4, 4).fill(0x8B6914);
+        g.rect(m - 1, m, s + 2, 7).fill(0x8B5A2B);
+        // Two barrels
+        g.roundRect(S / 2 - 10, S / 2 + 1, 8, 10, 3).fill(0x8B6914);
+        g.roundRect(S / 2 + 2, S / 2 + 1, 8, 10, 3).fill(0x7A5C12);
         // Barrel bands
-        g.moveTo(S / 2 - 9, S / 2 + 4).lineTo(S / 2 - 1, S / 2 + 4).stroke({ width: 0.5, color: 0x555555 });
-        g.moveTo(S / 2 + 1, S / 2 + 4).lineTo(S / 2 + 9, S / 2 + 4).stroke({ width: 0.5, color: 0x555555 });
+        g.moveTo(S / 2 - 10, S / 2 + 5).lineTo(S / 2 - 2, S / 2 + 5).stroke({ width: 1, color: 0x444444 });
+        g.moveTo(S / 2 + 2, S / 2 + 5).lineTo(S / 2 + 10, S / 2 + 5).stroke({ width: 1, color: 0x444444 });
+        g.rect(m, m, s, s).stroke({ width: 1, color: 0x6A4020 });
     } else if (buildingId === 'hunter_hut') {
-        // Small green-toned wooden hut
+        shadow(m, m + 6, s, s - 6);
+        // Green-toned wooden hut
         g.rect(m, m + 8, s, s - 8).fill(0x556B2F);
+        // Plank lines
+        g.moveTo(m + 2, m + 14).lineTo(S - m - 2, m + 14).stroke({ width: 0.5, color: 0x3B4A1F });
+        g.moveTo(m + 2, m + 20).lineTo(S - m - 2, m + 20).stroke({ width: 0.5, color: 0x3B4A1F });
         // Roof
-        g.moveTo(S / 2, m).lineTo(m, m + 10).lineTo(S - m, m + 10).closePath().fill(0x3B4A1F);
-        // Animal hide hanging (arc)
-        g.arc(S - 8, S / 2 + 4, 4, -Math.PI / 2, Math.PI / 2).fill(0xD2B48C);
+        g.moveTo(S / 2, m).lineTo(m - 1, m + 10).lineTo(S - m + 1, m + 10).closePath().fill(0x3B4A1F);
+        // Animal hide hanging
+        g.arc(S - 6, S / 2 + 4, 5, -Math.PI / 2, Math.PI / 2).fill(0xD2B48C);
+        g.arc(S - 6, S / 2 + 4, 3, -Math.PI / 2, Math.PI / 2).fill(0xC4A67A);
+        g.rect(m, m + 8, s, s - 8).stroke({ width: 1, color: 0x3A4A1A });
     } else if (buildingId === 'blacksmith') {
-        // Dark gray building
-        g.rect(m, m + 4, s, s - 4).fill(0x2F4F4F);
-        g.rect(m, m, s, 6).fill(0x1C3333);
-        // Orange forge glow
-        g.circle(S / 2, S / 2 + 2, 4).fill({ color: 0xFF6600, alpha: 0.8 });
-        g.circle(S / 2, S / 2 + 2, 6).fill({ color: 0xFF4400, alpha: 0.3 });
-        // Anvil (small trapezoid)
-        g.moveTo(S / 2 - 5, S - 8).lineTo(S / 2 + 5, S - 8)
-            .lineTo(S / 2 + 3, S - 12).lineTo(S / 2 - 3, S - 12)
+        shadow(m, m + 3, s, s - 3);
+        // Dark teal building
+        g.rect(m, m + 5, s, s - 5).fill(0x2F4F4F);
+        g.rect(m - 1, m, s + 2, 7).fill(0x1C3333);
+        // Orange forge glow (larger)
+        g.circle(S / 2, S / 2 + 3, 7).fill({ color: 0xFF4400, alpha: 0.25 });
+        g.circle(S / 2, S / 2 + 3, 5).fill({ color: 0xFF6600, alpha: 0.6 });
+        g.circle(S / 2, S / 2 + 3, 3).fill({ color: 0xFFAA00, alpha: 0.8 });
+        // Anvil
+        g.moveTo(S / 2 - 6, S - 6).lineTo(S / 2 + 6, S - 6)
+            .lineTo(S / 2 + 4, S - 11).lineTo(S / 2 - 4, S - 11)
             .closePath().fill(0x444444);
+        g.rect(S / 2 - 3, S - 11, 6, 1).fill({ color: 0xCCCCCC, alpha: 0.3 });
+        g.rect(m, m, s, s).stroke({ width: 1, color: 0x1A3030 });
     } else if (buildingId === 'mine') {
+        shadow(m, m, s, s);
+        g.rect(m, m, s, s).fill(0x7A6A5A);
         // Dark entrance arch
-        g.rect(m, m, s, s).fill(0x696969);
-        g.arc(S / 2, m + 14, 8, Math.PI, 0).fill(0x222222);
-        g.rect(S / 2 - 8, m + 14, 16, 12).fill(0x222222);
+        g.arc(S / 2, m + 12, 10, Math.PI, 0).fill(0x1A1A1A);
+        g.rect(S / 2 - 10, m + 12, 20, s - 12).fill(0x1A1A1A);
         // Wooden support beams
-        g.moveTo(m + 4, m + 6).lineTo(m + 4, S - m).stroke({ width: 2, color: 0x8B6914 });
-        g.moveTo(S - m - 4, m + 6).lineTo(S - m - 4, S - m).stroke({ width: 2, color: 0x8B6914 });
-        g.moveTo(m + 3, m + 6).lineTo(S - m - 3, m + 6).stroke({ width: 2, color: 0x8B6914 });
+        g.moveTo(m + 3, m + 4).lineTo(m + 3, S - m).stroke({ width: 2.5, color: 0x8B6914 });
+        g.moveTo(S - m - 3, m + 4).lineTo(S - m - 3, S - m).stroke({ width: 2.5, color: 0x8B6914 });
+        g.moveTo(m + 2, m + 4).lineTo(S - m - 2, m + 4).stroke({ width: 2.5, color: 0x8B6914 });
         // Ore cart
-        g.rect(S - 12, S - 8, 8, 4).fill(0x8B6914);
-        g.circle(S - 10, S - 3, 2).fill(0x555555);
-        g.circle(S - 6, S - 3, 2).fill(0x555555);
+        g.roundRect(S - 13, S - 9, 10, 5, 1).fill(0x8B6914);
+        g.circle(S - 11, S - 3, 2.5).fill(0x555555);
+        g.circle(S - 5, S - 3, 2.5).fill(0x555555);
+        g.rect(m, m, s, s).stroke({ width: 1, color: 0x4A3A2A });
     } else if (buildingId === 'archery_range') {
+        shadow(m, m, s, s);
         // Ground
-        g.rect(m, m, s, s).fill(0x6B8E23);
-        // Target (concentric circles)
-        g.circle(S / 2, S / 2, 8).fill(0xFFFFFF);
-        g.circle(S / 2, S / 2, 6).fill(0xCC0000);
-        g.circle(S / 2, S / 2, 3).fill(0xFFFFFF);
-        g.circle(S / 2, S / 2, 1).fill(0xCC0000);
-        // Posts with strings
-        g.moveTo(m + 4, m + 4).lineTo(m + 4, S - m - 4).stroke({ width: 1, color: 0x8B6914 });
-        g.moveTo(m + 4, S / 2).lineTo(S / 2 - 9, S / 2).stroke({ width: 0.5, color: 0xCCCCCC });
+        g.rect(m, m, s, s).fill(0x5A7A1E);
+        // Target (larger concentric circles)
+        g.circle(S / 2 + 4, S / 2, 10).fill(0xFFFFFF);
+        g.circle(S / 2 + 4, S / 2, 8).fill(0xCC0000);
+        g.circle(S / 2 + 4, S / 2, 5).fill(0xFFFFFF);
+        g.circle(S / 2 + 4, S / 2, 3).fill(0xCC0000);
+        g.circle(S / 2 + 4, S / 2, 1).fill(0xFFD700);
+        // Wooden posts
+        g.moveTo(m + 3, m + 3).lineTo(m + 3, S - m - 3).stroke({ width: 2, color: 0x8B6914 });
+        g.moveTo(m + 3, S / 2).lineTo(S / 2 - 7, S / 2).stroke({ width: 1, color: 0xCCCCCC });
+        // Arrow stuck in target
+        g.moveTo(m + 8, S / 2 - 2).lineTo(S / 2 + 3, S / 2).stroke({ width: 1, color: 0x8B6914 });
+        g.rect(m, m, s, s).stroke({ width: 1, color: 0x3A5A10 });
     } else if (buildingId === 'wall') {
-        // Stone brick wall - base
-        g.rect(m, m, s, s).fill(0xA0A0A0);
-        // Horizontal brick lines
+        // Stone brick wall with individual blocks
+        g.rect(m, m, s, s).fill(0xA8A8A8);
+        // Brick pattern: alternating light/dark gray
         for (let row = 0; row < s; row += 4) {
-            const brickColor = row % 8 === 0 ? 0x909090 : 0xB0B0B0;
-            g.rect(m, m + row, s, 4).fill(brickColor);
-            // Vertical mortar lines offset by row
-            const offset = row % 8 === 0 ? 0 : s / 2;
-            g.moveTo(m + offset, m + row).lineTo(m + offset, m + row + 4)
-                .stroke({ width: 0.5, color: 0x808080 });
+            const isEven = (row / 4) % 2 === 0;
+            for (let col = 0; col < s; col += (isEven ? 8 : 8)) {
+                const brickX = m + col + (isEven ? 0 : 4);
+                if (brickX >= S - m) continue;
+                const brickW = Math.min(8, S - m - brickX);
+                const brickColor = (row + col) % 16 < 8 ? 0xB8B8B8 : 0x989898;
+                g.rect(brickX, m + row, brickW, 4).fill(brickColor);
+            }
+            // Mortar lines
+            g.moveTo(m, m + row).lineTo(S - m, m + row).stroke({ width: 0.5, color: 0x787878 });
         }
+        // Top highlight
+        g.rect(m, m, s, 1).fill({ color: 0xFFFFFF, alpha: 0.15 });
+        g.rect(m, m, s, s).stroke({ width: 1, color: 0x707070 });
     } else if (buildingId === 'watchtower') {
-        // Narrow tower base
-        g.rect(S / 2 - 6, m + 6, 12, s - 6).fill(0x708090);
+        shadow(S / 2 - 8, m + 4, 16, s - 4);
+        // Stone base (wider)
+        g.rect(m + 2, S / 2, s - 4, S / 2 - m).fill(0x808890);
+        // Tall wooden tower structure
+        g.rect(S / 2 - 7, m + 4, 14, S / 2 - 2).fill(0x8B6914);
+        // Plank lines
+        g.moveTo(S / 2 - 6, m + 10).lineTo(S / 2 + 6, m + 10).stroke({ width: 0.5, color: 0x6A4A0A });
+        g.moveTo(S / 2 - 6, m + 16).lineTo(S / 2 + 6, m + 16).stroke({ width: 0.5, color: 0x6A4A0A });
         // Platform at top (wider)
-        g.rect(m + 2, m, s - 4, 8).fill(0x607080);
-        // Flag at top
-        g.moveTo(S - m - 4, m).lineTo(S - m - 4, m - 2).stroke({ width: 1, color: 0x8B6914 });
-        g.moveTo(S - m - 4, m).lineTo(S - m + 2, m + 3).lineTo(S - m - 4, m + 5).closePath().fill(0xCC0000);
+        g.rect(m, m, s, 6).fill(0x6A5A48);
+        // Red flag (triangle) at top
+        g.moveTo(S - m - 3, m - 1).lineTo(S - m - 3, m - 6).stroke({ width: 1.5, color: 0x8B6914 });
+        g.moveTo(S - m - 3, m - 6).lineTo(S - m + 4, m - 3).lineTo(S - m - 3, m).closePath().fill(0xCC0000);
+        g.rect(m, m, s, s).stroke({ width: 1, color: 0x505860 });
     } else if (buildingId === 'barracks') {
-        // Red-brown military building
-        g.rect(m, m + 4, s, s - 4).fill(0x800000);
-        g.rect(m, m, s, 6).fill(0x600000);
-        // Shield symbol
-        g.moveTo(S / 2, m + 10).lineTo(S / 2 - 5, m + 14).lineTo(S / 2, m + 20)
-            .lineTo(S / 2 + 5, m + 14).closePath().fill(0xFFD700);
-        // Two small windows
-        g.rect(m + 4, S / 2 + 2, 4, 4).fill(0x333333);
-        g.rect(S - m - 8, S / 2 + 2, 4, 4).fill(0x333333);
+        shadow(m, m + 3, s, s - 3);
+        // Military red-brown building
+        g.rect(m, m + 5, s, s - 5).fill(0x8B1A1A);
+        g.rect(m - 1, m, s + 2, 7).fill(0x6A0000);
+        // Shield symbol (circle with cross)
+        g.circle(S / 2, S / 2 + 4, 7).fill(0xFFD700);
+        g.circle(S / 2, S / 2 + 4, 5.5).fill(0xDDB200);
+        g.moveTo(S / 2 - 5, S / 2 + 4).lineTo(S / 2 + 5, S / 2 + 4).stroke({ width: 1.5, color: 0x8B6914 });
+        g.moveTo(S / 2, S / 2 - 1).lineTo(S / 2, S / 2 + 9).stroke({ width: 1.5, color: 0x8B6914 });
+        // Strong outline
+        g.rect(m, m, s, s).stroke({ width: 1.5, color: 0x4A0000 });
     } else if (buildingId === 'market') {
-        // Counter base
-        g.rect(m, S / 2, s, S / 2 - m).fill(0xCD853F);
-        // Striped awning (yellow/red arcs)
+        shadow(m, m, s, s);
+        // Wooden counter base
+        g.rect(m, S / 2 - 2, s, S / 2 - m + 2).fill(0xBB8844);
+        // Counter top
+        g.rect(m, S / 2 - 3, s, 4).fill(0x8B6914);
+        // Colorful striped awning — red and yellow
         const awningW = s / 4;
         for (let i = 0; i < 4; i++) {
-            const aColor = i % 2 === 0 ? 0xFFD700 : 0xCC3333;
-            g.rect(m + i * awningW, m, awningW, S / 2 - m).fill(aColor);
+            const aColor = i % 2 === 0 ? 0xEE3333 : 0xFFDD00;
+            g.rect(m + i * awningW, m, awningW, S / 2 - m - 2).fill(aColor);
         }
-        // Front counter
-        g.rect(m, S / 2 - 2, s, 3).fill(0x8B6914);
+        // Awning bottom edge shadow
+        g.rect(m, S / 2 - 4, s, 2).fill({ color: 0x000000, alpha: 0.15 });
+        // Goods on counter (small colored rects)
+        g.rect(m + 4, S / 2, 5, 4).fill(0xDD8833);
+        g.rect(m + 12, S / 2, 4, 3).fill(0x66AA33);
+        g.rect(S - m - 10, S / 2, 5, 4).fill(0xCC6644);
+        g.rect(m, m, s, s).stroke({ width: 1, color: 0x6A4420 });
     } else if (buildingId === 'defense_tower') {
-        // Thick dark tower
-        g.rect(m, m + 4, s, s - 4).fill(0x505050);
-        // Crenellations at top (zigzag)
-        for (let i = 0; i < s; i += 6) {
-            g.rect(m + i, m, 3, 6).fill(0x404040);
+        shadow(m, m + 3, s, s - 3);
+        // Thick dark stone tower
+        g.rect(m, m + 5, s, s - 5).fill(0x606060);
+        // Crenellations at top
+        for (let i = 0; i < s; i += 5) {
+            g.rect(m + i, m, 3, 7).fill(0x505050);
         }
-        // Dark window
-        g.rect(S / 2 - 2, S / 2, 4, 5).fill(0x222222);
+        // Stone texture
+        g.rect(m + 2, m + 12, s - 4, 2).fill(0x555555);
+        g.rect(m + 2, m + 20, s - 4, 2).fill(0x555555);
+        // Arrow slit window
+        g.rect(S / 2 - 1, S / 2, 2, 6).fill(0x1A1A1A);
+        g.rect(m, m, s, s).stroke({ width: 1.5, color: 0x3A3A3A });
     } else if (buildingId === 'gate') {
-        // Stone base
-        g.rect(m, m, s, s).fill(0xA0A0A0);
+        shadow(m, m, s, s);
+        // Stone base with brick pattern
+        g.rect(m, m, s, s).fill(0xA8A8A8);
+        for (let row = 0; row < 6; row++) {
+            g.rect(m, m + row * 4, s, 2).fill(row % 2 === 0 ? 0xB0B0B0 : 0x989898);
+        }
         // Arch shape
-        g.arc(S / 2, m + 14, 8, Math.PI, 0).fill(0x888888);
+        g.arc(S / 2, m + 12, 9, Math.PI, 0).fill(0x777777);
         // Wooden door
-        g.rect(S / 2 - 6, m + 14, 12, s - 14).fill(0x8B6914);
-        // Metal studs
-        g.circle(S / 2 - 3, S / 2 + 2, 1.5).fill(0x555555);
-        g.circle(S / 2 + 3, S / 2 + 2, 1.5).fill(0x555555);
-        g.circle(S / 2 - 3, S / 2 + 8, 1.5).fill(0x555555);
-        g.circle(S / 2 + 3, S / 2 + 8, 1.5).fill(0x555555);
+        g.rect(S / 2 - 7, m + 12, 14, s - 12).fill(0x8B6914);
+        g.moveTo(S / 2, m + 12).lineTo(S / 2, S - m).stroke({ width: 1, color: 0x6A4A0A });
+        // Metal studs (larger)
+        g.circle(S / 2 - 4, S / 2 + 2, 2).fill(0x555555);
+        g.circle(S / 2 + 4, S / 2 + 2, 2).fill(0x555555);
+        g.circle(S / 2 - 4, S / 2 + 8, 2).fill(0x555555);
+        g.circle(S / 2 + 4, S / 2 + 8, 2).fill(0x555555);
+        g.rect(m, m, s, s).stroke({ width: 1, color: 0x707070 });
     } else if (buildingId === 'stable') {
-        // Wide building
-        g.rect(m, m + 6, s, s - 6).fill(0xD2691E);
-        g.rect(m, m, s, 8).fill(0xA0522D);
-        // Large door
-        g.rect(S / 2 - 6, S / 2, 12, S / 2 - m).fill(0x5C3A1E);
-        // Hay bale (yellow circle)
-        g.circle(m + 6, S - 8, 4).fill(0xDAA520);
+        shadow(m, m + 4, s, s - 4);
+        // Wide building with warm brown
+        g.rect(m, m + 7, s, s - 7).fill(0xCC6622);
+        // Roof
+        g.rect(m - 1, m, s + 2, 9).fill(0xA0522D);
+        // Large open door
+        g.rect(S / 2 - 7, S / 2 - 2, 14, S / 2 - m + 2).fill(0x4A2A10);
+        // Hay bale
+        g.circle(m + 7, S - 7, 5).fill(0xDAA520);
+        g.circle(m + 7, S - 7, 3).fill(0xE8C040);
+        // Horseshoe hint
+        g.arc(S - 8, S / 2 + 4, 4, Math.PI * 0.2, Math.PI * 0.8).stroke({ width: 1.5, color: 0x888888 });
+        g.rect(m, m, s, s).stroke({ width: 1, color: 0x6A3A10 });
     } else if (buildingId === 'citadel') {
-        // Large imposing structure
-        g.rect(m, m + 4, s, s - 4).fill(0x1C1C1C);
-        // Corner towers
-        g.rect(m, m, 6, 8).fill(0x333333);
-        g.rect(S - m - 6, m, 6, 8).fill(0x333333);
-        g.rect(m, S - m - 6, 6, 6).fill(0x333333);
-        g.rect(S - m - 6, S - m - 6, 6, 6).fill(0x333333);
-        // Flag at top center
-        g.moveTo(S / 2, m).lineTo(S / 2, m - 3).stroke({ width: 1, color: 0x8B6914 });
-        g.moveTo(S / 2, m - 3).lineTo(S / 2 + 5, m).lineTo(S / 2, m + 3).closePath().fill(0xFFD700);
-        // Thick walls visual
-        g.rect(m + 6, m + 4, s - 12, 2).fill(0x444444);
+        shadow(m, m + 3, s, s - 3);
+        // Large imposing dark structure
+        g.rect(m, m + 5, s, s - 5).fill(0x2A2A2A);
+        // Thick walls
+        g.rect(m, m + 5, s, 3).fill(0x444444);
+        // Corner towers (larger)
+        g.rect(m, m, 8, 10).fill(0x3A3A3A);
+        g.rect(S - m - 8, m, 8, 10).fill(0x3A3A3A);
+        g.rect(m, S - m - 7, 8, 7).fill(0x3A3A3A);
+        g.rect(S - m - 8, S - m - 7, 8, 7).fill(0x3A3A3A);
+        // Gold flag at top center
+        g.moveTo(S / 2, m - 1).lineTo(S / 2, m - 7).stroke({ width: 1.5, color: 0x8B6914 });
+        g.moveTo(S / 2, m - 7).lineTo(S / 2 + 6, m - 4).lineTo(S / 2, m - 1).closePath().fill(0xFFD700);
+        // Center emblem
+        g.circle(S / 2, S / 2 + 4, 4).fill(0xFFD700);
+        g.circle(S / 2, S / 2 + 4, 2.5).fill(0xDDB200);
+        g.rect(m, m, s, s).stroke({ width: 2, color: 0x1A1A1A });
     } else if (buildingId === 'catapult') {
+        shadow(m, m, s, s);
         // Ground
-        g.rect(m, m, s, s).fill(0x4a8c2a);
-        // Wooden V-frame
-        g.moveTo(S / 2, S - m - 4).lineTo(S / 2 - 8, S - m).stroke({ width: 2, color: 0x8B6914 });
-        g.moveTo(S / 2, S - m - 4).lineTo(S / 2 + 8, S - m).stroke({ width: 2, color: 0x8B6914 });
+        g.rect(m, m, s, s).fill(0x5A8C2A);
+        // Wooden base frame
+        g.rect(S / 2 - 10, S - m - 4, 20, 4).fill(0x8B6914);
+        // Wheels
+        g.circle(S / 2 - 7, S - m - 1, 3).fill(0x555555);
+        g.circle(S / 2 + 7, S - m - 1, 3).fill(0x555555);
+        // V-frame supports
+        g.moveTo(S / 2, S - m - 6).lineTo(S / 2 - 9, S - m - 2).stroke({ width: 2.5, color: 0x8B6914 });
+        g.moveTo(S / 2, S - m - 6).lineTo(S / 2 + 9, S - m - 2).stroke({ width: 2.5, color: 0x8B6914 });
         // Throwing arm (diagonal)
-        g.moveTo(S / 2, S - m - 4).lineTo(S / 2 - 6, m + 4).stroke({ width: 2, color: 0x8B6914 });
+        g.moveTo(S / 2 + 2, S - m - 6).lineTo(S / 2 - 8, m + 3).stroke({ width: 2.5, color: 0x8B6914 });
         // Boulder
-        g.circle(S / 2 - 6, m + 4, 4).fill(0x888888);
-        // Base cross-bar
-        g.moveTo(S / 2 - 10, S - m).lineTo(S / 2 + 10, S - m).stroke({ width: 2, color: 0x8B6914 });
+        g.circle(S / 2 - 8, m + 3, 5).fill(0x888888);
+        g.circle(S / 2 - 8, m + 3, 3).fill(0x999999);
+        g.rect(m, m, s, s).stroke({ width: 1, color: 0x3A5A10 });
     } else {
         // Fallback colored rectangle
         const color = BUILDING_COLORS[buildingId] || 0xFFFFFF;
+        shadow(m, m, s, s);
         g.rect(m, m, s, s).fill(color);
+        g.rect(m, m, s, s).stroke({ width: 1, color: 0x333333 });
     }
 
     return g;
@@ -586,17 +688,27 @@ function updateWallConnections(gameState, tileX, tileY) {
             wx = T * 0.2; wy = T * 0.2; ww = T * 0.6; wh = T * 0.6;
         }
 
-        // Stone brick pattern
-        wall.sprite.rect(wx, wy, ww, wh).fill(0xA0A0A0);
+        // Shadow
+        wall.sprite.rect(wx + 2, wy + 2, ww, wh).fill({ color: 0x000000, alpha: 0.2 });
+        // Stone brick pattern with alternating light/dark
+        wall.sprite.rect(wx, wy, ww, wh).fill(0xA8A8A8);
         for (let row = 0; row < wh; row += 4) {
-            const brickColor = row % 8 === 0 ? 0x909090 : 0xB0B0B0;
-            wall.sprite.rect(wx, wy + row, ww, Math.min(4, wh - row)).fill(brickColor);
-            const offset = row % 8 === 0 ? 0 : ww / 2;
-            if (offset > 0 && offset < ww) {
-                wall.sprite.moveTo(wx + offset, wy + row).lineTo(wx + offset, wy + row + Math.min(4, wh - row))
-                    .stroke({ width: 0.5, color: 0x808080 });
+            const isEven = (row / 4) % 2 === 0;
+            for (let col = 0; col < ww; col += 8) {
+                const brickX = wx + col + (isEven ? 0 : 4);
+                if (brickX >= wx + ww) continue;
+                const brickW = Math.min(8, wx + ww - brickX);
+                const brickColor = (row + col) % 16 < 8 ? 0xB8B8B8 : 0x989898;
+                wall.sprite.rect(brickX, wy + row, brickW, Math.min(4, wh - row)).fill(brickColor);
             }
+            // Horizontal mortar line
+            wall.sprite.moveTo(wx, wy + row).lineTo(wx + ww, wy + row)
+                .stroke({ width: 0.5, color: 0x787878 });
         }
+        // Top highlight
+        wall.sprite.rect(wx, wy, ww, 1).fill({ color: 0xFFFFFF, alpha: 0.15 });
+        // Outline
+        wall.sprite.rect(wx, wy, ww, wh).stroke({ width: 1, color: 0x707070 });
     }
 }
 

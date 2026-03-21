@@ -187,7 +187,7 @@ async function init() {
     await app.init({
         width: window.innerWidth,
         height: window.innerHeight,
-        backgroundColor: 0x1a1a2e,
+        backgroundColor: 0x2d5a1b,
         resizeTo: window,
         antialias: false,
     });

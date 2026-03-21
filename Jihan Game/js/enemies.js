@@ -24,70 +24,110 @@ function createEnemySprite(enemyType) {
     const g = new PIXI.Graphics();
 
     if (enemyType === ENEMY_TYPES.BANDIT) {
-        // Hooded head (circle + triangle hood)
-        g.circle(0, -4, 3).fill(0xDEB887);
-        g.moveTo(0, -8).lineTo(-4, -3).lineTo(4, -3).closePath().fill(0x444444);
-        // Scruffy body
-        g.rect(-2, -1, 4, 6).fill(0x555555);
-        // Dagger (short line)
-        g.moveTo(3, -1).lineTo(6, 2).stroke({ width: 1.5, color: 0xAAAAAA });
+        // Dark hooded figure with desaturated/dirty colors
+        // Shadow
+        g.roundRect(-4, -2, 8, 10, 2).fill({ color: 0x000000, alpha: 0.3 });
+        // Dirty dark body
+        g.roundRect(-3, -1, 6, 8, 2).fill(0x4A4A3A);
+        g.rect(-2, 2, 4, 2).fill(0x3A3A2A); // belt
+        // Lighter face circle
+        g.circle(0, -4, 3.5).fill(0xC8A878);
+        // Hood (dark triangle over head)
+        g.moveTo(0, -9).lineTo(-5, -2).lineTo(5, -2).closePath().fill(0x333328);
+        // Dagger
+        g.moveTo(4, -1).lineTo(8, 3).stroke({ width: 2, color: 0x999999 });
+        g.moveTo(8, 3).lineTo(9, 2).stroke({ width: 1, color: 0xBBBBBB }); // tip
         // Legs
-        g.moveTo(-1, 5).lineTo(-2, 8).stroke({ width: 1, color: 0x444444 });
-        g.moveTo(1, 5).lineTo(2, 8).stroke({ width: 1, color: 0x444444 });
+        g.moveTo(-1, 7).lineTo(-2, 10).stroke({ width: 1.5, color: 0x3A3A2A });
+        g.moveTo(1, 7).lineTo(2, 10).stroke({ width: 1.5, color: 0x3A3A2A });
     } else if (enemyType === ENEMY_TYPES.BANDIT_ARCHER) {
-        // Hooded head
-        g.circle(0, -4, 3).fill(0xDEB887);
-        g.moveTo(0, -8).lineTo(-4, -3).lineTo(4, -3).closePath().fill(0x553333);
-        // Body
-        g.rect(-2, -1, 4, 6).fill(0x664444);
-        // Bow
-        g.arc(4, 0, 5, -Math.PI / 2, Math.PI / 2, false)
-            .stroke({ width: 1.5, color: 0x8B4513 });
-        g.moveTo(4, -5).lineTo(4, 5).stroke({ width: 0.5, color: 0xCCCCCC });
+        // Shadow
+        g.roundRect(-4, -2, 8, 10, 2).fill({ color: 0x000000, alpha: 0.3 });
+        // Dark red-brown body
+        g.roundRect(-3, -1, 6, 8, 2).fill(0x5A3333);
+        // Face
+        g.circle(0, -4, 3.5).fill(0xC8A878);
+        // Dark hood
+        g.moveTo(0, -9).lineTo(-5, -2).lineTo(5, -2).closePath().fill(0x442222);
+        // Bow (larger)
+        g.arc(5, 0, 6, -Math.PI / 2, Math.PI / 2, false)
+            .stroke({ width: 2, color: 0x6B3510 });
+        g.moveTo(5, -6).lineTo(5, 6).stroke({ width: 0.7, color: 0xBBBBBB });
         // Legs
-        g.moveTo(-1, 5).lineTo(-2, 8).stroke({ width: 1, color: 0x553333 });
-        g.moveTo(1, 5).lineTo(2, 8).stroke({ width: 1, color: 0x553333 });
+        g.moveTo(-1, 7).lineTo(-2, 10).stroke({ width: 1.5, color: 0x442222 });
+        g.moveTo(1, 7).lineTo(2, 10).stroke({ width: 1.5, color: 0x442222 });
     } else if (enemyType === ENEMY_TYPES.SOLDIER) {
-        // Helmet (semi-circle on head)
-        g.circle(0, -4, 3).fill(0xDEB887);
-        g.arc(0, -5, 4, Math.PI, 0).fill(0x666666);
-        // Armored body (square-ish)
-        g.rect(-3, -1, 6, 7).fill(0xCC0000);
-        // Armor plate
-        g.rect(-3, -1, 6, 3).fill(0x888888);
+        // Noticeably larger than bandits — armored
+        // Shadow
+        g.roundRect(-5, -2, 10, 11, 2).fill({ color: 0x000000, alpha: 0.3 });
+        // Steel gray armored body
+        g.roundRect(-4, -1, 8, 9, 2).fill(0x777777);
+        // Red under-tunic visible
+        g.rect(-3, 4, 6, 3).fill(0xBB0000);
+        // Armor plate highlight
+        g.rect(-3, 0, 6, 3).fill(0x8A8A8A);
+        g.rect(-2, 1, 4, 1).fill({ color: 0xFFFFFF, alpha: 0.15 });
+        // Helmet shape on top
+        g.circle(0, -4, 4).fill(0xC8A878); // face
+        g.arc(0, -5, 5, Math.PI, 0).fill(0x666666); // helmet
+        g.rect(-5, -5, 10, 2).fill(0x777777); // helmet brim
         // Sword
-        g.moveTo(4, -1).lineTo(7, 4).stroke({ width: 1.5, color: 0xCCCCCC });
+        g.moveTo(5, -2).lineTo(9, 5).stroke({ width: 2, color: 0xCCCCCC });
+        g.moveTo(9, 5).lineTo(10, 4).stroke({ width: 1, color: 0xEEEEEE });
         // Legs
-        g.moveTo(-1, 6).lineTo(-2, 9).stroke({ width: 1, color: 0x990000 });
-        g.moveTo(1, 6).lineTo(2, 9).stroke({ width: 1, color: 0x990000 });
+        g.moveTo(-2, 8).lineTo(-3, 11).stroke({ width: 1.5, color: 0x880000 });
+        g.moveTo(2, 8).lineTo(3, 11).stroke({ width: 1.5, color: 0x880000 });
     } else if (enemyType === ENEMY_TYPES.ENEMY_CAVALRY) {
-        // Horse body
-        g.ellipse(0, 2, 7, 4).fill(0x4a2a0a);
-        // Horse legs
-        g.moveTo(-4, 6).lineTo(-5, 9).stroke({ width: 1, color: 0x3a1a00 });
-        g.moveTo(4, 6).lineTo(5, 9).stroke({ width: 1, color: 0x3a1a00 });
+        // Large mounted figure — intimidating
+        // Horse shadow
+        g.ellipse(0, 4, 9, 6).fill({ color: 0x000000, alpha: 0.2 });
+        // Dark horse body (wider oval)
+        g.ellipse(0, 2, 8, 5).fill(0x3A1A08);
+        // Horse head
+        g.ellipse(9, -1, 3.5, 2.5).fill(0x3A1A08);
+        // Horse legs (4)
+        g.moveTo(-5, 7).lineTo(-6, 11).stroke({ width: 1.5, color: 0x2A0A00 });
+        g.moveTo(-2, 7).lineTo(-2, 11).stroke({ width: 1.5, color: 0x2A0A00 });
+        g.moveTo(3, 7).lineTo(3, 11).stroke({ width: 1.5, color: 0x2A0A00 });
+        g.moveTo(6, 7).lineTo(7, 11).stroke({ width: 1.5, color: 0x2A0A00 });
+        // Rider body (red armor)
+        g.roundRect(-2, -5, 4, 7, 1).fill(0xAA0000);
         // Rider head
-        g.circle(0, -5, 2.5).fill(0xDEB887);
-        // Rider body
-        g.rect(-1.5, -3, 3, 5).fill(0xAA0000);
-        // Red pennant/flag
-        g.moveTo(3, -4).lineTo(3, -9).stroke({ width: 1, color: 0x8B6914 });
-        g.moveTo(3, -9).lineTo(8, -7).lineTo(3, -5).closePath().fill(0xFF0000);
+        g.circle(0, -7, 3).fill(0xC8A878);
+        g.arc(0, -8, 3.5, Math.PI, 0).fill(0x555555); // helmet
+        // Red flag/pennant
+        g.moveTo(4, -6).lineTo(4, -12).stroke({ width: 1.5, color: 0x8B6914 });
+        g.moveTo(4, -12).lineTo(10, -10).lineTo(4, -8).closePath().fill(0xFF0000);
     } else if (enemyType === ENEMY_TYPES.SIEGE) {
-        // Large battering ram body
-        g.rect(-8, -4, 16, 8).fill(0x8B6914);
-        // Metal head
-        g.rect(6, -3, 4, 6).fill(0x666666);
-        // Wheels
-        g.circle(-5, 5, 2.5).fill(0x555555);
-        g.circle(5, 5, 2.5).fill(0x555555);
-        // Wooden frame
-        g.moveTo(-6, -4).lineTo(-6, -7).stroke({ width: 1.5, color: 0x8B6914 });
-        g.moveTo(4, -4).lineTo(4, -7).stroke({ width: 1.5, color: 0x8B6914 });
-        g.moveTo(-6, -7).lineTo(4, -7).stroke({ width: 1.5, color: 0x8B6914 });
+        // Very large — nearly tile-sized, mechanical and threatening
+        // Shadow
+        g.rect(-10, -4, 20, 10).fill({ color: 0x000000, alpha: 0.25 });
+        // Main wooden frame body
+        g.roundRect(-9, -5, 18, 10, 2).fill(0x7A5A14);
+        // Darker wooden planks
+        g.rect(-8, -3, 16, 2).fill(0x6A4A0A);
+        g.rect(-8, 1, 16, 2).fill(0x6A4A0A);
+        // Metal reinforced head
+        g.roundRect(7, -4, 5, 8, 1).fill(0x555555);
+        g.rect(7, -3, 5, 2).fill(0x777777); // highlight
+        // Metal spikes
+        g.moveTo(12, -3).lineTo(14, -2).stroke({ width: 2, color: 0x666666 });
+        g.moveTo(12, 1).lineTo(14, 2).stroke({ width: 2, color: 0x666666 });
+        // Wheels (larger)
+        g.circle(-6, 6, 3.5).fill(0x444444);
+        g.circle(-6, 6, 1.5).fill(0x666666);
+        g.circle(4, 6, 3.5).fill(0x444444);
+        g.circle(4, 6, 1.5).fill(0x666666);
+        // Wooden A-frame on top
+        g.moveTo(-7, -5).lineTo(-7, -9).stroke({ width: 2, color: 0x8B6914 });
+        g.moveTo(5, -5).lineTo(5, -9).stroke({ width: 2, color: 0x8B6914 });
+        g.moveTo(-7, -9).lineTo(5, -9).stroke({ width: 2, color: 0x8B6914 });
+        // Hanging chain/rope
+        g.moveTo(-1, -9).lineTo(-1, -5).stroke({ width: 1, color: 0x888888 });
     } else {
-        // Fallback triangle
-        g.moveTo(6, 0).lineTo(-5, -5).lineTo(-5, 5).closePath().fill({ color: enemyType.color });
+        // Fallback triangle (larger)
+        g.moveTo(8, 0).lineTo(-6, -6).lineTo(-6, 6).closePath().fill({ color: enemyType.color });
+        g.moveTo(8, 0).lineTo(-6, -6).lineTo(-6, 6).closePath().stroke({ width: 1, color: 0x000000 });
     }
 
     return g;

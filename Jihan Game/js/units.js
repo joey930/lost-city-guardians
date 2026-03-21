@@ -11,52 +11,78 @@ const MAP_CENTER_Y = Math.floor(CONFIG.MAP_HEIGHT / 2) * CONFIG.TILE_SIZE;
 
 /**
  * Draw a detailed unit sprite based on unit type.
+ * Units are 10-12px for better visibility.
  */
 function drawUnitSprite(unitTypeKey) {
     const g = new PIXI.Graphics();
 
     if (unitTypeKey === 'MILITIA') {
-        // Head
-        g.circle(0, -5, 3).fill(0xDEB887);
-        // Body
-        g.rect(-2, -2, 4, 6).fill(0x800000);
-        // Shield (left)
-        g.circle(-4, 0, 3).fill(0x8B4513);
-        g.circle(-4, 0, 2).fill(0xA0522D);
-        // Sword (right)
-        g.moveTo(4, -2).lineTo(7, 3).stroke({ width: 1.5, color: 0xCCCCCC });
+        // 1px outline shadow
+        g.roundRect(-5, -3, 10, 12, 2).fill({ color: 0x000000, alpha: 0.3 });
+        // Body (filled rounded rect 8x10 in dark red)
+        g.roundRect(-4, -2, 8, 10, 2).fill(0x8B1A1A);
+        // Armor line
+        g.rect(-3, 1, 6, 2).fill(0x6A0A0A);
+        // Head (circle r=4 on top)
+        g.circle(0, -5, 4).fill(0xDEB887);
+        g.circle(0, -5, 4).stroke({ width: 1, color: 0xAA8855 });
+        // Shield circle on left side
+        g.circle(-5, 2, 4).fill(0x8B4513);
+        g.circle(-5, 2, 3).fill(0xA0622D);
+        g.circle(-5, 2, 1).fill(0xBB8844);
+        // Sword line on right
+        g.moveTo(5, -3).lineTo(8, 4).stroke({ width: 2, color: 0xCCCCCC });
+        g.moveTo(5, -3).lineTo(8, 4).stroke({ width: 1, color: 0xEEEEEE });
         // Legs
-        g.moveTo(-1, 4).lineTo(-2, 7).stroke({ width: 1, color: 0x600000 });
-        g.moveTo(1, 4).lineTo(2, 7).stroke({ width: 1, color: 0x600000 });
+        g.moveTo(-2, 8).lineTo(-3, 11).stroke({ width: 1.5, color: 0x600000 });
+        g.moveTo(2, 8).lineTo(3, 11).stroke({ width: 1.5, color: 0x600000 });
     } else if (unitTypeKey === 'ARCHER') {
+        // 1px outline shadow
+        g.roundRect(-5, -3, 10, 12, 2).fill({ color: 0x000000, alpha: 0.3 });
+        // Body in forest green
+        g.roundRect(-4, -2, 8, 10, 2).fill(0x228B22);
+        // Belt
+        g.rect(-3, 3, 6, 2).fill(0x1A6E1A);
         // Head
-        g.circle(0, -5, 3).fill(0xDEB887);
-        // Body
-        g.rect(-2, -2, 4, 6).fill(0x228B22);
-        // Bow (arc on right side)
-        g.arc(4, 0, 5, -Math.PI / 2, Math.PI / 2, false)
-            .stroke({ width: 1.5, color: 0x8B6914 });
-        // Bowstring
-        g.moveTo(4, -5).lineTo(4, 5).stroke({ width: 0.5, color: 0xCCCCCC });
+        g.circle(0, -5, 4).fill(0xDEB887);
+        g.circle(0, -5, 4).stroke({ width: 1, color: 0xAA8855 });
+        // Bow (arc shape with string)
+        g.arc(5, 0, 6, -Math.PI / 2, Math.PI / 2, false)
+            .stroke({ width: 2, color: 0x8B6914 });
+        g.moveTo(5, -6).lineTo(5, 6).stroke({ width: 0.7, color: 0xCCCCCC });
+        // Quiver hint on back
+        g.rect(-6, -3, 2, 8).fill(0x8B4513);
+        g.moveTo(-6, -4).lineTo(-5, -7).stroke({ width: 1, color: 0x8B6914 });
+        g.moveTo(-5, -4).lineTo(-4, -6).stroke({ width: 1, color: 0x8B6914 });
         // Legs
-        g.moveTo(-1, 4).lineTo(-2, 7).stroke({ width: 1, color: 0x1a6e1a });
-        g.moveTo(1, 4).lineTo(2, 7).stroke({ width: 1, color: 0x1a6e1a });
+        g.moveTo(-2, 8).lineTo(-3, 11).stroke({ width: 1.5, color: 0x1A6E1A });
+        g.moveTo(2, 8).lineTo(3, 11).stroke({ width: 1.5, color: 0x1A6E1A });
     } else if (unitTypeKey === 'CAVALRY') {
-        // Horse body (oval)
-        g.ellipse(0, 2, 7, 4).fill(0x8B4513);
-        // Horse legs
-        g.moveTo(-4, 6).lineTo(-5, 9).stroke({ width: 1, color: 0x6B3410 });
-        g.moveTo(4, 6).lineTo(5, 9).stroke({ width: 1, color: 0x6B3410 });
-        // Rider head
-        g.circle(0, -5, 2.5).fill(0xDEB887);
+        // Noticeably bigger than infantry
+        // Horse body (wider oval 14x8)
+        g.ellipse(0, 3, 8, 5).fill({ color: 0x000000, alpha: 0.2 }); // shadow
+        g.ellipse(0, 2, 7, 4.5).fill(0x8B5520);
+        // Horse head
+        g.ellipse(8, -1, 3, 2.5).fill(0x8B5520);
+        // Horse legs (4)
+        g.moveTo(-5, 6).lineTo(-6, 10).stroke({ width: 1.5, color: 0x6B3410 });
+        g.moveTo(-2, 7).lineTo(-2, 10).stroke({ width: 1.5, color: 0x6B3410 });
+        g.moveTo(3, 7).lineTo(3, 10).stroke({ width: 1.5, color: 0x6B3410 });
+        g.moveTo(5, 6).lineTo(6, 10).stroke({ width: 1.5, color: 0x6B3410 });
         // Rider body
-        g.rect(-1.5, -3, 3, 5).fill(0xD2691E);
-        // Lance
-        g.moveTo(3, -4).lineTo(9, -8).stroke({ width: 1.5, color: 0x8B6914 });
+        g.roundRect(-2, -5, 4, 7, 1).fill(0xD2691E);
+        // Rider head
+        g.circle(0, -7, 3).fill(0xDEB887);
+        g.circle(0, -7, 3).stroke({ width: 1, color: 0xAA8855 });
+        // Lance extending forward
+        g.moveTo(4, -6).lineTo(12, -10).stroke({ width: 2, color: 0x8B6914 });
+        // Lance tip
+        g.moveTo(12, -10).lineTo(13, -11).stroke({ width: 1.5, color: 0xCCCCCC });
     } else {
-        // Fallback circle
+        // Fallback circle (bigger)
         const color = UNIT_COLORS[unitTypeKey] || 0xFFFFFF;
-        g.circle(0, 0, 6).fill(color);
+        g.circle(0, 0, 6).fill({ color: 0x000000, alpha: 0.3 });
+        g.circle(0, 0, 5).fill(color);
     }
 
     return g;

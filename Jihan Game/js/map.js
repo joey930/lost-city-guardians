@@ -1,15 +1,15 @@
 import { CONFIG, TILE_TYPES } from './config.js';
 
 const TILE_COLORS = {
-    [TILE_TYPES.GRASS]: 0x4a8c2a,
-    [TILE_TYPES.FOREST]: 0x2d5a1b,
-    [TILE_TYPES.ROCK]: 0x808080,
+    [TILE_TYPES.GRASS]: 0x5CAD3C,
+    [TILE_TYPES.FOREST]: 0x2A6B1A,
+    [TILE_TYPES.ROCK]: 0x9E8E7E,
     [TILE_TYPES.WATER]: 0x2980b9,
     [TILE_TYPES.MOUNTAIN]: 0x5a5a5a,
 };
 
-const FOG_COLOR = 0x000000;
-const FOG_ALPHA = 0.7;
+const FOG_COLOR = 0x1a1a2e;
+const FOG_ALPHA = 0.85;
 
 // Simple seeded random number generator
 function seededRandom(seed) {
@@ -198,100 +198,144 @@ function drawTileGraphic(tileType, tx, ty, size) {
     const rand = seededRandom(tx * 1000 + ty);
 
     if (tileType === TILE_TYPES.GRASS) {
-        // Base green with slight color variation
-        const variation = Math.floor(rand() * 0x20) - 0x10;
-        const r = Math.max(0, Math.min(255, 0x4a + variation));
-        const g = Math.max(0, Math.min(255, 0x8c + variation));
-        const b = Math.max(0, Math.min(255, 0x2a + variation));
-        const baseColor = (r << 16) | (g << 8) | b;
+        // Pick from warm lush green palette
+        const greens = [0x5CAD3C, 0x6BBF4A, 0x4E9E2E, 0x58A836, 0x63B542];
+        const baseColor = greens[Math.floor(rand() * greens.length)];
         gfx.rect(0, 0, size, size).fill(baseColor);
 
-        // Grass blade dots (3-5 darker green dots)
-        const dotCount = 3 + Math.floor(rand() * 3);
-        for (let i = 0; i < dotCount; i++) {
-            const dx = 3 + rand() * (size - 6);
-            const dy = 3 + rand() * (size - 6);
-            const dotSize = 1 + rand() * 1.5;
-            gfx.circle(dx, dy, dotSize).fill(0x3a7c1a);
+        // Slight shadow on bottom-right edge for depth
+        gfx.rect(size - 2, 0, 2, size).fill({ color: 0x000000, alpha: 0.08 });
+        gfx.rect(0, size - 2, size, 2).fill({ color: 0x000000, alpha: 0.08 });
+
+        // Subtle grass texture: 5-8 short vertical strokes in varying greens
+        const bladeCount = 5 + Math.floor(rand() * 4);
+        for (let i = 0; i < bladeCount; i++) {
+            const bx = 2 + rand() * (size - 4);
+            const by = 4 + rand() * (size - 8);
+            const bladeH = 2 + rand() * 3;
+            const bladeColor = rand() < 0.5 ? 0x4A9228 : 0x72C850;
+            gfx.moveTo(bx, by + bladeH).lineTo(bx + (rand() - 0.5) * 2, by)
+                .stroke({ width: 1, color: bladeColor, alpha: 0.6 });
+        }
+
+        // Occasional tiny flowers (10% chance)
+        if (rand() < 0.10) {
+            const flowerColors = [0xFFE066, 0xFFFFFF, 0xFF99AA, 0xFFCC44];
+            const fc = flowerColors[Math.floor(rand() * flowerColors.length)];
+            const fx = 4 + rand() * (size - 8);
+            const fy = 4 + rand() * (size - 8);
+            gfx.circle(fx, fy, 1.5).fill(fc);
+            // Second flower sometimes
+            if (rand() < 0.4) {
+                const fc2 = flowerColors[Math.floor(rand() * flowerColors.length)];
+                gfx.circle(fx + 4 + rand() * 5, fy + 2 + rand() * 4, 1.2).fill(fc2);
+            }
         }
     } else if (tileType === TILE_TYPES.FOREST) {
-        // Dark green base
-        gfx.rect(0, 0, size, size).fill(0x2d5a1b);
+        // Rich dark green base
+        gfx.rect(0, 0, size, size).fill(0x2A6B1A);
 
-        // Tree trunk (brown line from bottom-center, slight offset)
-        const offsetX = (rand() - 0.5) * 6;
-        const offsetY = (rand() - 0.5) * 4;
-        const cx = size / 2 + offsetX;
-        const trunkBottom = size - 4 + offsetY;
-        const trunkTop = trunkBottom - 8;
-        gfx.moveTo(cx, trunkBottom).lineTo(cx, trunkTop)
-            .stroke({ width: 2, color: 0x5C3A1E });
+        // 2-3 overlapping canopy circles for dense canopy look
+        const canopyCount = 2 + Math.floor(rand() * 2);
+        const canopyGreens = [0x1E5C10, 0x2B7A1C, 0x34882A, 0x1A5010, 0x3A9030];
+        for (let i = 0; i < canopyCount; i++) {
+            const cx = size / 2 + (rand() - 0.5) * 10;
+            const cy = size / 2 + (rand() - 0.5) * 8;
+            const cr = 10 + rand() * 4; // radius 10-14, nearly filling tile
+            const cc = canopyGreens[Math.floor(rand() * canopyGreens.length)];
+            gfx.circle(cx, cy, cr).fill(cc);
+        }
 
-        // Canopy — pick between circle and triangle randomly
-        const isDarkVariant = rand() < 0.3;
-        const canopyColor = isDarkVariant ? 0x1a4a0e : 0x2e7d18;
+        // Darker shadow at edges of canopies
+        gfx.rect(0, 0, size, 3).fill({ color: 0x0A3008, alpha: 0.35 });
+        gfx.rect(0, size - 3, size, 3).fill({ color: 0x0A3008, alpha: 0.35 });
+        gfx.rect(0, 0, 3, size).fill({ color: 0x0A3008, alpha: 0.25 });
+        gfx.rect(size - 3, 0, 3, size).fill({ color: 0x0A3008, alpha: 0.25 });
+
+        // Occasional lighter highlight spots
         if (rand() < 0.5) {
-            // Circle canopy
-            gfx.circle(cx, trunkTop - 3, 8).fill(canopyColor);
-        } else {
-            // Triangle canopy
-            gfx.moveTo(cx, trunkTop - 10)
-                .lineTo(cx - 7, trunkTop + 2)
-                .lineTo(cx + 7, trunkTop + 2)
-                .closePath().fill(canopyColor);
+            const hx = 4 + rand() * (size - 8);
+            const hy = 4 + rand() * (size - 8);
+            gfx.circle(hx, hy, 2 + rand() * 2).fill({ color: 0x60CC40, alpha: 0.35 });
         }
     } else if (tileType === TILE_TYPES.ROCK) {
-        // Gray base
-        gfx.rect(0, 0, size, size).fill(0x808080);
+        // Sandy/earthy gray-brown base
+        gfx.rect(0, 0, size, size).fill(0x9E8E7E);
 
-        // 2-3 small stone shapes
+        // 2-3 large rounded stone shapes filling the tile
         const stoneCount = 2 + Math.floor(rand() * 2);
         for (let i = 0; i < stoneCount; i++) {
-            const sx = 6 + rand() * (size - 14);
-            const sy = 6 + rand() * (size - 14);
-            const sw = 4 + rand() * 6;
-            const sh = 3 + rand() * 5;
-            const stoneGray = 0x606060 + Math.floor(rand() * 0x40);
-            // Irregular stone — use rounded rect approximation
-            gfx.roundRect(sx, sy, sw, sh, 2).fill(stoneGray);
-            // Small shadow beneath
-            gfx.rect(sx + 1, sy + sh, sw - 2, 1).fill(0x505050);
+            const sx = 2 + rand() * (size * 0.3);
+            const sy = 2 + rand() * (size * 0.3);
+            const sw = size * 0.35 + rand() * (size * 0.3);
+            const sh = size * 0.3 + rand() * (size * 0.25);
+            const stoneColors = [0x8A7B6B, 0xA89888, 0xB5A595, 0x7A6B5B];
+            const sc = stoneColors[Math.floor(rand() * stoneColors.length)];
+            gfx.roundRect(sx, sy, sw, sh, 4).fill(sc);
+            // Highlight on top
+            gfx.rect(sx + 2, sy + 1, sw - 4, 2).fill({ color: 0xFFFFFF, alpha: 0.15 });
+            // Shadow on bottom
+            gfx.rect(sx + 2, sy + sh - 2, sw - 4, 2).fill({ color: 0x000000, alpha: 0.2 });
         }
     } else if (tileType === TILE_TYPES.WATER) {
-        // Blue base
-        gfx.rect(0, 0, size, size).fill(0x2980b9);
+        // Gradient-like effect: darker at edges, lighter center
+        gfx.rect(0, 0, size, size).fill(0x1E6FA0);
+        // Lighter center area
+        gfx.roundRect(3, 3, size - 6, size - 6, 2).fill(0x2980B9);
+        gfx.roundRect(6, 6, size - 12, size - 12, 2).fill(0x3498DB);
 
-        // 2-3 wavy ripple lines in lighter blue
-        const rippleCount = 2 + Math.floor(rand() * 2);
-        for (let i = 0; i < rippleCount; i++) {
-            const ry = 6 + (i * size) / (rippleCount + 1) + rand() * 4;
-            gfx.moveTo(3, ry);
-            gfx.quadraticCurveTo(size * 0.25, ry - 2, size * 0.5, ry);
-            gfx.quadraticCurveTo(size * 0.75, ry + 2, size - 3, ry);
-            gfx.stroke({ width: 1, color: 0x3498db, alpha: 0.7 });
+        // 3-4 wave lines
+        const waveCount = 3 + Math.floor(rand() * 2);
+        for (let i = 0; i < waveCount; i++) {
+            const ry = 4 + (i * (size - 8)) / waveCount + rand() * 3;
+            gfx.moveTo(2, ry);
+            gfx.quadraticCurveTo(size * 0.25, ry - 2.5, size * 0.5, ry);
+            gfx.quadraticCurveTo(size * 0.75, ry + 2.5, size - 2, ry);
+            gfx.stroke({ width: 1, color: 0x5DADE2, alpha: 0.55 });
         }
-        // Shimmer streak
-        const shimmerY = 4 + rand() * (size - 8);
-        gfx.moveTo(size * 0.3, shimmerY).lineTo(size * 0.6, shimmerY)
-            .stroke({ width: 1, color: 0x5DADE2, alpha: 0.5 });
+
+        // Light sparkle dots
+        const sparkleCount = 2 + Math.floor(rand() * 3);
+        for (let i = 0; i < sparkleCount; i++) {
+            const spx = 4 + rand() * (size - 8);
+            const spy = 4 + rand() * (size - 8);
+            gfx.circle(spx, spy, 0.8 + rand() * 0.6).fill({ color: 0xB0DFFF, alpha: 0.5 + rand() * 0.3 });
+        }
     } else if (tileType === TILE_TYPES.MOUNTAIN) {
-        // Dark gray base
-        gfx.rect(0, 0, size, size).fill(0x5a5a5a);
+        // Dark gray-brown base
+        gfx.rect(0, 0, size, size).fill(0x4A4A42);
 
-        // Mountain triangle peak
+        // Large main mountain taking most of the tile
         const peakX = size / 2 + (rand() - 0.5) * 4;
-        gfx.moveTo(peakX, 4)
-            .lineTo(size - 4, size - 4)
-            .lineTo(4, size - 4)
-            .closePath().fill(0x7a7a7a);
+        gfx.moveTo(peakX, 2)
+            .lineTo(size - 2, size - 2)
+            .lineTo(2, size - 2)
+            .closePath().fill(0x6E6E60);
 
-        // Snow cap on some mountains
-        if (rand() < 0.5) {
-            gfx.moveTo(peakX, 4)
-                .lineTo(peakX + 5, 12)
-                .lineTo(peakX - 5, 12)
-                .closePath().fill(0xEEEEEE);
-        }
+        // Shadow on left side
+        gfx.moveTo(peakX, 2)
+            .lineTo(2, size - 2)
+            .lineTo(peakX, size - 2)
+            .closePath().fill({ color: 0x000000, alpha: 0.15 });
+
+        // Secondary smaller peak
+        const peak2X = peakX + (rand() < 0.5 ? 6 : -6);
+        gfx.moveTo(peak2X, 6 + rand() * 4)
+            .lineTo(peak2X + 6, size - 2)
+            .lineTo(peak2X - 6, size - 2)
+            .closePath().fill(0x7A7A6C);
+
+        // Snow on top portions (always)
+        const snowH = 5 + rand() * 4;
+        gfx.moveTo(peakX, 2)
+            .lineTo(peakX + snowH, 2 + snowH)
+            .lineTo(peakX - snowH, 2 + snowH)
+            .closePath().fill(0xEEEEEE);
+        // Snow highlight
+        gfx.moveTo(peakX, 2)
+            .lineTo(peakX + 3, 2 + 4)
+            .lineTo(peakX - 2, 2 + 4)
+            .closePath().fill({ color: 0xFFFFFF, alpha: 0.6 });
     }
 
     return gfx;
@@ -375,11 +419,13 @@ export function getTile(mapData, x, y) {
 
 /**
  * Reveals fog of war in a radius around a center point (grid coords).
+ * Also sets partial fog on adjacent unrevealed tiles for soft edge transition.
  */
 export function revealTiles(mapData, centerX, centerY, radius, mapContainer) {
-    const { MAP_WIDTH, MAP_HEIGHT } = CONFIG;
+    const { MAP_WIDTH, MAP_HEIGHT, TILE_SIZE } = CONFIG;
     const r2 = radius * radius;
 
+    // Fully reveal tiles within radius
     for (let dy = -radius; dy <= radius; dy++) {
         for (let dx = -radius; dx <= radius; dx++) {
             if (dx * dx + dy * dy > r2) continue;
@@ -390,6 +436,37 @@ export function revealTiles(mapData, centerX, centerY, radius, mapContainer) {
                 if (mapContainer && mapContainer._fogGraphics) {
                     mapContainer._fogGraphics[y][x].visible = false;
                     mapContainer._fogGraphics[y][x]._fogActive = false;
+                }
+            }
+        }
+    }
+
+    // Set partial fog on adjacent unrevealed tiles for soft edge
+    if (mapContainer && mapContainer._fogGraphics) {
+        const edgeRadius = radius + 2;
+        const edgeR2 = edgeRadius * edgeRadius;
+        for (let dy = -edgeRadius; dy <= edgeRadius; dy++) {
+            for (let dx = -edgeRadius; dx <= edgeRadius; dx++) {
+                const dist2 = dx * dx + dy * dy;
+                if (dist2 <= r2 || dist2 > edgeR2) continue;
+                const x = centerX + dx;
+                const y = centerY + dy;
+                if (x >= 0 && x < MAP_WIDTH && y >= 0 && y < MAP_HEIGHT) {
+                    if (mapData[y][x].revealed) continue;
+                    const fogGfx = mapContainer._fogGraphics[y][x];
+                    // Gradient: closer to revealed = less fog
+                    const edgeDist = Math.sqrt(dist2) - radius;
+                    const t = Math.min(edgeDist / 2, 1); // 0 at edge, 1 at far
+                    const partialAlpha = 0.4 + t * 0.45; // 0.4 to 0.85
+                    // Only soften if current fog is darker
+                    if (!fogGfx._partialFog || fogGfx._partialAlpha > partialAlpha) {
+                        fogGfx.clear();
+                        fogGfx.rect(0, 0, TILE_SIZE, TILE_SIZE).fill({ color: FOG_COLOR, alpha: partialAlpha });
+                        fogGfx._partialFog = true;
+                        fogGfx._partialAlpha = partialAlpha;
+                        fogGfx.visible = true;
+                        fogGfx._fogActive = true;
+                    }
                 }
             }
         }
