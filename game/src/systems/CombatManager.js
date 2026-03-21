@@ -1,4 +1,7 @@
-import { Projectile } from '../entities/Projectile.js';
+import {
+  Projectile, MagicOrb, LaserBeam, PulseWave,
+  TeleportSlash, GearTrap, ShadowZone, WaterWave, LightAura,
+} from '../entities/Projectile.js';
 
 export class CombatManager {
   constructor(scene) {
@@ -7,7 +10,7 @@ export class CombatManager {
   }
 
   update(time, delta, towers, enemies) {
-    // 버프 계산 (와일리)
+    // ── 버프 계산 (와일리) ──
     towers.forEach((tower) => { tower.buffedDamage = 0; });
     towers.forEach((buff) => {
       if (buff.data.special !== 'buff') return;
@@ -21,10 +24,11 @@ export class CombatManager {
       });
     });
 
-    // 타워 공격
+    // ── 타워 공격 ──
     towers.forEach((tower) => {
       if (!tower.canAttack(time)) return;
 
+      // Find best target (furthest along path)
       let bestTarget = null;
       let bestProgress = -1;
 
@@ -33,7 +37,6 @@ export class CombatManager {
         const dx = enemy.x - tower.x;
         const dy = enemy.y - tower.y;
         const dist = Math.sqrt(dx * dx + dy * dy);
-
         if (dist <= tower.data.range && enemy.pathIndex > bestProgress) {
           bestTarget = enemy;
           bestProgress = enemy.pathIndex;
@@ -45,64 +48,168 @@ export class CombatManager {
       tower.attack(time);
       const damage = tower.getDamage();
 
-      const projectile = new Projectile(
-        this.scene, tower.x, tower.y,
-        bestTarget, damage, tower.data.color, tower.towerKey,
-      );
-      this.projectiles.push(projectile);
+      // ── Create attack effect based on tower type ──
+      switch (tower.towerKey) {
+        case 'sophie': {
+          // Magic orb + AoE secondary
+          const orb = new MagicOrb(
+            this.scene, tower.x, tower.y - 6,
+            bestTarget, damage, tower.data.color,
+          );
+          this.projectiles.push(orb);
 
-      // 소피: AoE
-      if (tower.data.special === 'aoe_weak') {
-        enemies.forEach((enemy) => {
-          if (!enemy.alive || enemy === bestTarget) return;
-          const dx = enemy.x - tower.x;
-          const dy = enemy.y - tower.y;
-          if (Math.sqrt(dx * dx + dy * dy) <= tower.data.specialRange) {
-            enemy.takeDamage(tower.data.specialDamage);
-          }
-        });
-      }
+          // AoE weak damage to nearby enemies
+          enemies.forEach((enemy) => {
+            if (!enemy.alive || enemy === bestTarget) return;
+            const dx = enemy.x - tower.x;
+            const dy = enemy.y - tower.y;
+            if (Math.sqrt(dx * dx + dy * dy) <= tower.data.specialRange) {
+              enemy.takeDamage(tower.data.specialDamage);
+              // Small psychic ripple on hit
+              const ripple = this.scene.add.circle(enemy.x, enemy.y, 4, tower.data.color, 0.3).setDepth(14);
+              this.scene.tweens.add({
+                targets: ripple, scaleX: 2, scaleY: 2, alpha: 0, duration: 200,
+                onComplete: () => ripple.destroy(),
+              });
+            }
+          });
+          break;
+        }
 
-      // 키프: 감속
-      if (tower.data.special === 'slow') {
-        enemies.forEach((enemy) => {
-          if (!enemy.alive) return;
-          const dx = enemy.x - tower.x;
-          const dy = enemy.y - tower.y;
-          if (Math.sqrt(dx * dx + dy * dy) <= tower.data.specialRange) {
-            enemy.speed = enemy.baseSpeed * (1 - tower.data.slowPercent);
-            this.scene.time.delayedCall(3000, () => {
-              if (enemy.alive) enemy.speed = enemy.baseSpeed;
+        case 'fitz': {
+          // Instant laser beam
+          new LaserBeam(
+            this.scene, tower.x, tower.y - 6,
+            bestTarget, damage, tower.data.color,
+          );
+          break;
+        }
+
+        case 'keefe': {
+          // Emotion pulse wave (area slow)
+          new PulseWave(
+            this.scene, tower.x, tower.y,
+            tower.data.specialRange, tower.data.color,
+          );
+          // Apply slow + damage to all in range
+          enemies.forEach((enemy) => {
+            if (!enemy.alive) return;
+            const dx = enemy.x - tower.x;
+            const dy = enemy.y - tower.y;
+            if (Math.sqrt(dx * dx + dy * dy) <= tower.data.specialRange) {
+              enemy.takeDamage(damage);
+              enemy.speed = enemy.baseSpeed * (1 - tower.data.slowPercent);
+              this.scene.time.delayedCall(3000, () => {
+                if (enemy.alive) enemy.speed = enemy.baseSpeed;
+              });
+            }
+          });
+          break;
+        }
+
+        case 'biana': {
+          // Teleport slash
+          new TeleportSlash(
+            this.scene, tower.sprite, bestTarget, damage, tower.data.color,
+          );
+          // Clone chance - double hit
+          if (Math.random() < tower.data.cloneChance) {
+            this.scene.time.delayedCall(200, () => {
+              if (bestTarget.alive) {
+                new TeleportSlash(
+                  this.scene, tower.sprite, bestTarget, damage, tower.data.color,
+                );
+              }
             });
           }
-        });
-      }
+          break;
+        }
 
-      // 린: 넉백
-      if (tower.data.special === 'knockback' && bestTarget.data && !bestTarget.data.knockbackResist) {
-        const dx = bestTarget.x - tower.x;
-        const dy = bestTarget.y - tower.y;
-        const dist = Math.sqrt(dx * dx + dy * dy) || 1;
-        bestTarget.sprite.x += (dx / dist) * tower.data.knockbackForce;
-        bestTarget.sprite.y += (dy / dist) * tower.data.knockbackForce;
-      }
+        case 'dex': {
+          // Spinning gear projectile
+          const gear = new GearTrap(
+            this.scene, tower.x, tower.y - 6,
+            bestTarget, damage, tower.data.color,
+          );
+          this.projectiles.push(gear);
+          break;
+        }
 
-      // 비아나: 클론
-      if (tower.data.special === 'clone' && Math.random() < tower.data.cloneChance) {
-        bestTarget.takeDamage(damage);
-        // Ghost visual
-        const ghost = this.scene.add.image(tower.x + 15, tower.y, `tower_${tower.towerKey}`)
-          .setDisplaySize(36, 36).setAlpha(0.5).setDepth(15);
-        this.scene.tweens.add({
-          targets: ghost,
-          x: bestTarget.x, y: bestTarget.y, alpha: 0,
-          duration: 300,
-          onComplete: () => ghost.destroy(),
-        });
+        case 'tam': {
+          // Shadow zone DoT
+          new ShadowZone(
+            this.scene, tower.x, tower.y,
+            tower.data.range, tower.data.color,
+          );
+          // Apply DoT to all enemies in range
+          enemies.forEach((enemy) => {
+            if (!enemy.alive) return;
+            const dx = enemy.x - tower.x;
+            const dy = enemy.y - tower.y;
+            if (Math.sqrt(dx * dx + dy * dy) <= tower.data.range) {
+              enemy.takeDamage(damage);
+              // Shadow tint on enemy
+              if (enemy.sprite) {
+                enemy.sprite.setTint(0x6a3aaa);
+                this.scene.time.delayedCall(500, () => {
+                  if (enemy.alive && enemy.sprite) enemy.sprite.clearTint();
+                });
+              }
+            }
+          });
+          break;
+        }
+
+        case 'linh': {
+          // Water wave with knockback
+          new WaterWave(
+            this.scene, tower.x, tower.y - 6,
+            bestTarget, damage, tower.data.color,
+          );
+          // Knockback
+          if (!bestTarget.data.knockbackResist) {
+            const dx = bestTarget.x - tower.x;
+            const dy = bestTarget.y - tower.y;
+            const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+            bestTarget.sprite.x += (dx / dist) * tower.data.knockbackForce;
+            bestTarget.sprite.y += (dy / dist) * tower.data.knockbackForce;
+          }
+          break;
+        }
+
+        case 'wylie': {
+          // Light aura buff - show beams to buffed towers
+          new LightAura(
+            this.scene, tower.x, tower.y - 6,
+            towers.filter((t) => t !== tower), tower.data.buffRange, tower.data.color,
+          );
+          // Also do small damage to target
+          bestTarget.takeDamage(damage);
+          // Small light projectile
+          const lightOrb = this.scene.add.circle(tower.x, tower.y - 6, 4, 0xffd740, 0.7).setDepth(15);
+          this.scene.tweens.add({
+            targets: lightOrb,
+            x: bestTarget.x, y: bestTarget.y,
+            alpha: 0, scaleX: 0.3, scaleY: 0.3,
+            duration: 200,
+            onComplete: () => lightOrb.destroy(),
+          });
+          break;
+        }
+
+        default: {
+          // Fallback: generic projectile
+          const proj = new Projectile(
+            this.scene, tower.x, tower.y - 6,
+            bestTarget, damage, tower.data.color, tower.towerKey,
+          );
+          this.projectiles.push(proj);
+          break;
+        }
       }
     });
 
-    // 투사체 업데이트
+    // ── 투사체 업데이트 ──
     this.projectiles.forEach((p) => p.update(delta));
     this.projectiles = this.projectiles.filter((p) => p.alive);
   }
