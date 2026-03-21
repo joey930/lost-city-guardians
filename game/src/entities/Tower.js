@@ -404,83 +404,82 @@ export class Tower {
     return true;
   }
 
-  // Sophie: mind storm — damage all + stun 2s
+  // Sophie: mind storm — damage nearby + stun 1.2s
   _ultMindStorm(enemies) {
-    // Expanding shockwave
     const ring = this.scene.add.circle(this.x, this.y, 10, 0x5a9aff, 0.3)
       .setStrokeStyle(4, 0x5a9aff, 0.8).setDepth(20);
     this.scene.tweens.add({
-      targets: ring, scaleX: 30, scaleY: 30, alpha: 0,
+      targets: ring, scaleX: 15, scaleY: 15, alpha: 0,
       duration: 800, onComplete: () => ring.destroy(),
     });
-    this.scene.cameras.main.shake(300, 0.008);
+    this.scene.cameras.main.shake(200, 0.005);
 
+    const ultRange = 250;
     enemies.forEach((e) => {
       if (!e.alive) return;
-      e.takeDamage(this.getDamage() * 3);
-      // Stun (stop movement for 2s)
+      const dist = Math.sqrt((e.x - this.x) ** 2 + (e.y - this.y) ** 2);
+      if (dist > ultRange) return;
+      e.takeDamage(this.getDamage() * 1.5);
       const origSpeed = e.speed;
       e.speed = 0;
-      this.scene.time.delayedCall(2000, () => { if (e.alive) e.speed = origSpeed; });
-      // Stun visual
-      const stun = this.scene.add.text(e.x, e.y - 20, '💫', { fontSize: '16px' })
+      this.scene.time.delayedCall(1200, () => { if (e.alive) e.speed = origSpeed; });
+      const stun = this.scene.add.text(e.x, e.y - 20, '💫', { fontSize: '14px' })
         .setOrigin(0.5).setDepth(20);
-      this.scene.time.delayedCall(2000, () => stun.destroy());
+      this.scene.time.delayedCall(1200, () => stun.destroy());
     });
   }
 
-  // Keefe: emotion burst — fear (reverse direction 5s)
+  // Keefe: emotion burst — fear nearby (reverse 2.5s)
   _ultEmotionBurst(enemies) {
     const wave = this.scene.add.circle(this.x, this.y, 10, 0xee7a4a, 0.4)
       .setStrokeStyle(3, 0xee7a4a, 0.7).setDepth(20);
     this.scene.tweens.add({
-      targets: wave, scaleX: 20, scaleY: 20, alpha: 0,
+      targets: wave, scaleX: 12, scaleY: 12, alpha: 0,
       duration: 600, onComplete: () => wave.destroy(),
     });
 
+    const ultRange = 180;
     enemies.forEach((e) => {
       if (!e.alive) return;
       const dist = Math.sqrt((e.x - this.x) ** 2 + (e.y - this.y) ** 2);
-      if (dist > 250) return;
-      e.takeDamage(this.getDamage() * 2);
-      // Reverse: negative speed for 5s
-      e.speed = -Math.abs(e.baseSpeed) * 0.5;
-      const fear = this.scene.add.text(e.x, e.y - 20, '😱', { fontSize: '14px' })
+      if (dist > ultRange) return;
+      e.takeDamage(this.getDamage());
+      e.speed = -Math.abs(e.baseSpeed) * 0.3;
+      const fear = this.scene.add.text(e.x, e.y - 20, '😱', { fontSize: '12px' })
         .setOrigin(0.5).setDepth(20);
-      this.scene.time.delayedCall(5000, () => {
+      this.scene.time.delayedCall(2500, () => {
         if (e.alive) e.speed = e.baseSpeed;
         fear.destroy();
       });
     });
   }
 
-  // Fitz: cognate barrage — rapid fire for 3s
+  // Fitz: cognate barrage — rapid fire 6 shots
   _ultCognateBarrage(enemies) {
     let shots = 0;
-    const maxShots = 12;
+    const maxShots = 6;
     const interval = this.scene.time.addEvent({
-      delay: 250,
+      delay: 300,
       callback: () => {
         const alive = enemies.filter((e) => e.alive);
         if (alive.length === 0 || shots >= maxShots) { interval.destroy(); return; }
         const target = alive[Math.floor(Math.random() * alive.length)];
-        // Instant laser
         const beam = this.scene.add.graphics().setDepth(15);
         beam.lineStyle(4, 0x4ac8e8, 0.8);
         beam.lineBetween(this.x, this.y, target.x, target.y);
         beam.lineStyle(2, 0xffffff, 0.9);
         beam.lineBetween(this.x, this.y, target.x, target.y);
         this.scene.tweens.add({ targets: beam, alpha: 0, duration: 150, onComplete: () => beam.destroy() });
-        target.takeDamage(this.getDamage() * 2);
+        target.takeDamage(this.getDamage() * 1.5);
         shots++;
       },
       repeat: maxShots - 1,
     });
   }
 
-  // Biana: mirror army — 3 clones attack for 5s
+  // Biana: mirror army — 2 clones attack for 4s
   _ultMirrorArmy(enemies) {
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 2; i++) {
       const angle = (i / 3) * Math.PI * 2;
       const cx = this.x + Math.cos(angle) * 60;
       const cy = this.y + Math.sin(angle) * 60;
@@ -492,13 +491,13 @@ export class Tower {
         delay: 600,
         callback: () => {
           const alive = enemies.filter((e) => e.alive);
-          if (alive.length === 0 || cloneShots >= 8) { cloneInterval.destroy(); clone.destroy(); return; }
+          if (alive.length === 0 || cloneShots >= 5) { cloneInterval.destroy(); clone.destroy(); return; }
           const target = alive.reduce((best, e) => {
             const d = Math.sqrt((e.x - cx) ** 2 + (e.y - cy) ** 2);
             return d < (best.d || Infinity) ? { e, d } : best;
           }, {}).e;
           if (target && Math.sqrt((target.x - cx) ** 2 + (target.y - cy) ** 2) < 150) {
-            target.takeDamage(this.getDamage());
+            target.takeDamage(Math.floor(this.getDamage() * 0.7));
             // Slash effect
             const slash = this.scene.add.graphics().setDepth(16);
             slash.lineStyle(2, 0xd88aee, 0.7);
@@ -507,33 +506,35 @@ export class Tower {
           }
           cloneShots++;
         },
-        repeat: 7,
+        repeat: 4,
       });
-      // Fade out clone after 5s
-      this.scene.tweens.add({ targets: clone, alpha: 0, delay: 4500, duration: 500, onComplete: () => clone.destroy() });
+      // Fade out clone after 3.5s
+      this.scene.tweens.add({ targets: clone, alpha: 0, delay: 3000, duration: 500, onComplete: () => clone.destroy() });
     }
   }
 
-  // Dex: overdrive — all towers double attack speed for 8s
+  // Dex: overdrive — nearby towers +40% attack speed for 5s
   _ultOverdrive(allTowers) {
     const gearBurst = this.scene.add.circle(this.x, this.y, 10, 0x4aea6a, 0.3).setDepth(20);
     this.scene.tweens.add({
-      targets: gearBurst, scaleX: 15, scaleY: 15, alpha: 0,
+      targets: gearBurst, scaleX: 10, scaleY: 10, alpha: 0,
       duration: 500, onComplete: () => gearBurst.destroy(),
     });
 
+    const boostRange = 200;
     allTowers.forEach((t) => {
+      const dist = Math.sqrt((t.x - this.x) ** 2 + (t.y - this.y) ** 2);
+      if (dist > boostRange && t !== this) return;
       t._ultBoostSpeed = true;
-      t.data.attackSpeed = Math.floor(t.data.attackSpeed * 0.5);
-      // Glow effect on boosted towers
+      t.data.attackSpeed = Math.floor(t.data.attackSpeed * 0.7);
       const glow = this.scene.add.circle(t.x, t.y, 30, 0x4aea6a, 0.15).setDepth(8);
       this.scene.tweens.add({
-        targets: glow, alpha: { from: 0.1, to: 0.25 },
-        duration: 400, yoyo: true, repeat: 9,
+        targets: glow, alpha: { from: 0.1, to: 0.2 },
+        duration: 400, yoyo: true, repeat: 5,
         onComplete: () => {
           glow.destroy();
           if (t._ultBoostSpeed) {
-            t.data.attackSpeed = Math.floor(t.data.attackSpeed * 2);
+            t.data.attackSpeed = Math.round(t.data.attackSpeed / 0.7);
             t._ultBoostSpeed = false;
           }
         },
@@ -541,26 +542,30 @@ export class Tower {
     });
   }
 
-  // Tam: shadow veil — massive slow zone 6s
+  // Tam: shadow veil — slow zone near tower for 4s
   _ultShadowVeil(enemies) {
-    const shadow = this.scene.add.circle(this.x, this.y, 20, 0x2a0a3a, 0.5).setDepth(14);
+    const shadow = this.scene.add.circle(this.x, this.y, 20, 0x2a0a3a, 0.4).setDepth(14);
     this.scene.tweens.add({
-      targets: shadow, scaleX: 12, scaleY: 12, duration: 400,
+      targets: shadow, scaleX: 8, scaleY: 8, duration: 400,
     });
     this.scene.tweens.add({
-      targets: shadow, alpha: 0, delay: 5500, duration: 500,
+      targets: shadow, alpha: 0, delay: 3500, duration: 500,
       onComplete: () => shadow.destroy(),
     });
 
-    // Slow all enemies in huge range for 6s
+    const ultRange = 180;
+    const affected = [];
     enemies.forEach((e) => {
       if (!e.alive) return;
-      e.speed = e.baseSpeed * 0.3;
-      e.takeDamage(this.getDamage() * 2);
+      const dist = Math.sqrt((e.x - this.x) ** 2 + (e.y - this.y) ** 2);
+      if (dist > ultRange) return;
+      e.speed = e.baseSpeed * 0.4;
+      e.takeDamage(this.getDamage());
       if (e.sprite) e.sprite.setTint(0x6a3aaa);
+      affected.push(e);
     });
-    this.scene.time.delayedCall(6000, () => {
-      enemies.forEach((e) => {
+    this.scene.time.delayedCall(4000, () => {
+      affected.forEach((e) => {
         if (e.alive) {
           e.speed = e.baseSpeed;
           if (e.sprite) e.sprite.clearTint();
@@ -569,51 +574,53 @@ export class Tower {
     });
   }
 
-  // Linh: tsunami — wave along all paths
+  // Linh: tsunami — wave hits nearby enemies
   _ultTsunami(enemies) {
-    // Giant wave effect
     const wave = this.scene.add.circle(this.x, this.y, 10, 0x4ac8ff, 0.4)
-      .setStrokeStyle(6, 0x4ac8ff, 0.7).setDepth(20);
+      .setStrokeStyle(4, 0x4ac8ff, 0.7).setDepth(20);
     this.scene.tweens.add({
-      targets: wave, scaleX: 25, scaleY: 25, alpha: 0,
-      duration: 1000, onComplete: () => wave.destroy(),
+      targets: wave, scaleX: 15, scaleY: 15, alpha: 0,
+      duration: 800, onComplete: () => wave.destroy(),
     });
-    this.scene.cameras.main.shake(400, 0.006);
+    this.scene.cameras.main.shake(200, 0.004);
 
+    const ultRange = 220;
     enemies.forEach((e) => {
       if (!e.alive) return;
-      e.takeDamage(this.getDamage() * 4);
-      // Knockback
+      const dist = Math.sqrt((e.x - this.x) ** 2 + (e.y - this.y) ** 2);
+      if (dist > ultRange) return;
+      e.takeDamage(this.getDamage() * 2);
       if (!e.data.knockbackResist) {
         const dx = e.x - this.x;
         const dy = e.y - this.y;
-        const dist = Math.sqrt(dx * dx + dy * dy) || 1;
-        e.sprite.x += (dx / dist) * 50;
-        e.sprite.y += (dy / dist) * 50;
+        const d = Math.sqrt(dx * dx + dy * dy) || 1;
+        e.sprite.x += (dx / d) * 30;
+        e.sprite.y += (dy / d) * 30;
       }
     });
   }
 
-  // Wylie: sun blessing — all towers 3x damage for 5s
+  // Wylie: sun blessing — nearby towers +80% damage for 4s
   _ultSunBlessing(allTowers) {
-    // Golden flash
     const flash = this.scene.add.rectangle(
       this.scene.cameras.main.scrollX + 720, this.scene.cameras.main.scrollY + 385,
-      1440, 770, 0xffd740, 0.15,
+      1440, 770, 0xffd740, 0.08,
     ).setDepth(50).setScrollFactor(0);
     this.scene.tweens.add({
-      targets: flash, alpha: 0, duration: 800, onComplete: () => flash.destroy(),
+      targets: flash, alpha: 0, duration: 600, onComplete: () => flash.destroy(),
     });
 
+    const boostRange = 200;
     allTowers.forEach((t) => {
+      const dist = Math.sqrt((t.x - this.x) ** 2 + (t.y - this.y) ** 2);
+      if (dist > boostRange && t !== this) return;
       t._ultBoostDmg = true;
       t._origDamage = t.data.damage;
-      t.data.damage = t.data.damage * 3;
-      // Golden glow
-      const glow = this.scene.add.circle(t.x, t.y, 30, 0xffd740, 0.2).setDepth(8);
+      t.data.damage = Math.floor(t.data.damage * 1.8);
+      const glow = this.scene.add.circle(t.x, t.y, 30, 0xffd740, 0.15).setDepth(8);
       this.scene.tweens.add({
-        targets: glow, alpha: { from: 0.15, to: 0.35 },
-        duration: 300, yoyo: true, repeat: 7,
+        targets: glow, alpha: { from: 0.1, to: 0.25 },
+        duration: 300, yoyo: true, repeat: 5,
         onComplete: () => {
           glow.destroy();
           if (t._ultBoostDmg) {
