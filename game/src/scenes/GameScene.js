@@ -97,115 +97,108 @@ export class GameScene extends Phaser.Scene {
   }
 
   createHUD() {
-    // Top bar background
+    // Top bar background — dark semi-transparent
     const hudBg = this.add.graphics().setDepth(100);
-    hudBg.fillStyle(0x0a0a1a, 0.9);
-    hudBg.fillRect(0, 0, GAME_WIDTH, 44);
-    hudBg.lineStyle(1, 0xffd740, 0.2);
-    hudBg.lineBetween(0, 44, GAME_WIDTH, 44);
+    hudBg.fillStyle(0x0a1520, 0.85);
+    hudBg.fillRect(0, 0, GAME_WIDTH, 36);
+    hudBg.lineStyle(1, 0x3a5a6a, 0.4);
+    hudBg.lineBetween(0, 36, GAME_WIDTH, 36);
 
-    // Stage info
-    this.add.text(16, 14, `📍 ${STAGE_1.chapter} — ${STAGE_1.name}`, {
-      fontSize: '13px', color: '#8a7a5a', fontFamily: 'sans-serif',
+    // Stage info (left)
+    this.add.text(16, 10, `🏰 ${STAGE_1.chapter} — ${STAGE_1.name}`, {
+      fontSize: '13px', color: '#ccaa77', fontFamily: 'sans-serif', fontStyle: 'bold',
     }).setDepth(101);
 
     this.hud = {};
-    this.hud.wave = this.add.text(300, 14, '', {
-      fontSize: '14px', color: '#ffffff', fontFamily: 'sans-serif',
+    // Wave (center-left)
+    this.hud.wave = this.add.text(GAME_WIDTH / 2 - 60, 10, '', {
+      fontSize: '14px', color: '#ffffff', fontFamily: 'sans-serif', fontStyle: 'bold',
     }).setDepth(101);
 
-    this.hud.gold = this.add.text(480, 14, '', {
-      fontSize: '14px', color: '#ffd740', fontFamily: 'sans-serif', fontStyle: 'bold',
+    // Gold
+    this.hud.gold = this.add.text(GAME_WIDTH / 2 + 80, 10, '', {
+      fontSize: '14px', color: '#4ac8ff', fontFamily: 'sans-serif', fontStyle: 'bold',
     }).setDepth(101);
 
-    this.hud.hp = this.add.text(620, 14, '', {
-      fontSize: '14px', color: '#ff6666', fontFamily: 'sans-serif',
+    // HP
+    this.hud.hp = this.add.text(GAME_WIDTH / 2 + 190, 10, '', {
+      fontSize: '14px', color: '#ff6666', fontFamily: 'sans-serif', fontStyle: 'bold',
     }).setDepth(101);
 
-    this.hud.info = this.add.text(GAME_WIDTH - 16, 14, '', {
-      fontSize: '12px', color: '#aaaaaa', fontFamily: 'sans-serif',
+    // Info (right)
+    this.hud.info = this.add.text(GAME_WIDTH - 16, 10, '', {
+      fontSize: '12px', color: '#99aabb', fontFamily: 'sans-serif',
     }).setOrigin(1, 0).setDepth(101);
 
     this.updateHUD();
   }
 
   createTowerBar() {
-    // Bottom bar background
+    // Bottom bar background — dark teal like screenshot
     const barBg = this.add.graphics().setDepth(50);
-    barBg.fillGradientStyle(0x0f0820, 0x0f0820, 0x1a0e2e, 0x1a0e2e);
+    barBg.fillStyle(0x1a2a3a, 0.95);
     barBg.fillRect(0, MAP_HEIGHT, GAME_WIDTH, GAME_HEIGHT - MAP_HEIGHT);
-    barBg.lineStyle(1, 0xffd740, 0.15);
+    barBg.lineStyle(2, 0x3a5a6a, 0.6);
     barBg.lineBetween(0, MAP_HEIGHT, GAME_WIDTH, MAP_HEIGHT);
 
     const keys = Object.keys(TOWERS);
-    const cardWidth = 72;
-    const startX = 12;
+    const cardWidth = 90;
+    const cardHeight = 118;
+    const gap = 6;
+    const startX = 8;
     this.barItems = [];
 
     keys.forEach((key, i) => {
       const tower = TOWERS[key];
-      const x = startX + i * (cardWidth + 6);
-      const y = MAP_HEIGHT + 8;
+      const x = startX + i * (cardWidth + gap);
+      const y = MAP_HEIGHT + 5;
 
-      // Card background
+      // Card background with colored border
       const cardBg = this.add.graphics().setDepth(51);
-      cardBg.fillStyle(0x1a1a2e, 0.9);
-      cardBg.fillRoundedRect(x, y, cardWidth, 106, 8);
-      cardBg.lineStyle(1, tower.color, 0.3);
-      cardBg.strokeRoundedRect(x, y, cardWidth, 106, 8);
+      cardBg.fillStyle(0x0f1a2a, 0.95);
+      cardBg.fillRoundedRect(x, y, cardWidth, cardHeight, 6);
+      cardBg.lineStyle(2, tower.color, 0.6);
+      cardBg.strokeRoundedRect(x, y, cardWidth, cardHeight, 6);
 
-      // Color accent bar at top
-      const accent = this.add.graphics().setDepth(52);
-      accent.fillStyle(tower.color, 0.5);
-      accent.fillRoundedRect(x + 2, y + 2, cardWidth - 4, 4, 2);
+      // Character name on top
+      this.add.text(x + cardWidth / 2, y + 12, tower.name, {
+        fontSize: '13px', color: '#ffffff', fontFamily: 'sans-serif',
+        fontStyle: 'bold',
+      }).setOrigin(0.5).setDepth(53);
 
-      // Face portrait with circular frame
-      const faceX = x + cardWidth / 2;
-      const faceY = y + 34;
-      const frameRadius = 22;
+      // Portrait image (upper body)
+      const portrait = this.add.image(x + cardWidth / 2, y + 56, `face_${key}`)
+        .setDisplaySize(cardWidth - 12, 54).setDepth(53);
 
-      // Circle border
-      this.add.circle(faceX, faceY, frameRadius + 2, tower.color, 0.4)
-        .setStrokeStyle(2, tower.color, 0.7).setDepth(52);
-
-      // Face image with circular mask
-      const icon = this.add.image(faceX, faceY, `face_${key}`)
-        .setDisplaySize(frameRadius * 2, frameRadius * 2).setDepth(53);
-
+      // Rectangular mask for portrait
       const maskShape = this.make.graphics({ add: false });
       maskShape.fillStyle(0xffffff);
-      maskShape.fillCircle(faceX, faceY, frameRadius);
-      icon.setMask(maskShape.createGeometryMask());
+      maskShape.fillRoundedRect(x + 6, y + 24, cardWidth - 12, 60, 4);
+      portrait.setMask(maskShape.createGeometryMask());
 
-      // Name
-      this.add.text(x + cardWidth / 2, y + 65, tower.name, {
-        fontSize: '11px', color: '#cccccc', fontFamily: 'sans-serif',
-      }).setOrigin(0.5).setDepth(53);
+      // Dark gradient overlay at bottom of portrait
+      const gradOverlay = this.add.graphics().setDepth(53);
+      gradOverlay.fillGradientStyle(0x0f1a2a, 0x0f1a2a, 0x0f1a2a, 0x0f1a2a, 0, 0, 0.9, 0.9);
+      gradOverlay.fillRect(x + 6, y + 72, cardWidth - 12, 12);
 
-      // Role
-      const roleNames = {
-        ranged: '원거리', support: '서포터', assassin: '암살',
-        tech: '기술', aoe: '범위', buffer: '버퍼',
-      };
-      this.add.text(x + cardWidth / 2, y + 78, roleNames[tower.role] || tower.role, {
-        fontSize: '8px', color: '#7a7a9a', fontFamily: 'sans-serif',
-      }).setOrigin(0.5).setDepth(53);
-
-      // Cost
-      this.add.text(x + cardWidth / 2, y + 93, `💎 ${tower.cost}`, {
-        fontSize: '11px', color: '#ffd740', fontFamily: 'sans-serif',
+      // Cost at bottom
+      this.add.text(x + cardWidth / 2, y + 100, `💎 ${tower.cost}`, {
+        fontSize: '13px', color: '#4ac8ff', fontFamily: 'sans-serif',
+        fontStyle: 'bold',
       }).setOrigin(0.5).setDepth(53);
 
       // Hit area
-      const hitArea = this.add.rectangle(x + cardWidth / 2, y + 53, cardWidth, 106, 0x000000, 0)
+      const hitArea = this.add.rectangle(x + cardWidth / 2, y + cardHeight / 2, cardWidth, cardHeight, 0x000000, 0)
         .setInteractive({ useHandCursor: true }).setDepth(54);
 
       // Selection highlight
-      const highlight = this.add.graphics().setDepth(52).setAlpha(0);
-      highlight.lineStyle(2, tower.color, 0.8);
-      highlight.strokeRoundedRect(x, y, cardWidth, 106, 8);
-      highlight.fillStyle(tower.color, 0.1);
-      highlight.fillRoundedRect(x, y, cardWidth, 106, 8);
+      const highlight = this.add.graphics().setDepth(55).setAlpha(0);
+      highlight.lineStyle(3, tower.color, 1);
+      highlight.strokeRoundedRect(x - 1, y - 1, cardWidth + 2, cardHeight + 2, 7);
+      highlight.fillStyle(tower.color, 0.15);
+      highlight.fillRoundedRect(x, y, cardWidth, cardHeight, 6);
+
+      const icon = portrait; // for affordability alpha
 
       this.barItems.push({ key, hitArea, highlight, icon, cost: tower.cost });
 
@@ -252,18 +245,18 @@ export class GameScene extends Phaser.Scene {
   }
 
   createControls() {
-    // Start/next wave button
-    const btnX = GAME_WIDTH - 80;
-    const btnY = MAP_HEIGHT + 35;
+    // Start/next wave button — right side
+    const btnX = GAME_WIDTH - 62;
+    const btnY = MAP_HEIGHT + 42;
 
     this.startBtnBg = this.add.graphics().setDepth(55);
     this.drawStartBtn(0xffd740, 0xc8a030);
 
     this.startBtnText = this.add.text(btnX, btnY, '▶ 시작', {
-      fontSize: '16px', color: '#2a1a00', fontFamily: 'sans-serif', fontStyle: 'bold',
+      fontSize: '18px', color: '#1a1a00', fontFamily: 'sans-serif', fontStyle: 'bold',
     }).setOrigin(0.5).setDepth(56);
 
-    const startHit = this.add.rectangle(btnX, btnY, 100, 40, 0x000000, 0)
+    const startHit = this.add.rectangle(btnX, btnY, 110, 50, 0x000000, 0)
       .setInteractive({ useHandCursor: true }).setDepth(57);
 
     startHit.on('pointerdown', () => {
@@ -278,21 +271,21 @@ export class GameScene extends Phaser.Scene {
       }
     });
 
-    // Speed button
-    const spdX = GAME_WIDTH - 80;
-    const spdY = MAP_HEIGHT + 80;
+    // Speed button — below start button
+    const spdX = GAME_WIDTH - 62;
+    const spdY = MAP_HEIGHT + 96;
 
     this.add.graphics().setDepth(55)
-      .fillStyle(0x1a1a2e, 0.8)
-      .fillRoundedRect(spdX - 40, spdY - 16, 80, 32, 6)
-      .lineStyle(1, 0xffd740, 0.2)
-      .strokeRoundedRect(spdX - 40, spdY - 16, 80, 32, 6);
+      .fillStyle(0x0f1a2a, 0.9)
+      .fillRoundedRect(spdX - 45, spdY - 18, 90, 36, 6)
+      .lineStyle(1, 0xffd740, 0.3)
+      .strokeRoundedRect(spdX - 45, spdY - 18, 90, 36, 6);
 
     this.speedText = this.add.text(spdX, spdY, '▶ 1x', {
-      fontSize: '13px', color: '#ffd740', fontFamily: 'sans-serif',
+      fontSize: '14px', color: '#ffd740', fontFamily: 'sans-serif', fontStyle: 'bold',
     }).setOrigin(0.5).setDepth(56);
 
-    const spdHit = this.add.rectangle(spdX, spdY, 80, 32, 0x000000, 0)
+    const spdHit = this.add.rectangle(spdX, spdY, 90, 36, 0x000000, 0)
       .setInteractive({ useHandCursor: true }).setDepth(57);
 
     spdHit.on('pointerdown', () => {
@@ -302,13 +295,13 @@ export class GameScene extends Phaser.Scene {
   }
 
   drawStartBtn(color1, color2) {
-    const btnX = GAME_WIDTH - 80;
-    const btnY = MAP_HEIGHT + 35;
+    const btnX = GAME_WIDTH - 62;
+    const btnY = MAP_HEIGHT + 42;
     this.startBtnBg.clear();
     this.startBtnBg.fillGradientStyle(color1, color1, color2, color2);
-    this.startBtnBg.fillRoundedRect(btnX - 50, btnY - 20, 100, 40, 8);
-    this.startBtnBg.lineStyle(2, color1, 0.5);
-    this.startBtnBg.strokeRoundedRect(btnX - 50, btnY - 20, 100, 40, 8);
+    this.startBtnBg.fillRoundedRect(btnX - 50, btnY - 22, 100, 44, 8);
+    this.startBtnBg.lineStyle(2, color1, 0.6);
+    this.startBtnBg.strokeRoundedRect(btnX - 50, btnY - 22, 100, 44, 8);
   }
 
   showWaveAnnouncement() {

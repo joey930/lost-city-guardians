@@ -12,34 +12,20 @@ export class Tower {
     this.lastAttackTime = 0;
     this.buffedDamage = 0;
 
-    // Platform (wooden/stone base)
-    this.platform = scene.add.image(this.x, this.y + 8, 'tower_platform')
-      .setDisplaySize(54, 36).setDepth(7);
-
-    // Shadow on platform
-    this.shadow = scene.add.ellipse(this.x, this.y + 6, 30, 10, 0x000000, 0.25)
+    // Ground shadow
+    this.shadow = scene.add.ellipse(this.x, this.y + 18, 34, 10, 0x000000, 0.3)
       .setDepth(7);
 
-    // Color glow behind character
-    this.glowCircle = scene.add.circle(this.x, this.y - 8, 24, data.color, 0.12)
-      .setDepth(8);
-    scene.tweens.add({
-      targets: this.glowCircle,
-      scaleX: 1.3, scaleY: 1.3, alpha: 0.06,
-      duration: 1200, yoyo: true, repeat: -1, ease: 'Sine.easeInOut',
-    });
+    // Character sprite — full AI art character on the map
+    this.sprite = scene.add.image(this.x, this.y - 4, `char_${towerKey}`)
+      .setDisplaySize(54, 54).setDepth(9);
 
-    // Character sprite — full AI art, sized for in-game
-    this.sprite = scene.add.image(this.x, this.y - 10, `char_${towerKey}`)
-      .setDisplaySize(50, 50).setDepth(9);
-
-    // Idle animation — bob + squash-stretch
-    this.baseY = this.y - 10;
+    // Idle animation — gentle bob
+    this.baseY = this.y - 4;
     scene.tweens.add({
       targets: this.sprite,
-      y: this.baseY - 5,
-      scaleY: 1.04, scaleX: 0.96,
-      duration: 900 + Phaser.Math.Between(0, 400),
+      y: this.baseY - 3,
+      duration: 1000 + Phaser.Math.Between(0, 400),
       yoyo: true, repeat: -1,
       ease: 'Sine.easeInOut',
     });
@@ -116,10 +102,8 @@ export class Tower {
   }
 
   destroy() {
-    this.platform.destroy();
     this.shadow.destroy();
     this.sprite.destroy();
-    this.glowCircle.destroy();
     this.rangeCircle.destroy();
     this.label.destroy();
   }
