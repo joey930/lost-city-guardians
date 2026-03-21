@@ -21,6 +21,7 @@ const BUILDING_COLORS = {
     market: 0xFFD700,
     defense_tower: 0x505050,
     gate: 0xB8860B,
+    gun_smithy: 0x3A3A3A,
     stable: 0xD2691E,
     citadel: 0x1C1C1C,
     catapult: 0x8B6914,
@@ -290,6 +291,25 @@ export function drawBuildingSprite(buildingId, tileSize, alpha) {
         g.circle(S / 2 - 4, S / 2 + 8, 2).fill(0x555555);
         g.circle(S / 2 + 4, S / 2 + 8, 2).fill(0x555555);
         g.rect(m, m, s, s).stroke({ width: 1, color: 0x707070 });
+    } else if (buildingId === 'gun_smithy') {
+        shadow(m, m + 4, s, s - 4);
+        // Dark stone building
+        g.roundRect(m, m + 4, s, s - 4, 2).fill(0x3A3A3A);
+        // Chimney with smoke
+        g.rect(S - 8, m, 4, 8).fill(0x4A4A4A);
+        g.circle(S - 6, m - 2, 2).fill({ color: 0x999999, alpha: 0.5 });
+        g.circle(S - 7, m - 5, 1.5).fill({ color: 0xAAAAAA, alpha: 0.3 });
+        // Forge glow (orange)
+        g.rect(S / 2 - 4, S / 2 + 2, 8, 5).fill(0x222222);
+        g.rect(S / 2 - 3, S / 2 + 3, 6, 3).fill(0xFF6600);
+        g.rect(S / 2 - 2, S / 2 + 4, 4, 1).fill(0xFFAA33);
+        // Musket on rack (horizontal gun shape)
+        g.moveTo(m + 4, m + 8).lineTo(S - m - 4, m + 8).stroke({ width: 2, color: 0x666666 });
+        g.moveTo(m + 4, m + 8).lineTo(m + 8, m + 12).stroke({ width: 2.5, color: 0x8B6914 });
+        // Second musket
+        g.moveTo(m + 4, m + 12).lineTo(S - m - 4, m + 12).stroke({ width: 2, color: 0x555555 });
+        // Outline
+        g.roundRect(m, m + 4, s, s - 4, 2).stroke({ width: 1, color: 0x555555 });
     } else if (buildingId === 'stable') {
         shadow(m, m + 4, s, s - 4);
         // Wide building with warm brown

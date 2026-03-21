@@ -130,6 +130,12 @@ export const BUILDING_TYPES = {
         defense: { hp: 120 },
         description: '출입을 통제하는 성문',
     },
+    GUN_SMITHY: {
+        id: 'gun_smithy', name: '총기 제작소', nameEn: 'Gun Smithy', stage: 4,
+        cost: { wood: 45, stone: 30, iron: 25 }, size: 1, buildTime: 25,
+        production: null, populationAdd: 0, produces: 'musketeer',
+        description: '총병을 훈련하는 시설',
+    },
     STABLE: {
         id: 'stable', name: '마구간', nameEn: 'Stable', stage: 4,
         cost: { wood: 50, iron: 20, food: 30 }, size: 1, buildTime: 25,
@@ -155,6 +161,7 @@ export const BUILDING_TYPES = {
 export const UNIT_TYPES = {
     MILITIA: { id: 'militia', name: '민병', hp: 60, attack: 10, defense: 4, speed: 1.5, range: 1, prodTime: 25 },
     ARCHER: { id: 'archer', name: '궁병', hp: 40, attack: 14, defense: 2, speed: 1.2, range: 6, prodTime: 30 },
+    MUSKETEER: { id: 'musketeer', name: '총병', hp: 45, attack: 22, defense: 3, speed: 1.0, range: 7, prodTime: 40 },
     CAVALRY: { id: 'cavalry', name: '기마병', hp: 90, attack: 18, defense: 6, speed: 3.0, range: 1, prodTime: 40 },
 };
 

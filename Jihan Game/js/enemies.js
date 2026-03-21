@@ -6,6 +6,7 @@ const ENEMY_TYPES = {
     BANDIT_ARCHER: { name: '도적 궁수', hp: 30, attack: 14, defense: 2, speed: 0.9, range: 5, color: 0xFF6666 },
     SOLDIER: { name: '적 병사', hp: 90, attack: 15, defense: 7, speed: 1.3, range: 1, color: 0xCC0000 },
     ENEMY_CAVALRY: { name: '적 기마병', hp: 120, attack: 20, defense: 8, speed: 2.8, range: 1, color: 0xAA0000 },
+    ENEMY_MUSKETEER: { name: '적 총병', hp: 35, attack: 24, defense: 3, speed: 0.9, range: 7, color: 0x664444 },
     SIEGE: { name: '공성병', hp: 200, attack: 30, defense: 12, speed: 0.4, range: 2, color: 0x880000 },
 };
 
@@ -77,6 +78,26 @@ function createEnemySprite(enemyType) {
         // Legs
         g.moveTo(-2, 8).lineTo(-3, 11).stroke({ width: 1.5, color: 0x880000 });
         g.moveTo(2, 8).lineTo(3, 11).stroke({ width: 1.5, color: 0x880000 });
+    } else if (enemyType === ENEMY_TYPES.ENEMY_MUSKETEER) {
+        // Enemy musketeer — ranged with musket
+        g.roundRect(-5, -3, 10, 12, 2).fill({ color: 0x000000, alpha: 0.3 });
+        // Dark military coat
+        g.roundRect(-4, -2, 8, 10, 2).fill(0x4A3333);
+        // Belt
+        g.rect(-3, 3, 6, 2).fill(0x2A1A1A);
+        // Face
+        g.circle(0, -5, 3.5).fill(0xC8A878);
+        // Military hat
+        g.rect(-4, -9, 8, 3).fill(0x3A2222);
+        g.rect(-5, -7, 10, 1).fill(0x3A2222); // brim
+        // Musket (long barrel)
+        g.moveTo(4, -2).lineTo(13, -7).stroke({ width: 2.5, color: 0x444444 });
+        g.moveTo(13, -7).lineTo(15, -8).stroke({ width: 2, color: 0x666666 });
+        // Wooden stock
+        g.moveTo(4, -2).lineTo(2, 2).stroke({ width: 3, color: 0x6B4510 });
+        // Legs
+        g.moveTo(-2, 8).lineTo(-3, 11).stroke({ width: 1.5, color: 0x3A2222 });
+        g.moveTo(2, 8).lineTo(3, 11).stroke({ width: 1.5, color: 0x3A2222 });
     } else if (enemyType === ENEMY_TYPES.ENEMY_CAVALRY) {
         // Large mounted figure — intimidating
         // Horse shadow
@@ -236,16 +257,19 @@ export function spawnRaid(gameState) {
     } else if (stage === 4) {
         const soldiers = 10 + Math.floor(Math.random() * 6); // 10-15
         composition.push({ type: 'SOLDIER', count: soldiers });
-        composition.push({ type: 'BANDIT_ARCHER', count: 5 });
+        composition.push({ type: 'ENEMY_MUSKETEER', count: 3 });
+        composition.push({ type: 'BANDIT_ARCHER', count: 4 });
         composition.push({ type: 'ENEMY_CAVALRY', count: 4 });
     } else if (stage >= 5) {
         const mixed = 25 + Math.floor(Math.random() * 10); // 25-34
-        const soldiers = Math.floor(mixed * 0.4);
-        const bandits = Math.floor(mixed * 0.2);
-        const archers = Math.floor(mixed * 0.15);
+        const soldiers = Math.floor(mixed * 0.25);
+        const musketeers = Math.floor(mixed * 0.15);
+        const bandits = Math.floor(mixed * 0.1);
+        const archers = Math.floor(mixed * 0.1);
         const cavalry = Math.floor(mixed * 0.15);
-        const siege = mixed - soldiers - bandits - archers - cavalry;
+        const siege = mixed - soldiers - musketeers - bandits - archers - cavalry;
         composition.push({ type: 'SOLDIER', count: soldiers });
+        composition.push({ type: 'ENEMY_MUSKETEER', count: musketeers });
         composition.push({ type: 'BANDIT', count: bandits });
         composition.push({ type: 'BANDIT_ARCHER', count: archers });
         composition.push({ type: 'ENEMY_CAVALRY', count: cavalry });

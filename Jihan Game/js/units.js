@@ -3,6 +3,7 @@ import { CONFIG, UNIT_TYPES } from './config.js';
 const UNIT_COLORS = {
     MILITIA: 0x800000,
     ARCHER: 0x8B0000,
+    MUSKETEER: 0x4A5568,
     CAVALRY: 0xD2691E,
 };
 
@@ -57,6 +58,29 @@ function drawUnitSprite(unitTypeKey) {
         // Legs
         g.moveTo(-2, 8).lineTo(-3, 11).stroke({ width: 1.5, color: 0x1A6E1A });
         g.moveTo(2, 8).lineTo(3, 11).stroke({ width: 1.5, color: 0x1A6E1A });
+    } else if (unitTypeKey === 'MUSKETEER') {
+        // 1px outline shadow
+        g.roundRect(-5, -3, 10, 12, 2).fill({ color: 0x000000, alpha: 0.3 });
+        // Body in steel blue-gray (military uniform)
+        g.roundRect(-4, -2, 8, 10, 2).fill(0x4A5568);
+        // Belt with ammo pouch
+        g.rect(-3, 3, 6, 2).fill(0x2D3748);
+        g.rect(3, 2, 2, 3).fill(0x744210); // ammo pouch
+        // Head
+        g.circle(0, -5, 4).fill(0xDEB887);
+        g.circle(0, -5, 4).stroke({ width: 1, color: 0xAA8855 });
+        // Hat (wide brim)
+        g.rect(-5, -9, 10, 2).fill(0x2D3748);
+        g.rect(-3, -11, 6, 3).fill(0x2D3748);
+        // Musket (long barrel extending right)
+        g.moveTo(4, -2).lineTo(12, -6).stroke({ width: 2.5, color: 0x555555 });
+        // Barrel tip (lighter)
+        g.moveTo(12, -6).lineTo(14, -7).stroke({ width: 2, color: 0x888888 });
+        // Wooden stock
+        g.moveTo(4, -2).lineTo(2, 2).stroke({ width: 3, color: 0x8B6914 });
+        // Legs
+        g.moveTo(-2, 8).lineTo(-3, 11).stroke({ width: 1.5, color: 0x2D3748 });
+        g.moveTo(2, 8).lineTo(3, 11).stroke({ width: 1.5, color: 0x2D3748 });
     } else if (unitTypeKey === 'CAVALRY') {
         // Noticeably bigger than infantry
         // Horse body (wider oval 14x8)
