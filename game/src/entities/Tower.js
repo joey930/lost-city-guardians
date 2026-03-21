@@ -13,35 +13,33 @@ export class Tower {
     this.buffedDamage = 0;
 
     // Platform (wooden/stone base)
-    this.platform = scene.add.image(this.x, this.y + 6, 'tower_platform')
-      .setDisplaySize(52, 36).setDepth(7);
+    this.platform = scene.add.image(this.x, this.y + 8, 'tower_platform')
+      .setDisplaySize(54, 36).setDepth(7);
 
     // Shadow on platform
-    this.shadow = scene.add.ellipse(this.x, this.y + 4, 28, 8, 0x000000, 0.2)
+    this.shadow = scene.add.ellipse(this.x, this.y + 6, 30, 10, 0x000000, 0.25)
       .setDepth(7);
 
-    // Character sprite — pixelated style (48px source → 56px display = crisp pixels)
-    this.sprite = scene.add.image(this.x, this.y - 10, `pixel_${towerKey}`)
-      .setDisplaySize(56, 56).setDepth(9);
-    // Nearest-neighbor for pixel art look
-    this.sprite.texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
-
     // Color glow behind character
-    this.glowCircle = scene.add.circle(this.x, this.y - 6, 22, data.color, 0.15)
+    this.glowCircle = scene.add.circle(this.x, this.y - 8, 24, data.color, 0.12)
       .setDepth(8);
     scene.tweens.add({
       targets: this.glowCircle,
-      scaleX: 1.2, scaleY: 1.2, alpha: 0.08,
-      duration: 1000, yoyo: true, repeat: -1, ease: 'Sine.easeInOut',
+      scaleX: 1.3, scaleY: 1.3, alpha: 0.06,
+      duration: 1200, yoyo: true, repeat: -1, ease: 'Sine.easeInOut',
     });
 
-    // Idle bob + slight squash-stretch animation
+    // Character sprite — full AI art, sized for in-game
+    this.sprite = scene.add.image(this.x, this.y - 10, `char_${towerKey}`)
+      .setDisplaySize(50, 50).setDepth(9);
+
+    // Idle animation — bob + squash-stretch
     this.baseY = this.y - 10;
     scene.tweens.add({
       targets: this.sprite,
-      y: this.baseY - 4,
-      scaleY: 1.03, scaleX: 0.97,
-      duration: 800 + Phaser.Math.Between(0, 400),
+      y: this.baseY - 5,
+      scaleY: 1.04, scaleX: 0.96,
+      duration: 900 + Phaser.Math.Between(0, 400),
       yoyo: true, repeat: -1,
       ease: 'Sine.easeInOut',
     });
