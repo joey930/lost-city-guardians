@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>잃어버린 도시의 수호자 — 디펜스</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap');
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Noto Sans KR', sans-serif; background: #1a0e2e; color: #e0e0e0; overflow-x: hidden; }
+
+  /* TAB NAV */
+  .tab-nav {
+    display: flex; justify-content: center; gap: 6px; padding: 12px 10px;
+    background: linear-gradient(180deg, #1a0a2a, #0f0820);
+    position: sticky; top: 0; z-index: 100;
+    border-bottom: 2px solid rgba(255, 200, 50, 0.3);
+  }
+  .tab-btn {
+    padding: 10px 20px; border: 2px solid rgba(255, 200, 50, 0.25);
+    background: linear-gradient(180deg, #2a1a40, #1a0e2e); color: #c8a860;
+    border-radius: 10px; cursor: pointer; font-family: inherit; font-size: 13px; font-weight: 700;
+    transition: all 0.3s; text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+  }
+  .tab-btn:hover { background: linear-gradient(180deg, #3a2a55, #2a1a40); }
+  .tab-btn.active {
+    background: linear-gradient(180deg, #c8a030, #8a6a10);
+    color: #fff; border-color: #ffd740;
+    box-shadow: 0 0 15px rgba(255, 200, 50, 0.4), inset 0 1px 0 rgba(255,255,255,0.3);
+    text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+  }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* ===== CHARACTER CARDS ===== */
+  .char-section { padding: 30px 15px; max-width: 1100px; margin: 0 auto; }
+  .section-title {
+    font-size: 28px; font-weight: 900; text-align: center; margin-bottom: 25px;
+    color: #ffd740; text-shadow: 0 0 20px rgba(255,200,50,0.3), 0 2px 4px rgba(0,0,0,0.5);
+  }
+  .char-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+
+  .char-card {
+    border-radius: 14px; overflow: hidden; cursor: pointer; position: relative;
+    border: 3px solid var(--char-border);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1);
+    transition: all 0.3s;
+  }
+  .char-card:hover {
+    transform: translateY(-5px) scale(1.02);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.6), 0 0 20px var(--char-glow);
+  }
+
+  .char-portrait {
+    height: 220px; position: relative; overflow: hidden;
+    background: var(--char-bg);
+  }
+  /* Gradient overlay at bottom of portrait */
+  .char-portrait::after {
+    content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 80px;
+    background: linear-gradient(transparent, rgba(15,8,30,0.95));
+    z-index: 3;
+  }
+
+  /* Detailed character illustration via layered CSS */
+  .char-figure {
+    position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 160px; height: 200px; z-index: 2;
+  }
+  /* Shoulders/Cape */
+  .fig-cape {
+    position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 120px; height: 100px;
+    border-radius: 20px 20px 0 0;
+    z-index: 2;
+  }
+  /* Collar/uniform detail */
+  .fig-collar {
+    position: absolute; bottom: 70px; left: 50%; transform: translateX(-50%);
+    width: 40px; height: 20px; border-radius: 0 0 20px 20px;
+    z-index: 3;
+  }
+  /* Badge/brooch */
+  .fig-badge {
+    position: absolute; bottom: 55px; left: 50%; transform: translateX(-50%);
+    width: 22px; height: 22px; border-radius: 50%;
+    z-index: 4;
+    box-shadow: 0 0 8px var(--char-glow);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px;
+  }
+  /* Head */
+  .fig-head {
+    position: absolute; top: 30px; left: 50%; transform: translateX(-50%);
+    width: 70px; height: 78px; border-radius: 50% 50% 45% 45%;
+    z-index: 4;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+  }
+  /* Hair back layer */
+  .fig-hair-back {
+    position: absolute; top: 18px; left: 50%; transform: translateX(-50%);
+    z-index: 3;
+  }
+  /* Hair front/bangs */
+  .fig-hair-front {
+    position: absolute; top: 22px; left: 50%; transform: translateX(-50%);
+    z-index: 5;
+  }
+  /* Eyes */
+  .fig-eyes {
+    position: absolute; top: 62px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 16px; z-index: 6;
+  }
+  .fig-eye {
+    width: 14px; height: 14px; border-radius: 50%;
+    position: relative;
+    box-shadow: 0 0 6px var(--eye-glow);
+  }
+  .fig-eye::before {
+    content: ''; position: absolute; width: 7px; height: 7px;
+    background: #0a0a1a; border-radius: 50%; top: 4px; left: 4px;
+  }
+  .fig-eye::after {
+    content: ''; position: absolute; width: 3px; height: 3px;
+    background: #fff; border-radius: 50%; top: 3px; left: 7px;
+  }
+  /* Mouth hint */
+  .fig-mouth {
+    position: absolute; top: 82px; left: 50%; transform: translateX(-50%);
+    width: 12px; height: 4px; border-radius: 0 0 6px 6px;
+    z-index: 6;
+  }
+  /* Aura effect behind character */
+  .fig-aura {
+    position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
+    width: 120px; height: 120px; border-radius: 50%;
+    filter: blur(30px); opacity: 0.4; z-index: 1;
+    animation: auraPulse 3s ease-in-out infinite;
+  }
+  @keyframes auraPulse {
+    0%,100% { opacity: 0.3; transform: translateX(-50%) scale(1); }
+    50% { opacity: 0.5; transform: translateX(-50%) scale(1.15); }
+  }
+
+  /* Rarity stars */
+  .char-rarity {
+    position: absolute; top: 10px; left: 10px; z-index: 5;
+    font-size: 14px; letter-spacing: 1px;
+    text-shadow: 0 0 6px rgba(255,200,0,0.8);
+  }
+  /* Cost badge */
+  .char-cost {
+    position: absolute; top: 10px; right: 10px; z-index: 5;
+    background: linear-gradient(135deg, rgba(0,0,0,0.7), rgba(20,10,40,0.8));
+    padding: 4px 10px; border-radius: 20px;
+    font-size: 13px; font-weight: 900; color: #ffd740;
+    border: 1px solid rgba(255,200,50,0.3);
+    backdrop-filter: blur(4px);
+  }
+  /* Ability icon */
+  .char-ability-badge {
+    position: absolute; bottom: 10px; right: 10px; z-index: 5;
+    width: 40px; height: 40px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; border: 2px solid rgba(255,255,255,0.3);
+    box-shadow: 0 0 10px var(--char-glow);
+  }
+
+  /* Info panel */
+  .char-info {
+    padding: 14px; background: linear-gradient(180deg, #150d25, #0f0820);
+  }
+  .char-name { font-size: 17px; font-weight: 900; color: var(--char-color); margin-bottom: 1px; }
+  .char-name-en { font-size: 10px; color: #5a5a7a; margin-bottom: 8px; }
+  .char-role-tag {
+    display: inline-block; padding: 3px 10px; border-radius: 20px;
+    font-size: 10px; font-weight: 700;
+    background: linear-gradient(135deg, var(--char-glow), transparent);
+    color: #fff; margin-bottom: 10px;
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+  .char-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .stat { display: flex; align-items: center; gap: 4px; font-size: 10px; color: #7a7a9a; }
+  .stat-label { width: 24px; }
+  .stat-bar { flex: 1; height: 6px; background: rgba(255,255,255,0.08); border-radius: 3px; overflow: hidden; }
+  .stat-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--char-color), var(--char-glow)); }
+
+  /* ===== MAIN MENU ===== */
+  .menu-frame {
+    max-width: 1000px; margin: 0 auto; min-height: 600px; position: relative;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 40px 20px; overflow: hidden;
+  }
+  /* Animated background elements */
+  .menu-bg { position: absolute; inset: 0; overflow: hidden; }
+  .menu-orb {
+    position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.2;
+    animation: orbFloat 8s ease-in-out infinite;
+  }
+  @keyframes orbFloat {
+    0%,100% { transform: translate(0,0); }
+    33% { transform: translate(20px,-30px); }
+    66% { transform: translate(-15px,20px); }
+  }
+  .menu-particles {
+    position: absolute; inset: 0;
+    background-image: radial-gradient(circle, rgba(255,200,50,0.15) 1px, transparent 1px);
+    background-size: 50px 50px;
+    animation: particleDrift 20s linear infinite;
+  }
+  @keyframes particleDrift {
+    0% { background-position: 0 0; }
+    100% { background-position: 50px 50px; }
+  }
+  .menu-title {
+    font-size: 52px; font-weight: 900; text-align: center; z-index: 2;
+    background: linear-gradient(180deg, #ffd740, #ff8c00, #ffd740);
+    background-size: 100% 200%;
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    animation: goldShimmer 3s ease-in-out infinite;
+    text-shadow: none; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.5));
+  }
+  @keyframes goldShimmer {
+    0%,100% { background-position: 0% 0%; }
+    50% { background-position: 0% 100%; }
+  }
+  .menu-subtitle {
+    font-size: 18px; color: #8a7a5a; letter-spacing: 12px; margin-bottom: 40px; z-index: 2;
+  }
+  .menu-crest {
+    width: 80px; height: 80px; margin-bottom: 20px; z-index: 2;
+    background: radial-gradient(circle, #ffd740 30%, #c8a030 60%, transparent 70%);
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 36px; box-shadow: 0 0 30px rgba(255,200,50,0.3);
+    border: 3px solid #c8a030;
+    animation: crestGlow 2s ease-in-out infinite;
+  }
+  @keyframes crestGlow {
+    0%,100% { box-shadow: 0 0 20px rgba(255,200,50,0.2); }
+    50% { box-shadow: 0 0 40px rgba(255,200,50,0.5); }
+  }
+  .menu-buttons { display: flex; flex-direction: column; gap: 10px; z-index: 2; width: 300px; }
+  .menu-btn {
+    padding: 16px 32px; border-radius: 12px; font-family: inherit;
+    font-size: 16px; font-weight: 900; cursor: pointer; transition: all 0.3s;
+    text-align: center; border: none; position: relative; overflow: hidden;
+  }
+  .menu-btn-primary {
+    background: linear-gradient(180deg, #ffd740, #c8a030, #aa8010);
+    color: #2a1a00; box-shadow: 0 4px 15px rgba(255,200,50,0.3), inset 0 1px 0 rgba(255,255,255,0.4);
+    border: 2px solid #e8c840;
+    text-shadow: 0 1px 0 rgba(255,255,255,0.3);
+  }
+  .menu-btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(255,200,50,0.5); }
+  .menu-btn-secondary {
+    background: linear-gradient(180deg, #2a1a45, #1a0e30);
+    color: #c8a860; border: 2px solid rgba(200,160,80,0.3);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+  }
+  .menu-btn-secondary:hover { background: linear-gradient(180deg, #3a2a55, #2a1a40); border-color: #c8a860; }
+  /* Menu character row */
+  .menu-char-row {
+    display: flex; gap: 12px; margin-top: 40px; z-index: 2;
+  }
+  .menu-char-thumb {
+    width: 52px; height: 52px; border-radius: 50%;
+    border: 2px solid rgba(255,200,50,0.3); cursor: pointer;
+    transition: all 0.3s; overflow: hidden; position: relative;
+  }
+  .menu-char-thumb:hover { transform: scale(1.15); border-color: #ffd740; box-shadow: 0 0 12px rgba(255,200,50,0.4); }
+  .menu-char-inner {
+    width: 100%; height: 100%; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+
+  /* ===== GAME SCREEN - COC Style ===== */
+  .game-screen { max-width: 1000px; margin: 0 auto; padding: 15px; }
+  .screen-frame {
+    border: 3px solid rgba(255,200,50,0.3); border-radius: 14px;
+    overflow: hidden; background: #0a1a0a;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.6), inset 0 0 60px rgba(0,50,0,0.1);
+  }
+  /* HUD */
+  .game-hud {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 16px;
+    background: linear-gradient(180deg, rgba(20,10,5,0.95), rgba(40,25,10,0.9));
+    border-bottom: 2px solid rgba(255,200,50,0.2);
+  }
+  .hud-left { display: flex; align-items: center; gap: 12px; }
+  .hud-right { display: flex; align-items: center; gap: 14px; }
+  .hud-res {
+    display: flex; align-items: center; gap: 4px;
+    background: linear-gradient(180deg, rgba(0,0,0,0.5), rgba(0,0,0,0.3));
+    padding: 4px 12px 4px 4px; border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .hud-res-icon {
+    width: 26px; height: 26px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; font-size: 14px;
+  }
+  .hud-res-val { font-size: 14px; font-weight: 900; }
+  .stage-info { text-align: left; }
+  .stage-ch { font-size: 10px; color: #8a7a5a; }
+  .stage-nm { font-size: 15px; color: #ffd740; font-weight: 900; }
+
+  /* Game Map - Rich terrain */
+  .game-map {
+    height: 440px; position: relative; overflow: hidden;
+    background:
+      radial-gradient(ellipse at 20% 30%, rgba(30,80,30,0.5), transparent 40%),
+      radial-gradient(ellipse at 80% 70%, rgba(30,80,30,0.5), transparent 40%),
+      radial-gradient(ellipse at 50% 50%, rgba(20,60,20,0.3), transparent 60%),
+      linear-gradient(180deg, #1a3a1a, #0f2a0f, #0a1a0a);
+  }
+  /* Grass texture */
+  .game-map::before {
+    content: ''; position: absolute; inset: 0;
+    background-image:
+      radial-gradient(circle 2px, rgba(40,100,40,0.3) 0%, transparent 100%),
+      radial-gradient(circle 1px, rgba(60,120,40,0.2) 0%, transparent 100%);
+    background-size: 20px 20px, 13px 17px;
+    background-position: 0 0, 7px 9px;
+    z-index: 1;
+  }
+
+  /* Dirt path for enemies */
+  .dirt-path {
+    position: absolute; z-index: 2;
+    background:
+      linear-gradient(90deg, rgba(80,50,20,0.6), rgba(100,65,25,0.7), rgba(80,50,20,0.6));
+    border: 1px solid rgba(60,35,10,0.4);
+  }
+  .dirt-h { height: 44px; border-radius: 4px; }
+  .dirt-v { width: 44px; border-radius: 4px; }
+  .d1 { top: 55px; left: -5px; width: 72%; }
+  .d2 { top: 55px; left: 68%; height: 130px; }
+  .d3 { top: 141px; left: 18%; width: 52%; }
+  .d4 { top: 141px; left: 18%; height: 130px; }
+  .d5 { top: 227px; left: 18%; width: 72%; }
+  .d6 { top: 227px; right: 8%; height: 130px; }
+  .d7 { top: 313px; left: 8%; width: 85%; }
+
+  /* Decorative elements */
+  .deco {
+    position: absolute; z-index: 3; pointer-events: none;
+  }
+  /* Trees */
+  .tree {
+    width: 36px; height: 44px; position: absolute; z-index: 3;
+  }
+  .tree-top {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: radial-gradient(circle at 40% 40%, #4a8a30, #2a5a1a, #1a3a0a);
+    box-shadow: 0 4px 6px rgba(0,0,0,0.4), inset 0 -4px 8px rgba(0,0,0,0.2);
+    position: absolute; top: 0; left: 2px;
+  }
+  .tree-trunk {
+    width: 8px; height: 16px; background: linear-gradient(90deg, #4a3020, #6a4a30, #4a3020);
+    position: absolute; bottom: 0; left: 14px; border-radius: 2px;
+  }
+  .t1 { top: 10px; left: 75%; }
+  .t2 { top: 110px; left: 82%; }
+  .t3 { top: 180px; left: 5%; }
+  .t4 { top: 280px; left: 3%; }
+  .t5 { top: 370px; left: 70%; }
+  .t6 { top: 15px; left: 85%; }
+
+  /* Stone/Rock */
+  .rock {
+    position: absolute; z-index: 3;
+    background: radial-gradient(ellipse at 35% 35%, #8a8a8a, #5a5a5a, #3a3a3a);
+    border-radius: 40% 50% 45% 55%;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.5);
+  }
+  .r1 { width: 20px; height: 14px; top: 130px; left: 8%; }
+  .r2 { width: 16px; height: 12px; top: 350px; left: 60%; }
+  .r3 { width: 24px; height: 16px; top: 400px; left: 20%; }
+
+  /* Placed characters on map */
+  .map-char {
+    position: absolute; z-index: 10; cursor: pointer; transition: transform 0.2s;
+  }
+  .map-char:hover { transform: scale(1.1); }
+  .map-char-circle {
+    width: 54px; height: 54px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; position: relative;
+    border: 3px solid; box-shadow: 0 3px 10px rgba(0,0,0,0.5);
+  }
+  .map-char-circle::after {
+    content: ''; position: absolute; bottom: -6px; left: 50%; transform: translateX(-50%);
+    width: 40px; height: 10px; background: rgba(0,0,0,0.35);
+    border-radius: 50%; filter: blur(3px);
+  }
+  .map-char-name {
+    position: absolute; top: -18px; left: 50%; transform: translateX(-50%);
+    font-size: 9px; font-weight: 900; color: #fff; white-space: nowrap;
+    background: rgba(0,0,0,0.6); padding: 1px 6px; border-radius: 8px;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+  }
+  .map-char-lvl {
+    position: absolute; bottom: -4px; right: -4px;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: linear-gradient(135deg, #ffd740, #aa8010);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 9px; font-weight: 900; color: #2a1a00;
+    border: 1px solid #e8c840;
+  }
+  /* Range indicator */
+  .map-range {
+    position: absolute; border-radius: 50%; border: 1.5px dashed;
+    opacity: 0.2; pointer-events: none; z-index: 9;
+  }
+
+  .mc-sophie { top: 95px; left: 195px; }
+  .mc-sophie .map-char-circle {
+    background: radial-gradient(circle at 40% 40%, #5a9aff, #2a4aaa);
+    border-color: #7ab8ff;
+  }
+  .mc-sophie .map-range {
+    width: 140px; height: 140px; top: -43px; left: -43px;
+    border-color: #5a9aff; background: rgba(90,138,255,0.05);
+  }
+
+  .mc-fitz { top: 80px; left: 280px; }
+  .mc-fitz .map-char-circle {
+    background: radial-gradient(circle at 40% 40%, #4ac8e8, #1a5a7a);
+    border-color: #6ae8ff;
+  }
+
+  .mc-tam { top: 245px; left: 420px; }
+  .mc-tam .map-char-circle {
+    background: radial-gradient(circle at 40% 40%, #7a4aaa, #2a1a4a);
+    border-color: #aa7aee;
+  }
+
+  .mc-wylie { top: 250px; left: 540px; }
+  .mc-wylie .map-char-circle {
+    background: radial-gradient(circle at 40% 40%, #c8a830, #5a4a10);
+    border-color: #ffd740;
+  }
+
+  /* Synergy visual connection */
+  .syn-link {
+    position: absolute; z-index: 8; pointer-events: none;
+  }
+  .syn-line {
+    height: 4px; border-radius: 2px;
+    animation: synPulse 1.5s ease-in-out infinite;
+  }
+  @keyframes synPulse {
+    0%,100% { opacity: 0.4; } 50% { opacity: 0.9; }
+  }
+  .syn-tag {
+    position: absolute; font-size: 9px; font-weight: 900; padding: 2px 8px;
+    border-radius: 10px; white-space: nowrap; z-index: 11;
+  }
+  /* Sophie+Fitz synergy */
+  .syn1-line {
+    position: absolute; top: 107px; left: 222px; width: 82px;
+    background: linear-gradient(90deg, #5a8aff, #4ac8e8);
+  }
+  .syn1-tag {
+    top: 68px; left: 218px;
+    color: #8ac8ff; background: rgba(30,60,120,0.8);
+    border: 1px solid rgba(90,138,255,0.5);
+  }
+  /* Tam+Wylie synergy */
+  .syn2-line {
+    position: absolute; top: 268px; left: 448px; width: 116px;
+    background: linear-gradient(90deg, #8a5aee, #ffd740);
+  }
+  .syn2-tag {
+    top: 234px; left: 458px;
+    color: #e0b0ff; background: rgba(80,30,120,0.8);
+    border: 1px solid rgba(160,100,255,0.5);
+  }
+
+  /* Enemy units */
+  .map-enemy {
+    position: absolute; z-index: 8;
+    border-radius: 8px; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+    animation: enemyBob 2s ease-in-out infinite;
+  }
+  @keyframes enemyBob {
+    0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); }
+  }
+  .enemy-hp-bar {
+    position: absolute; top: -8px; left: 3px; right: 3px; height: 4px;
+    background: rgba(0,0,0,0.6); border-radius: 2px; overflow: hidden;
+  }
+  .enemy-hp-fill { height: 100%; border-radius: 2px; }
+  .enemy-hp-green { background: linear-gradient(90deg, #4a4, #6e6); }
+  .enemy-hp-yellow { background: linear-gradient(90deg, #aa0, #cc4); }
+  .enemy-hp-red { background: linear-gradient(90deg, #a33, #e44); }
+
+  .enemy-grunt {
+    width: 34px; height: 34px; font-size: 16px;
+    background: linear-gradient(180deg, #6a2222, #3a1111);
+    border: 2px solid #aa3333;
+  }
+  .enemy-ogre {
+    width: 42px; height: 42px; font-size: 20px;
+    background: linear-gradient(180deg, #7a5020, #4a2a0a);
+    border: 2px solid #aa7733;
+  }
+  .e1 { top: 51px; left: 60px; animation-delay: 0s; }
+  .e2 { top: 51px; left: 120px; animation-delay: 0.4s; }
+  .e3 { top: 48px; left: 20px; animation-delay: 0.8s; }
+  .e4 { top: 137px; left: 380px; animation-delay: 0.2s; }
+  .e5 { top: 308px; left: 280px; animation-delay: 0.6s; }
+
+  /* Attack projectiles */
+  .atk-ring {
+    position: absolute; width: 50px; height: 50px; border-radius: 50%;
+    z-index: 7; pointer-events: none;
+    animation: atkExpand 1.5s ease-out infinite;
+  }
+  @keyframes atkExpand {
+    0% { transform: scale(0.4); opacity: 0.8; }
+    100% { transform: scale(1.6); opacity: 0; }
+  }
+  .atk1 { top: 78px; left: 178px; border: 2px solid rgba(90,138,255,0.5); }
+  .atk2 { top: 232px; left: 522px; border: 2px solid rgba(255,215,64,0.5); }
+
+  /* Base building */
+  .base-bldg {
+    position: absolute; bottom: 15px; right: 20px; z-index: 10;
+    width: 70px; height: 75px; display: flex; flex-direction: column;
+    align-items: center; justify-content: flex-end;
+  }
+  .base-roof {
+    width: 65px; height: 30px;
+    background: linear-gradient(180deg, #4a6aaa, #2a3a6a);
+    clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+    position: relative;
+  }
+  .base-roof::after {
+    content: '🏳️'; position: absolute; top: -8px; left: 50%; transform: translateX(-50%);
+    font-size: 12px;
+  }
+  .base-walls {
+    width: 50px; height: 35px;
+    background: linear-gradient(180deg, #c8b890, #a89870, #8a7a5a);
+    border: 2px solid #6a5a3a;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 0 0 4px 4px;
+  }
+  .base-door {
+    width: 14px; height: 20px; background: #3a2a1a;
+    border-radius: 7px 7px 0 0; border: 1px solid #2a1a0a;
+  }
+  .base-label {
+    font-size: 9px; font-weight: 900; color: #ffd740;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.8); margin-top: 2px;
+  }
+
+  /* Bottom character bar */
+  .char-bar {
+    display: flex; align-items: center; gap: 6px;
+    padding: 10px 14px;
+    background: linear-gradient(0deg, rgba(20,10,5,0.98), rgba(40,25,10,0.95));
+    border-top: 2px solid rgba(255,200,50,0.2);
+    overflow-x: auto;
+  }
+  .bar-slot {
+    flex-shrink: 0; width: 62px; height: 74px; border-radius: 10px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 2px; cursor: pointer; position: relative; transition: all 0.2s;
+    background: linear-gradient(180deg, rgba(40,25,10,0.6), rgba(20,10,5,0.8));
+    border: 2px solid rgba(255,200,50,0.15);
+  }
+  .bar-slot:hover { border-color: var(--c); }
+  .bar-slot.sel {
+    border-color: var(--c);
+    box-shadow: 0 0 12px var(--g);
+    background: linear-gradient(180deg, rgba(60,40,15,0.6), rgba(30,15,5,0.8));
+  }
+  .bar-icon {
+    width: 32px; height: 32px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; font-size: 15px;
+    border: 2px solid rgba(255,255,255,0.2);
+  }
+  .bar-name { font-size: 9px; font-weight: 700; color: #a89870; }
+  .bar-cost { font-size: 9px; color: #ffd740; font-weight: 900; }
+
+  .bar-ult {
+    flex-shrink: 0; width: 62px; height: 74px; border-radius: 10px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 2px; cursor: pointer;
+    background: linear-gradient(135deg, rgba(80,30,100,0.5), rgba(100,60,10,0.5));
+    border: 2px solid rgba(180,100,255,0.3);
+    font-size: 9px; font-weight: 900; color: #c89aff;
+    animation: ultGlow 2s ease-in-out infinite;
+  }
+  @keyframes ultGlow {
+    0%,100% { box-shadow: 0 0 5px rgba(180,100,255,0.15); }
+    50% { box-shadow: 0 0 15px rgba(180,100,255,0.35); }
+  }
+  .speed-ctrl {
+    margin-left: auto; display: flex; gap: 4px;
+  }
+  .spd-btn {
+    padding: 6px 10px; border-radius: 6px;
+    border: 1px solid rgba(255,200,50,0.2);
+    background: rgba(40,25,10,0.6); color: #8a7a5a;
+    font-size: 11px; font-weight: 700; cursor: pointer; font-family: inherit;
+  }
+  .spd-btn.on { background: rgba(200,160,40,0.25); color: #ffd740; border-color: rgba(255,200,50,0.4); }
+
+  /* ===== STAGE SELECT ===== */
+  .stage-screen { max-width: 1000px; margin: 0 auto; padding: 15px; }
+  .stage-frame {
+    border: 3px solid rgba(255,200,50,0.2); border-radius: 14px;
+    overflow: hidden; background: linear-gradient(180deg, #150d25, #0f0820);
+    box-shadow: 0 10px 40px rgba(0,0,0,0.5); padding: 25px;
+  }
+  .ch-section { margin-bottom: 25px; }
+  .ch-title {
+    font-size: 16px; font-weight: 900; color: #ffd740; margin-bottom: 10px;
+    display: flex; align-items: center; gap: 8px;
+    text-shadow: 0 0 8px rgba(255,200,50,0.2);
+  }
+  .ch-badge {
+    padding: 2px 10px; border-radius: 10px; font-size: 10px;
+    background: rgba(255,200,50,0.1); color: #c8a860;
+    border: 1px solid rgba(255,200,50,0.2);
+  }
+  .st-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+  .st-card {
+    background: linear-gradient(180deg, #1e1535, #120d20);
+    border: 2px solid rgba(100,80,140,0.25); border-radius: 12px;
+    padding: 14px 8px; text-align: center; cursor: pointer; transition: all 0.2s;
+    position: relative; overflow: hidden;
+  }
+  .st-card:hover { border-color: #c8a860; transform: translateY(-2px); }
+  .st-card.done { border-color: rgba(100,220,100,0.3); }
+  .st-card.done::before {
+    content: '✓'; position: absolute; top: 6px; right: 8px;
+    color: #6ae06a; font-size: 12px; font-weight: 900;
+  }
+  .st-card.boss { border-color: rgba(255,80,80,0.4); background: linear-gradient(180deg, #251520, #150d15); }
+  .st-card.locked { opacity: 0.35; cursor: not-allowed; }
+  .st-num { font-size: 24px; font-weight: 900; color: #5a5a8a; margin-bottom: 3px; }
+  .st-card.done .st-num { color: #6ae06a; }
+  .st-card.boss .st-num { color: #ff6688; }
+  .st-map { font-size: 10px; color: #5a5a7a; margin-bottom: 6px; }
+  .st-stars { font-size: 14px; letter-spacing: 2px; }
+  .sf { color: #ffd740; text-shadow: 0 0 4px rgba(255,200,50,0.5); }
+  .se { color: #2a2a3a; }
+
+  /* ===== SYNERGY ===== */
+  .syn-section { max-width: 1000px; margin: 0 auto; padding: 15px; }
+  .syn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .syn-card {
+    background: linear-gradient(135deg, #1e1535, #150d25);
+    border: 2px solid rgba(180,120,255,0.15); border-radius: 14px;
+    padding: 18px; transition: all 0.3s;
+  }
+  .syn-card:hover { border-color: rgba(180,120,255,0.4); box-shadow: 0 0 20px rgba(180,120,255,0.1); }
+  .syn-hdr { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .syn-icons { display: flex; }
+  .syn-ic {
+    width: 30px; height: 30px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; border: 2px solid rgba(0,0,0,0.3); margin-left: -5px;
+  }
+  .syn-ic:first-child { margin-left: 0; }
+  .syn-nm { font-size: 15px; font-weight: 900; color: #d8a0ff; }
+  .syn-tp {
+    font-size: 9px; padding: 2px 8px; border-radius: 10px; margin-left: auto;
+    background: rgba(100,60,200,0.2); color: #a88aee;
+    border: 1px solid rgba(100,60,200,0.2);
+  }
+  .syn-desc { font-size: 12px; color: #8a8aaa; line-height: 1.6; }
+  .syn-eff {
+    margin-top: 8px; padding: 6px 10px; background: rgba(100,60,200,0.08);
+    border-radius: 8px; font-size: 10px; color: #b8a8ee;
+    border: 1px solid rgba(100,60,200,0.1);
+  }
+
+  /* ===== BEAM SHOWCASE ===== */
+  .beam-section { max-width: 1000px; margin: 0 auto; padding: 15px; }
+  .beam-frame {
+    border: 3px solid rgba(180,100,255,0.3); border-radius: 14px;
+    overflow: hidden; background: radial-gradient(ellipse at center, #1a0e2e, #0a0515);
+    height: 320px; position: relative;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .beam-char {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    width: 66px; height: 66px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; font-size: 26px;
+    z-index: 10; border: 3px solid;
+  }
+  .beam-tam-c {
+    left: 80px;
+    background: radial-gradient(circle at 40% 40%, #7a4aaa, #2a1a4a);
+    border-color: #aa7aee;
+    box-shadow: 0 0 25px rgba(138,90,238,0.5);
+  }
+  .beam-wylie-c {
+    right: 80px;
+    background: radial-gradient(circle at 40% 40%, #c8a830, #5a4a10);
+    border-color: #ffd740;
+    box-shadow: 0 0 25px rgba(255,215,64,0.5);
+  }
+  .beam-ray {
+    position: absolute; left: 113px; right: 113px; top: 50%; transform: translateY(-50%);
+    height: 14px;
+    background: linear-gradient(90deg, #8a5aee, #b070ff, #d890ff, #ffc870, #ffd740);
+    border-radius: 7px; z-index: 5;
+    box-shadow: 0 0 40px rgba(180,100,255,0.6), 0 0 80px rgba(180,100,255,0.3);
+    animation: beamFire 0.5s ease-out forwards, beamGlow 1s ease-in-out infinite 0.5s;
+  }
+  @keyframes beamFire { 0% { opacity: 0; height: 4px; } 100% { opacity: 1; height: 14px; } }
+  @keyframes beamGlow {
+    0%,100% { box-shadow: 0 0 40px rgba(180,100,255,0.5), 0 0 80px rgba(180,100,255,0.2); }
+    50% { box-shadow: 0 0 60px rgba(180,100,255,0.8), 0 0 120px rgba(180,100,255,0.4); }
+  }
+  .beam-spark {
+    position: absolute; border-radius: 50%;
+    animation: sparkFloat 2s ease-in-out infinite;
+  }
+  @keyframes sparkFloat {
+    0%,100% { transform: translateY(0) scale(1); opacity: 0.8; }
+    50% { transform: translateY(-25px) scale(0.4); opacity: 0; }
+  }
+  .beam-hit {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    width: 32px; height: 32px; border-radius: 6px;
+    background: linear-gradient(180deg, rgba(200,40,40,0.6), rgba(100,20,20,0.6));
+    border: 2px solid rgba(255,60,60,0.4);
+    display: flex; align-items: center; justify-content: center; font-size: 14px;
+    z-index: 8; animation: hitFlash 0.5s ease-in-out infinite;
+  }
+  @keyframes hitFlash { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+  .beam-info {
+    position: absolute; top: 30px; left: 50%; transform: translateX(-50%);
+    font-size: 12px; color: #d8a0ff; background: rgba(60,20,100,0.7);
+    padding: 6px 18px; border-radius: 20px;
+    border: 1px solid rgba(180,100,255,0.3); z-index: 10;
+    backdrop-filter: blur(4px);
+  }
+  .beam-title {
+    position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%);
+    font-size: 22px; font-weight: 900; z-index: 10;
+    background: linear-gradient(90deg, #8a5aee, #ffd740);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+  }
+
+  @media (max-width: 900px) {
+    .char-grid { grid-template-columns: repeat(2, 1fr); }
+    .syn-grid { grid-template-columns: 1fr; }
+    .st-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<nav class="tab-nav">
+  <button class="tab-btn active" onclick="showTab('menu',this)">메인 메뉴</button>
+  <button class="tab-btn" onclick="showTab('chars',this)">캐릭터</button>
+  <button class="tab-btn" onclick="showTab('game',this)">전투 화면</button>
+  <button class="tab-btn" onclick="showTab('stages',this)">스테이지</button>
+  <button class="tab-btn" onclick="showTab('synergy',this)">시너지</button>
+  <button class="tab-btn" onclick="showTab('beam',this)">보라색 빔</button>
+</nav>
+
+<!-- MAIN MENU -->
+<div id="tab-menu" class="tab-content active">
+  <div class="menu-frame">
+    <div class="menu-bg">
+      <div class="menu-orb" style="width:400px;height:400px;background:#4a2aaa;top:-100px;left:-100px;"></div>
+      <div class="menu-orb" style="width:300px;height:300px;background:#aa6a20;bottom:-80px;right:-80px;animation-delay:2s;"></div>
+      <div class="menu-orb" style="width:200px;height:200px;background:#2a6aee;top:40%;left:60%;animation-delay:4s;"></div>
+      <div class="menu-particles"></div>
+    </div>
+    <div class="menu-crest">⚜️</div>
+    <div class="menu-title">잃어버린 도시의 수호자</div>
+    <div class="menu-subtitle">디 펜 스</div>
+    <div class="menu-buttons">
+      <button class="menu-btn menu-btn-primary">⚔️ 모험 시작</button>
+      <button class="menu-btn menu-btn-secondary">👥 수호자 관리</button>
+      <button class="menu-btn menu-btn-secondary">🔗 시너지 도감</button>
+      <button class="menu-btn menu-btn-secondary">⚙️ 설정</button>
+    </div>
+    <div class="menu-char-row">
+      <div class="menu-char-thumb"><div class="menu-char-inner" style="background:radial-gradient(circle,#5a9aff,#2a4aaa);">🧠</div></div>
+      <div class="menu-char-thumb"><div class="menu-char-inner" style="background:radial-gradient(circle,#ee6a3a,#aa4a2a);">💫</div></div>
+      <div class="menu-char-thumb"><div class="menu-char-inner" style="background:radial-gradient(circle,#4ac8e8,#1a5a7a);">🎯</div></div>
+      <div class="menu-char-thumb"><div class="menu-char-inner" style="background:radial-gradient(circle,#b868d8,#6a2a8a);">👻</div></div>
+      <div class="menu-char-thumb"><div class="menu-char-inner" style="background:radial-gradient(circle,#4aea6a,#1a6a3a);">🔧</div></div>
+      <div class="menu-char-thumb"><div class="menu-char-inner" style="background:radial-gradient(circle,#7a4aaa,#2a1a4a);">🌑</div></div>
+      <div class="menu-char-thumb"><div class="menu-char-inner" style="background:radial-gradient(circle,#4ac8ff,#1a4a8a);">🌊</div></div>
+      <div class="menu-char-thumb"><div class="menu-char-inner" style="background:radial-gradient(circle,#c8a830,#5a4a10);">✨</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- CHARACTERS -->
+<div id="tab-chars" class="tab-content">
+  <div class="char-section">
+    <div class="section-title">⚜️ 수호자 GUARDIANS</div>
+    <div class="char-grid">
+
+      <!-- Sophie -->
+      <div class="char-card" style="--char-color:#5a9aff;--char-glow:rgba(90,158,255,0.4);--char-border:#4a7acc;--char-bg:linear-gradient(180deg,#2a4a8a,#1a2a5a,#0f1a3a);--eye-glow:rgba(136,100,50,0.6);">
+        <div class="char-rarity">⭐⭐⭐</div>
+        <div class="char-cost">💎 120</div>
+        <div class="char-portrait">
+          <div class="fig-aura" style="background:#3a6aee;"></div>
+          <div class="char-figure">
+            <div class="fig-hair-back" style="width:80px;height:90px;background:linear-gradient(180deg,#c8a050,#a88030,#886820);border-radius:40px 40px 30px 30px;top:15px;"></div>
+            <div class="fig-head" style="background:linear-gradient(180deg,#f8dcc8,#f0c8a8,#e8b898);"></div>
+            <div class="fig-hair-front" style="width:72px;height:35px;background:linear-gradient(180deg,#d4aa58,#c89840);border-radius:36px 36px 20px 20px;"></div>
+            <div class="fig-eyes"><div class="fig-eye" style="background:#996633;"></div><div class="fig-eye" style="background:#996633;"></div></div>
+            <div class="fig-mouth" style="background:#d89a80;"></div>
+            <div class="fig-cape" style="background:linear-gradient(180deg,#3a5a9a,#2a4078,#1a2a5a);"></div>
+            <div class="fig-collar" style="background:#e8d8c0;"></div>
+            <div class="fig-badge" style="background:radial-gradient(circle,#ffd740,#c8a030);border:1px solid #e8c840;">⚜️</div>
+          </div>
+          <div class="char-ability-badge" style="background:radial-gradient(circle,#5a8aff,#2a4aaa);">🧠</div>
+        </div>
+        <div class="char-info">
+          <div class="char-name">소피 포스터</div>
+          <div class="char-name-en">Sophie Foster</div>
+          <div class="char-role-tag">원거리 딜러</div>
+          <div class="char-stats">
+            <div class="stat"><span class="stat-label">공격</span><div class="stat-bar"><div class="stat-fill" style="width:85%"></div></div></div>
+            <div class="stat"><span class="stat-label">범위</span><div class="stat-bar"><div class="stat-fill" style="width:75%"></div></div></div>
+            <div class="stat"><span class="stat-label">속도</span><div class="stat-bar"><div class="stat-fill" style="width:60%"></div></div></div>
+            <div class="stat"><span class="stat-label">체력</span><div class="stat-bar"><div class="stat-fill" style="width:50%"></div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Keefe -->
+      <div class="char-card" style="--char-color:#ee7a4a;--char-glow:rgba(238,122,74,0.4);--char-border:#cc6030;--char-bg:linear-gradient(180deg,#8a3a1a,#5a2010,#3a1008);--eye-glow:rgba(68,136,204,0.6);">
+        <div class="char-rarity">⭐⭐⭐</div>
+        <div class="char-cost">💎 80</div>
+        <div class="char-portrait">
+          <div class="fig-aura" style="background:#ee6a3a;"></div>
+          <div class="char-figure">
+            <div class="fig-hair-back" style="width:72px;height:50px;background:linear-gradient(180deg,#e8d89a,#d4c478);border-radius:36px 36px 20px 20px;top:16px;"></div>
+            <div class="fig-head" style="background:linear-gradient(180deg,#f8dcc8,#f0c8a8,#e8b898);"></div>
+            <div class="fig-hair-front" style="width:74px;height:38px;background:linear-gradient(180deg,#ece0a8,#dcd088);border-radius:38px 38px 15px 15px;top:18px;"></div>
+            <div class="fig-eyes"><div class="fig-eye" style="background:#4488cc;"></div><div class="fig-eye" style="background:#4488cc;"></div></div>
+            <div class="fig-mouth" style="background:#d89a80;width:14px;border-radius:0 0 7px 7px;"></div>
+            <div class="fig-cape" style="background:linear-gradient(180deg,#aa4a2a,#883818,#662a10);"></div>
+            <div class="fig-collar" style="background:#c8a880;"></div>
+            <div class="fig-badge" style="background:radial-gradient(circle,#ee8844,#cc6620);border:1px solid #ee8844;">🛡️</div>
+          </div>
+          <div class="char-ability-badge" style="background:radial-gradient(circle,#ee6a3a,#aa4a2a);">💫</div>
+        </div>
+        <div class="char-info">
+          <div class="char-name">키프 센센</div>
+          <div class="char-name-en">Keefe Sencen</div>
+          <div class="char-role-tag">서포터 / 디버퍼</div>
+          <div class="char-stats">
+            <div class="stat"><span class="stat-label">공격</span><div class="stat-bar"><div class="stat-fill" style="width:45%"></div></div></div>
+            <div class="stat"><span class="stat-label">범위</span><div class="stat-bar"><div class="stat-fill" style="width:80%"></div></div></div>
+            <div class="stat"><span class="stat-label">속도</span><div class="stat-bar"><div class="stat-fill" style="width:70%"></div></div></div>
+            <div class="stat"><span class="stat-label">체력</span><div class="stat-bar"><div class="stat-fill" style="width:55%"></div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fitz -->
+      <div class="char-card" style="--char-color:#4ac8e8;--char-glow:rgba(74,200,232,0.4);--char-border:#2a8aaa;--char-bg:linear-gradient(180deg,#1a5a7a,#0f3a5a,#081a3a);--eye-glow:rgba(34,170,204,0.6);">
+        <div class="char-rarity">⭐⭐⭐</div>
+        <div class="char-cost">💎 90</div>
+        <div class="char-portrait">
+          <div class="fig-aura" style="background:#2a8aaa;"></div>
+          <div class="char-figure">
+            <div class="fig-hair-back" style="width:72px;height:50px;background:linear-gradient(180deg,#1a1a2a,#0f0f1a);border-radius:36px 36px 20px 20px;top:16px;"></div>
+            <div class="fig-head" style="background:linear-gradient(180deg,#f0d8b8,#e8c8a0,#e0b890);"></div>
+            <div class="fig-hair-front" style="width:72px;height:36px;background:linear-gradient(180deg,#2a2a3a,#1a1a2a);border-radius:36px 36px 15px 15px;top:20px;"></div>
+            <div class="fig-eyes"><div class="fig-eye" style="background:#22aacc;"></div><div class="fig-eye" style="background:#22aacc;"></div></div>
+            <div class="fig-mouth" style="background:#d89a80;"></div>
+            <div class="fig-cape" style="background:linear-gradient(180deg,#2a6a8a,#1a4a6a,#0f2a4a);"></div>
+            <div class="fig-collar" style="background:#d8c8a0;"></div>
+            <div class="fig-badge" style="background:radial-gradient(circle,#4ac8e8,#2a8aaa);border:1px solid #4ac8e8;">⚜️</div>
+          </div>
+          <div class="char-ability-badge" style="background:radial-gradient(circle,#4ac8e8,#1a5a7a);">🎯</div>
+        </div>
+        <div class="char-info">
+          <div class="char-name">피츠 배커</div>
+          <div class="char-name-en">Fitz Vacker</div>
+          <div class="char-role-tag">원거리 딜러</div>
+          <div class="char-stats">
+            <div class="stat"><span class="stat-label">공격</span><div class="stat-bar"><div class="stat-fill" style="width:90%"></div></div></div>
+            <div class="stat"><span class="stat-label">범위</span><div class="stat-bar"><div class="stat-fill" style="width:55%"></div></div></div>
+            <div class="stat"><span class="stat-label">속도</span><div class="stat-bar"><div class="stat-fill" style="width:65%"></div></div></div>
+            <div class="stat"><span class="stat-label">체력</span><div class="stat-bar"><div class="stat-fill" style="width:60%"></div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Biana -->
+      <div class="char-card" style="--char-color:#d88aee;--char-glow:rgba(216,138,238,0.4);--char-border:#a060c0;--char-bg:linear-gradient(180deg,#5a2a7a,#3a1a5a,#1a0a3a);--eye-glow:rgba(34,170,204,0.6);">
+        <div class="char-rarity">⭐⭐⭐</div>
+        <div class="char-cost">💎 100</div>
+        <div class="char-portrait">
+          <div class="fig-aura" style="background:#8a3aaa;"></div>
+          <div class="char-figure">
+            <div class="fig-hair-back" style="width:84px;height:100px;background:linear-gradient(180deg,#2a1a2a,#1a0f1a,#0f080f);border-radius:42px 42px 35px 35px;top:12px;"></div>
+            <div class="fig-head" style="background:linear-gradient(180deg,#f0d8b8,#e8c8a0,#e0b890);"></div>
+            <div class="fig-hair-front" style="width:74px;height:36px;background:linear-gradient(180deg,#2a1a2a,#1a0f1a);border-radius:37px 37px 20px 20px;top:20px;"></div>
+            <div class="fig-eyes"><div class="fig-eye" style="background:#22aacc;"></div><div class="fig-eye" style="background:#22aacc;"></div></div>
+            <div class="fig-mouth" style="background:#d89a80;"></div>
+            <div class="fig-cape" style="background:linear-gradient(180deg,#7a3a9a,#5a2a7a,#3a1a5a);"></div>
+            <div class="fig-collar" style="background:#d8c8e0;"></div>
+            <div class="fig-badge" style="background:radial-gradient(circle,#d88aee,#a060c0);border:1px solid #d88aee;">🌸</div>
+          </div>
+          <div class="char-ability-badge" style="background:radial-gradient(circle,#d88aee,#6a2a8a);">👻</div>
+        </div>
+        <div class="char-info">
+          <div class="char-name">비아나 배커</div>
+          <div class="char-name-en">Biana Vacker</div>
+          <div class="char-role-tag">암살자</div>
+          <div class="char-stats">
+            <div class="stat"><span class="stat-label">공격</span><div class="stat-bar"><div class="stat-fill" style="width:80%"></div></div></div>
+            <div class="stat"><span class="stat-label">범위</span><div class="stat-bar"><div class="stat-fill" style="width:30%"></div></div></div>
+            <div class="stat"><span class="stat-label">속도</span><div class="stat-bar"><div class="stat-fill" style="width:90%"></div></div></div>
+            <div class="stat"><span class="stat-label">체력</span><div class="stat-bar"><div class="stat-fill" style="width:40%"></div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dex -->
+      <div class="char-card" style="--char-color:#4aea6a;--char-glow:rgba(74,234,106,0.4);--char-border:#2aaa4a;--char-bg:linear-gradient(180deg,#1a5a2a,#0f3a1a,#081a0a);--eye-glow:rgba(100,180,230,0.6);">
+        <div class="char-rarity">⭐⭐</div>
+        <div class="char-cost">💎 85</div>
+        <div class="char-portrait">
+          <div class="fig-aura" style="background:#2aaa4a;"></div>
+          <div class="char-figure">
+            <div class="fig-hair-back" style="width:68px;height:45px;background:linear-gradient(180deg,#cc6644,#aa4422);border-radius:34px 34px 18px 18px;top:18px;"></div>
+            <div class="fig-head" style="background:linear-gradient(180deg,#f8e0c8,#f0ccb0,#e8bca0);"></div>
+            <div class="fig-hair-front" style="width:70px;height:34px;background:linear-gradient(180deg,#d87050,#c05838);border-radius:35px 35px 18px 18px;top:22px;"></div>
+            <div class="fig-eyes"><div class="fig-eye" style="background:#66bbee;"></div><div class="fig-eye" style="background:#66bbee;"></div></div>
+            <div class="fig-mouth" style="background:#d89a80;width:14px;border-radius:0 0 7px 7px;"></div>
+            <div class="fig-cape" style="background:linear-gradient(180deg,#2a7a4a,#1a5a3a,#0f3a2a);"></div>
+            <div class="fig-collar" style="background:#c8d8c0;"></div>
+            <div class="fig-badge" style="background:radial-gradient(circle,#4aea6a,#2aaa4a);border:1px solid #4aea6a;">⚙️</div>
+          </div>
+          <div class="char-ability-badge" style="background:radial-gradient(circle,#4aea6a,#1a6a3a);">🔧</div>
+        </div>
+        <div class="char-info">
+          <div class="char-name">덱스 디즈니</div>
+          <div class="char-name-en">Dex Dizznee</div>
+          <div class="char-role-tag">기술 / 함정</div>
+          <div class="char-stats">
+            <div class="stat"><span class="stat-label">공격</span><div class="stat-bar"><div class="stat-fill" style="width:50%"></div></div></div>
+            <div class="stat"><span class="stat-label">범위</span><div class="stat-bar"><div class="stat-fill" style="width:70%"></div></div></div>
+            <div class="stat"><span class="stat-label">속도</span><div class="stat-bar"><div class="stat-fill" style="width:55%"></div></div></div>
+            <div class="stat"><span class="stat-label">체력</span><div class="stat-bar"><div class="stat-fill" style="width:65%"></div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tam -->
+      <div class="char-card" style="--char-color:#9a6aee;--char-glow:rgba(154,106,238,0.4);--char-border:#6a3aaa;--char-bg:linear-gradient(180deg,#3a1a5a,#2a0f3a,#1a0a2a);--eye-glow:rgba(120,140,180,0.6);">
+        <div class="char-rarity">⭐⭐⭐</div>
+        <div class="char-cost">💎 95</div>
+        <div class="char-portrait">
+          <div class="fig-aura" style="background:#6a3aaa;"></div>
+          <div class="char-figure">
+            <div class="fig-hair-back" style="width:72px;height:55px;background:linear-gradient(180deg,#1a1a2a,#0a0a15);border-radius:36px 36px 20px 20px;top:14px;"></div>
+            <div class="fig-head" style="background:linear-gradient(180deg,#e8c8a8,#d8b898,#c8a888);"></div>
+            <div class="fig-hair-front" style="width:76px;height:42px;background:linear-gradient(180deg,#1a1a2a,#0a0a15);border-radius:38px 38px 10px 10px;top:16px;"></div>
+            <div class="fig-eyes"><div class="fig-eye" style="background:#8899bb;"></div><div class="fig-eye" style="background:#8899bb;"></div></div>
+            <div class="fig-mouth" style="background:#c8887a;"></div>
+            <div class="fig-cape" style="background:linear-gradient(180deg,#3a2a5a,#2a1a4a,#1a0f2a);"></div>
+            <div class="fig-collar" style="background:#4a4a6a;"></div>
+            <div class="fig-badge" style="background:radial-gradient(circle,#9a6aee,#5a3a8a);border:1px solid #9a6aee;">⚡</div>
+          </div>
+          <div class="char-ability-badge" style="background:radial-gradient(circle,#8a5aee,#2a1a4a);">🌑</div>
+        </div>
+        <div class="char-info">
+          <div class="char-name">탐 송</div>
+          <div class="char-name-en">Tam Song</div>
+          <div class="char-role-tag">탱커 / CC</div>
+          <div class="char-stats">
+            <div class="stat"><span class="stat-label">공격</span><div class="stat-bar"><div class="stat-fill" style="width:60%"></div></div></div>
+            <div class="stat"><span class="stat-label">범위</span><div class="stat-bar"><div class="stat-fill" style="width:50%"></div></div></div>
+            <div class="stat"><span class="stat-label">속도</span><div class="stat-bar"><div class="stat-fill" style="width:40%"></div></div></div>
+            <div class="stat"><span class="stat-label">체력</span><div class="stat-bar"><div class="stat-fill" style="width:90%"></div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Linh -->
+      <div class="char-card" style="--char-color:#4ac8ff;--char-glow:rgba(74,200,255,0.4);--char-border:#2a8acc;--char-bg:linear-gradient(180deg,#1a4a7a,#0f2a5a,#081a3a);--eye-glow:rgba(120,140,180,0.6);">
+        <div class="char-rarity">⭐⭐⭐</div>
+        <div class="char-cost">💎 100</div>
+        <div class="char-portrait">
+          <div class="fig-aura" style="background:#2a6aaa;"></div>
+          <div class="char-figure">
+            <div class="fig-hair-back" style="width:82px;height:95px;background:linear-gradient(180deg,#1a1a2a,#0a0a15,#050510);border-radius:41px 41px 30px 30px;top:13px;"></div>
+            <div class="fig-head" style="background:linear-gradient(180deg,#e8c8a8,#d8b898,#c8a888);"></div>
+            <div class="fig-hair-front" style="width:74px;height:38px;background:linear-gradient(180deg,#1a1a2a,#0a0a15);border-radius:37px 37px 18px 18px;top:18px;"></div>
+            <div class="fig-eyes"><div class="fig-eye" style="background:#8899bb;"></div><div class="fig-eye" style="background:#8899bb;"></div></div>
+            <div class="fig-mouth" style="background:#c8887a;"></div>
+            <div class="fig-cape" style="background:linear-gradient(180deg,#2a6a9a,#1a4a7a,#0f2a5a);"></div>
+            <div class="fig-collar" style="background:#b8c8e0;"></div>
+            <div class="fig-badge" style="background:radial-gradient(circle,#4ac8ff,#2a8acc);border:1px solid #4ac8ff;">🛡️</div>
+          </div>
+          <div class="char-ability-badge" style="background:radial-gradient(circle,#4ac8ff,#1a4a8a);">🌊</div>
+        </div>
+        <div class="char-info">
+          <div class="char-name">린 송</div>
+          <div class="char-name-en">Linh Song</div>
+          <div class="char-role-tag">범위 딜러</div>
+          <div class="char-stats">
+            <div class="stat"><span class="stat-label">공격</span><div class="stat-bar"><div class="stat-fill" style="width:75%"></div></div></div>
+            <div class="stat"><span class="stat-label">범위</span><div class="stat-bar"><div class="stat-fill" style="width:95%"></div></div></div>
+            <div class="stat"><span class="stat-label">속도</span><div class="stat-bar"><div class="stat-fill" style="width:50%"></div></div></div>
+            <div class="stat"><span class="stat-label">체력</span><div class="stat-bar"><div class="stat-fill" style="width:45%"></div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Wylie -->
+      <div class="char-card" style="--char-color:#ffd740;--char-glow:rgba(255,215,64,0.4);--char-border:#c8a030;--char-bg:linear-gradient(180deg,#6a4a10,#4a3008,#2a1a05);--eye-glow:rgba(68,136,170,0.6);">
+        <div class="char-rarity">⭐⭐⭐</div>
+        <div class="char-cost">💎 95</div>
+        <div class="char-portrait">
+          <div class="fig-aura" style="background:#aa8a20;"></div>
+          <div class="char-figure">
+            <div class="fig-hair-back" style="width:68px;height:45px;background:linear-gradient(180deg,#2a2a2a,#1a1a1a);border-radius:34px 34px 18px 18px;top:18px;"></div>
+            <div class="fig-head" style="background:linear-gradient(180deg,#9a7a58,#8a6a48,#7a5a38);"></div>
+            <div class="fig-hair-front" style="width:70px;height:34px;background:linear-gradient(180deg,#2a2a2a,#1a1a1a);border-radius:35px 35px 16px 16px;top:22px;"></div>
+            <div class="fig-eyes"><div class="fig-eye" style="background:#4488aa;"></div><div class="fig-eye" style="background:#4488aa;"></div></div>
+            <div class="fig-mouth" style="background:#8a6a50;"></div>
+            <div class="fig-cape" style="background:linear-gradient(180deg,#b89828,#8a7018,#5a480a);"></div>
+            <div class="fig-collar" style="background:#e8d8a0;"></div>
+            <div class="fig-badge" style="background:radial-gradient(circle,#ffd740,#c8a030);border:1px solid #ffd740;">☀️</div>
+          </div>
+          <div class="char-ability-badge" style="background:radial-gradient(circle,#ffd740,#6a5a10);">✨</div>
+        </div>
+        <div class="char-info">
+          <div class="char-name">와일리 엔달</div>
+          <div class="char-name-en">Wylie Endal</div>
+          <div class="char-role-tag">원거리 딜러 / 서포터</div>
+          <div class="char-stats">
+            <div class="stat"><span class="stat-label">공격</span><div class="stat-bar"><div class="stat-fill" style="width:70%"></div></div></div>
+            <div class="stat"><span class="stat-label">범위</span><div class="stat-bar"><div class="stat-fill" style="width:85%"></div></div></div>
+            <div class="stat"><span class="stat-label">속도</span><div class="stat-bar"><div class="stat-fill" style="width:60%"></div></div></div>
+            <div class="stat"><span class="stat-label">체력</span><div class="stat-bar"><div class="stat-fill" style="width:55%"></div></div></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- GAME SCREEN -->
+<div id="tab-game" class="tab-content">
+  <div class="game-screen">
+    <div class="section-title">⚔️ 전투 화면</div>
+    <div class="screen-frame">
+      <div class="game-hud">
+        <div class="hud-left">
+          <div class="stage-info"><div class="stage-ch">챕터 2</div><div class="stage-nm">잃어버린 도시 광장</div></div>
+        </div>
+        <div class="hud-right">
+          <div class="hud-res">
+            <div class="hud-res-icon" style="background:radial-gradient(circle,#ffd740,#c8a030);">💎</div>
+            <span class="hud-res-val" style="color:#ffd740;">340</span>
+          </div>
+          <div class="hud-res">
+            <div class="hud-res-icon" style="background:radial-gradient(circle,#ff4466,#aa2233);">⚔</div>
+            <span class="hud-res-val" style="color:#ff8899;">3/8</span>
+          </div>
+          <div class="hud-res">
+            <div class="hud-res-icon" style="background:radial-gradient(circle,#ff4466,#aa2233);">❤</div>
+            <span class="hud-res-val" style="color:#ff8899;">❤❤❤</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="game-map">
+        <!-- Dirt paths -->
+        <div class="dirt-path dirt-h d1"></div>
+        <div class="dirt-path dirt-v d2"></div>
+        <div class="dirt-path dirt-h d3"></div>
+        <div class="dirt-path dirt-v d4"></div>
+        <div class="dirt-path dirt-h d5"></div>
+        <div class="dirt-path dirt-v d6"></div>
+        <div class="dirt-path dirt-h d7"></div>
+
+        <!-- Trees -->
+        <div class="tree t1"><div class="tree-top"></div><div class="tree-trunk"></div></div>
+        <div class="tree t2"><div class="tree-top"></div><div class="tree-trunk"></div></div>
+        <div class="tree t3"><div class="tree-top"></div><div class="tree-trunk"></div></div>
+        <div class="tree t4"><div class="tree-top"></div><div class="tree-trunk"></div></div>
+        <div class="tree t5"><div class="tree-top"></div><div class="tree-trunk"></div></div>
+        <div class="tree t6"><div class="tree-top"></div><div class="tree-trunk"></div></div>
+
+        <!-- Rocks -->
+        <div class="rock r1"></div>
+        <div class="rock r2"></div>
+        <div class="rock r3"></div>
+
+        <!-- Characters on map -->
+        <div class="map-char mc-sophie">
+          <div class="map-char-name">소피</div>
+          <div class="map-char-circle">🧠<div class="map-char-lvl">7</div></div>
+          <div class="map-range"></div>
+        </div>
+        <div class="map-char mc-fitz">
+          <div class="map-char-name">피츠</div>
+          <div class="map-char-circle" style="background:radial-gradient(circle at 40% 40%,#4ac8e8,#1a5a7a);border-color:#6ae8ff;">🎯<div class="map-char-lvl">6</div></div>
+        </div>
+        <div class="map-char mc-tam">
+          <div class="map-char-name">탐</div>
+          <div class="map-char-circle" style="background:radial-gradient(circle at 40% 40%,#7a4aaa,#2a1a4a);border-color:#aa7aee;">🌑<div class="map-char-lvl">5</div></div>
+        </div>
+        <div class="map-char mc-wylie">
+          <div class="map-char-name">와일리</div>
+          <div class="map-char-circle" style="background:radial-gradient(circle at 40% 40%,#c8a830,#5a4a10);border-color:#ffd740;">✨<div class="map-char-lvl">5</div></div>
+        </div>
+
+        <!-- Synergy links -->
+        <div class="syn-link"><div class="syn-line syn1-line"></div></div>
+        <div class="syn-tag syn1-tag">⚡ 정신 연결 2x</div>
+        <div class="syn-link"><div class="syn-line syn2-line"></div></div>
+        <div class="syn-tag syn2-tag">💜 보라색 빔 준비중...</div>
+
+        <!-- Attack effects -->
+        <div class="atk-ring atk1"></div>
+        <div class="atk-ring atk2"></div>
+
+        <!-- Enemies -->
+        <div class="map-enemy enemy-grunt e1">👤<div class="enemy-hp-bar"><div class="enemy-hp-fill enemy-hp-yellow" style="width:65%"></div></div></div>
+        <div class="map-enemy enemy-grunt e2">👤<div class="enemy-hp-bar"><div class="enemy-hp-fill enemy-hp-green" style="width:100%"></div></div></div>
+        <div class="map-enemy enemy-ogre e3">👹<div class="enemy-hp-bar"><div class="enemy-hp-fill enemy-hp-green" style="width:85%"></div></div></div>
+        <div class="map-enemy enemy-grunt e4">👤<div class="enemy-hp-bar"><div class="enemy-hp-fill enemy-hp-red" style="width:30%"></div></div></div>
+        <div class="map-enemy enemy-grunt e5">👤<div class="enemy-hp-bar"><div class="enemy-hp-fill enemy-hp-green" style="width:80%"></div></div></div>
+
+        <!-- Base -->
+        <div class="base-bldg">
+          <div class="base-roof"></div>
+          <div class="base-walls"><div class="base-door"></div></div>
+          <div class="base-label">폭스파이어</div>
+        </div>
+      </div>
+
+      <!-- Bottom bar -->
+      <div class="char-bar">
+        <div class="bar-slot sel" style="--c:#5a9aff;--g:rgba(90,158,255,0.3);">
+          <div class="bar-icon" style="background:radial-gradient(circle,#3a6aee,#1a2a6a);">🧠</div>
+          <div class="bar-name">소피</div><div class="bar-cost">💎120</div>
+        </div>
+        <div class="bar-slot" style="--c:#ee7a4a;--g:rgba(238,122,74,0.3);">
+          <div class="bar-icon" style="background:radial-gradient(circle,#ee6a3a,#aa4a2a);">💫</div>
+          <div class="bar-name">키프</div><div class="bar-cost">💎80</div>
+        </div>
+        <div class="bar-slot" style="--c:#4ac8e8;--g:rgba(74,200,232,0.3);">
+          <div class="bar-icon" style="background:radial-gradient(circle,#2a8aaa,#1a3a4a);">🎯</div>
+          <div class="bar-name">피츠</div><div class="bar-cost">💎90</div>
+        </div>
+        <div class="bar-slot" style="--c:#d88aee;--g:rgba(216,138,238,0.3);">
+          <div class="bar-icon" style="background:radial-gradient(circle,#b868d8,#6a2a8a);">👻</div>
+          <div class="bar-name">비아나</div><div class="bar-cost">💎100</div>
+        </div>
+        <div class="bar-slot" style="--c:#4aea6a;--g:rgba(74,234,106,0.3);">
+          <div class="bar-icon" style="background:radial-gradient(circle,#2aaa6a,#1a6a3a);">🔧</div>
+          <div class="bar-name">덱스</div><div class="bar-cost">💎85</div>
+        </div>
+        <div class="bar-slot" style="--c:#9a6aee;--g:rgba(154,106,238,0.3);">
+          <div class="bar-icon" style="background:radial-gradient(circle,#6a3aaa,#2a1a4a);">🌑</div>
+          <div class="bar-name">탐</div><div class="bar-cost">💎95</div>
+        </div>
+        <div class="bar-slot" style="--c:#4ac8ff;--g:rgba(74,200,255,0.3);">
+          <div class="bar-icon" style="background:radial-gradient(circle,#2a8aee,#1a4a8a);">🌊</div>
+          <div class="bar-name">린</div><div class="bar-cost">💎100</div>
+        </div>
+        <div class="bar-slot" style="--c:#ffd740;--g:rgba(255,215,64,0.3);">
+          <div class="bar-icon" style="background:radial-gradient(circle,#aa8a20,#4a3a10);">✨</div>
+          <div class="bar-name">와일리</div><div class="bar-cost">💎95</div>
+        </div>
+        <div class="bar-ult">
+          <span style="font-size:18px;">💜</span>
+          <span>보라색빔</span>
+          <span style="color:#ffd740;">78%</span>
+        </div>
+        <div class="speed-ctrl">
+          <button class="spd-btn">▶1x</button>
+          <button class="spd-btn on">▶▶2x</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- STAGES -->
+<div id="tab-stages" class="tab-content">
+  <div class="stage-screen">
+    <div class="section-title">🗺️ 스테이지 선택</div>
+    <div class="stage-frame">
+      <div class="ch-section">
+        <div class="ch-title">챕터 1 — 폭스파이어 <span class="ch-badge">5/5 클리어</span></div>
+        <div class="st-grid">
+          <div class="st-card done"><div class="st-num">1</div><div class="st-map">학교 정문</div><div class="st-stars"><span class="sf">★★★</span></div></div>
+          <div class="st-card done"><div class="st-num">2</div><div class="st-map">복도</div><div class="st-stars"><span class="sf">★★</span><span class="se">★</span></div></div>
+          <div class="st-card done"><div class="st-num">3</div><div class="st-map">운동장</div><div class="st-stars"><span class="sf">★★★</span></div></div>
+          <div class="st-card done"><div class="st-num">4</div><div class="st-map">도서관</div><div class="st-stars"><span class="sf">★★</span><span class="se">★</span></div></div>
+          <div class="st-card done boss"><div class="st-num">5</div><div class="st-map">교장실 BOSS</div><div class="st-stars"><span class="sf">★</span><span class="se">★★</span></div></div>
+        </div>
+      </div>
+      <div class="ch-section">
+        <div class="ch-title">챕터 2 — 잃어버린 도시 <span class="ch-badge">3/5 클리어</span></div>
+        <div class="st-grid">
+          <div class="st-card done"><div class="st-num">6</div><div class="st-map">도시 광장</div><div class="st-stars"><span class="sf">★★★</span></div></div>
+          <div class="st-card done"><div class="st-num">7</div><div class="st-map">크리스탈 다리</div><div class="st-stars"><span class="sf">★★</span><span class="se">★</span></div></div>
+          <div class="st-card done"><div class="st-num">8</div><div class="st-map">의회 건물</div><div class="st-stars"><span class="sf">★</span><span class="se">★★</span></div></div>
+          <div class="st-card"><div class="st-num">9</div><div class="st-map">에버블레이즈</div><div class="st-stars"><span class="se">★★★</span></div></div>
+          <div class="st-card boss"><div class="st-num">10</div><div class="st-map">도시 성벽 BOSS</div><div class="st-stars"><span class="se">★★★</span></div></div>
+        </div>
+      </div>
+      <div class="ch-section">
+        <div class="ch-title">챕터 3 — 엑실리움 <span class="ch-badge" style="opacity:0.5;">잠김</span></div>
+        <div class="st-grid">
+          <div class="st-card locked"><div class="st-num">11</div><div class="st-map">🔒</div></div>
+          <div class="st-card locked"><div class="st-num">12</div><div class="st-map">🔒</div></div>
+          <div class="st-card locked"><div class="st-num">13</div><div class="st-map">🔒</div></div>
+          <div class="st-card locked"><div class="st-num">14</div><div class="st-map">🔒</div></div>
+          <div class="st-card locked"><div class="st-num">15</div><div class="st-map">🔒</div></div>
+        </div>
+      </div>
+      <div class="ch-section">
+        <div class="ch-title">챕터 4 — 네버신 본거지 <span class="ch-badge" style="opacity:0.5;">잠김</span></div>
+        <div class="st-grid">
+          <div class="st-card locked"><div class="st-num">16</div><div class="st-map">🔒</div></div>
+          <div class="st-card locked"><div class="st-num">17</div><div class="st-map">🔒</div></div>
+          <div class="st-card locked"><div class="st-num">18</div><div class="st-map">🔒</div></div>
+          <div class="st-card locked"><div class="st-num">19</div><div class="st-map">🔒</div></div>
+          <div class="st-card locked"><div class="st-num">20</div><div class="st-map">🔒</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SYNERGY -->
+<div id="tab-synergy" class="tab-content">
+  <div class="syn-section">
+    <div class="section-title">🔗 시너지 조합</div>
+    <div class="syn-grid">
+      <div class="syn-card">
+        <div class="syn-hdr">
+          <div class="syn-icons">
+            <div class="syn-ic" style="background:radial-gradient(circle,#3a6aee,#1a2a6a);">🧠</div>
+            <div class="syn-ic" style="background:radial-gradient(circle,#2a8aaa,#1a3a4a);">🎯</div>
+          </div>
+          <div class="syn-nm">정신 연결</div><div class="syn-tp">패시브</div>
+        </div>
+        <div class="syn-desc">소피와 피츠를 가까이 배치하면 텔레파시가 공명하여 둘 다 공격력 2배</div>
+        <div class="syn-eff">조건: 반경 3칸 이내 배치</div>
+      </div>
+      <div class="syn-card" style="border-color:rgba(200,100,255,0.35);">
+        <div class="syn-hdr">
+          <div class="syn-icons">
+            <div class="syn-ic" style="background:radial-gradient(circle,#6a3aaa,#2a1a4a);">🌑</div>
+            <div class="syn-ic" style="background:radial-gradient(circle,#aa8a20,#4a3a10);">✨</div>
+          </div>
+          <div class="syn-nm">보라색 빔</div><div class="syn-tp">궁극기</div>
+        </div>
+        <div class="syn-desc">탐의 그림자와 와일리의 빛이 합쳐져 보라색 빔 발사. 직선상 모든 적에게 대량 데미지 + 이동 정지 + 방어력 감소</div>
+        <div class="syn-eff">게이지 충전 필요 | 배치 거리 멀수록 범위 증가</div>
+      </div>
+      <div class="syn-card">
+        <div class="syn-hdr">
+          <div class="syn-icons">
+            <div class="syn-ic" style="background:radial-gradient(circle,#6a3aaa,#2a1a4a);">🌑</div>
+            <div class="syn-ic" style="background:radial-gradient(circle,#2a8aee,#1a4a8a);">🌊</div>
+          </div>
+          <div class="syn-nm">쌍둥이 유대</div><div class="syn-tp">패시브</div>
+        </div>
+        <div class="syn-desc">쌍둥이 남매의 유대감으로 둘 다 공격 속도 30% 증가</div>
+        <div class="syn-eff">조건: 반경 4칸 이내 배치</div>
+      </div>
+      <div class="syn-card">
+        <div class="syn-hdr">
+          <div class="syn-icons">
+            <div class="syn-ic" style="background:radial-gradient(circle,#2a8aee,#1a4a8a);">🌊</div>
+            <div class="syn-ic" style="background:radial-gradient(circle,#6a3aaa,#2a1a4a);">🌑</div>
+          </div>
+          <div class="syn-nm">암흑 해일</div><div class="syn-tp">궁극기</div>
+        </div>
+        <div class="syn-desc">그림자가 섞인 검은 파도가 맵 전체를 쓸어버림</div>
+        <div class="syn-eff">게이지 충전 필요 | 맵 전체 범위</div>
+      </div>
+      <div class="syn-card">
+        <div class="syn-hdr">
+          <div class="syn-icons">
+            <div class="syn-ic" style="background:radial-gradient(circle,#3a6aee,#1a2a6a);">🧠</div>
+            <div class="syn-ic" style="background:radial-gradient(circle,#ee6a3a,#aa4a2a);">💫</div>
+          </div>
+          <div class="syn-nm">감정 읽기</div><div class="syn-tp">패시브</div>
+        </div>
+        <div class="syn-desc">소피의 쿨타임 감소 + 키프의 디버프 범위 확대</div>
+        <div class="syn-eff">조건: 반경 3칸 이내 배치</div>
+      </div>
+      <div class="syn-card">
+        <div class="syn-hdr">
+          <div class="syn-icons">
+            <div class="syn-ic" style="background:radial-gradient(circle,#3a6aee,#1a2a6a);">🧠</div>
+            <div class="syn-ic" style="background:radial-gradient(circle,#2a8aaa,#1a3a4a);">🎯</div>
+            <div class="syn-ic" style="background:radial-gradient(circle,#ee6a3a,#aa4a2a);">💫</div>
+          </div>
+          <div class="syn-nm">트리플 마인드</div><div class="syn-tp">궁극기</div>
+        </div>
+        <div class="syn-desc">3명 동시 배치 시 맵 전체 적에게 정신 공격 + 5초 혼란</div>
+        <div class="syn-eff">게이지 충전 필요 | 3명 모두 배치 필수</div>
+      </div>
+      <div class="syn-card">
+        <div class="syn-hdr">
+          <div class="syn-icons">
+            <div class="syn-ic" style="background:radial-gradient(circle,#aa8a20,#4a3a10);">✨</div>
+            <div class="syn-ic" style="background:radial-gradient(circle,#b868d8,#6a2a8a);">👻</div>
+          </div>
+          <div class="syn-nm">빛의 환영</div><div class="syn-tp">궁극기</div>
+        </div>
+        <div class="syn-desc">와일리가 빛으로 비아나의 분신 3개를 만들어 동시 공격</div>
+        <div class="syn-eff">게이지 충전 필요 | 분신 지속시간 5초</div>
+      </div>
+      <div class="syn-card">
+        <div class="syn-hdr">
+          <div class="syn-icons">
+            <div class="syn-ic" style="background:radial-gradient(circle,#2aaa6a,#1a6a3a);">🔧</div>
+            <div class="syn-ic" style="background:radial-gradient(circle,#aa8a20,#4a3a10);">✨</div>
+          </div>
+          <div class="syn-nm">레이저 포탑</div><div class="syn-tp">궁극기</div>
+        </div>
+        <div class="syn-desc">덱스가 와일리의 빛을 증폭하는 장치를 설치, 자동 레이저 포탑 생성</div>
+        <div class="syn-eff">게이지 충전 필요 | 포탑 지속시간 10초</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BEAM -->
+<div id="tab-beam" class="tab-content">
+  <div class="beam-section">
+    <div class="section-title">💜 보라색 빔 시연</div>
+    <div class="beam-frame">
+      <div class="beam-char beam-tam-c">🌑</div>
+      <div class="beam-char beam-wylie-c">✨</div>
+      <div class="beam-ray"></div>
+      <!-- Sparkles -->
+      <div class="beam-spark" style="left:20%;top:38%;width:5px;height:5px;background:#8a5aee;animation-delay:0s;"></div>
+      <div class="beam-spark" style="left:35%;top:35%;width:4px;height:4px;background:#a070ff;animation-delay:0.3s;"></div>
+      <div class="beam-spark" style="left:50%;top:40%;width:6px;height:6px;background:#c090ff;animation-delay:0.6s;"></div>
+      <div class="beam-spark" style="left:65%;top:36%;width:4px;height:4px;background:#e0b0ff;animation-delay:0.9s;"></div>
+      <div class="beam-spark" style="left:78%;top:42%;width:5px;height:5px;background:#ffd740;animation-delay:1.2s;"></div>
+      <!-- Enemies hit -->
+      <div class="beam-hit" style="left:240px;">👤</div>
+      <div class="beam-hit" style="left:400px;">👹</div>
+      <div class="beam-hit" style="left:560px;">👤</div>
+      <div class="beam-info">대량 데미지 + 3초 이동정지 + 방어력 50% 감소</div>
+      <div class="beam-title">보라색 빔 — Purple Beam</div>
+    </div>
+  </div>
+</div>
+
+<script>
+function showTab(name, btn) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  btn.classList.add('active');
+  window.scrollTo(0, 0);
+}
+</script>
+</body>
+</html>
