@@ -12,9 +12,11 @@ export class MapRenderer {
   render() {
     this.drawGrassBackground();
     this.drawPaths();
-    if (this.terrain === 'grass') {
+    // Theme-specific features (water only for grass/swamp terrains)
+    if (this.terrain === 'grass' && this.theme === 'forest') {
       this.drawWaterFeature();
-    } else if (this.theme === 'city') {
+    }
+    if (this.theme === 'city') {
       this.drawCityFeatures();
     } else if (this.theme === 'dark') {
       this.drawDarkFeatures();
@@ -368,6 +370,7 @@ export class MapRenderer {
         gTufts.fillRect(cx - 0.5, cy, 1, 2 + rng.frac() * 2);
       }
     }
+    } // end if (!skipFlowers)
 
     // --- Gradient darkening toward edges ---
     const edgeG = this.scene.add.graphics().setDepth(0.8);
@@ -414,6 +417,324 @@ export class MapRenderer {
         duration: 3000 + rng.frac() * 4000,
         yoyo: true, repeat: -1, ease: 'Sine.easeInOut',
         delay: rng.frac() * 3000,
+      });
+    }
+  }
+
+  // ── Terrain tile tint helper ──
+  _getTerrainTileTint() {
+    switch (this.terrain) {
+      case 'grass': return this.theme === 'forest' ? null : (this.theme === 'city' ? 0xbbccbb : null);
+      case 'stone': return 0x999999;
+      case 'desert': return 0xddbb88;
+      case 'swamp': return 0x556644;
+      case 'gravel': return 0x555555;
+      case 'lava': return 0x332222;
+      default:
+        // Fallback to old theme-based tinting
+        if (this.theme === 'city') return 0xbbccbb;
+        if (this.theme === 'dark') return 0x556677;
+        if (this.theme === 'swamp') return 0x6a8a5a;
+        if (this.theme === 'neverseen') return 0x2a1a2a;
+        return null;
+    }
+  }
+
+  // ── Terrain-specific background decorations ──
+  _drawTerrainFeatures(rng, mapW) {
+    switch (this.terrain) {
+      case 'stone': this._drawStoneTerrainFeatures(rng, mapW); break;
+      case 'desert': this._drawDesertTerrainFeatures(rng, mapW); break;
+      case 'gravel': this._drawGravelTerrainFeatures(rng, mapW); break;
+      case 'lava': this._drawLavaTerrainFeatures(rng, mapW); break;
+      default: break; // grass and swamp handled elsewhere
+    }
+  }
+
+  // ── Stone terrain: cobblestone patches, cracked floor, rocks ──
+  _drawStoneTerrainFeatures(rng, mapW) {
+    const g = this.scene.add.graphics().setDepth(0.4);
+
+    // Cobblestone patches (clusters of small gray circles)
+    for (let i = 0; i < 40; i++) {
+      const cx = rng.between(30, mapW - 30);
+      const cy = rng.between(30, MAP_AREA_HEIGHT - 30);
+      for (let s = 0; s < rng.between(6, 14); s++) {
+        const sx = cx + rng.between(-18, 18);
+        const sy = cy + rng.between(-14, 14);
+        const stoneSize = 2 + rng.frac() * 4;
+        const shade = rng.frac() > 0.5 ? 0x8a8a8a : 0x7a7a7a;
+        g.fillStyle(shade, 0.18 + rng.frac() * 0.12);
+        g.fillCircle(sx, sy, stoneSize);
+        // Highlight on top
+        g.fillStyle(0xaaaaaa, 0.08);
+        g.fillCircle(sx - 0.5, sy - 0.5, stoneSize * 0.4);
+      }
+    }
+
+    // Cracked stone floor lines
+    g.lineStyle(0.8, 0x666666, 0.15);
+    for (let i = 0; i < 30; i++) {
+      const sx = rng.between(20, mapW - 20);
+      const sy = rng.between(20, MAP_AREA_HEIGHT - 20);
+      g.beginPath();
+      g.moveTo(sx, sy);
+      g.lineTo(sx + rng.between(-30, 30), sy + rng.between(-20, 20));
+      g.lineTo(sx + rng.between(-40, 40), sy + rng.between(-30, 30));
+      g.strokePath();
+    }
+
+    // More rocks (no flowers)
+    for (let i = 0; i < 25; i++) {
+      const rx = rng.between(40, mapW - 40);
+      const ry = rng.between(40, MAP_AREA_HEIGHT - 40);
+      if (this._isNearPath(rx, ry, 20)) continue;
+      const rockSize = 3 + rng.frac() * 5;
+      g.fillStyle(rng.frac() > 0.5 ? 0x777777 : 0x888888, 0.3 + rng.frac() * 0.2);
+      g.fillCircle(rx, ry, rockSize);
+      g.fillStyle(0x999999, 0.15);
+      g.fillCircle(rx - 1, ry - 1, rockSize * 0.5);
+    }
+  }
+
+  // ── Desert terrain: sand dunes, cacti, desert rocks, heat shimmer ──
+  _drawDesertTerrainFeatures(rng, mapW) {
+    const g = this.scene.add.graphics().setDepth(0.4);
+
+    // Sand dunes (large tan ellipses)
+    for (let i = 0; i < 15; i++) {
+      const dx = rng.between(40, mapW - 40);
+      const dy = rng.between(40, MAP_AREA_HEIGHT - 40);
+      const duneW = rng.between(80, 200);
+      const duneH = rng.between(30, 60);
+      g.fillStyle(0xccaa77, 0.12 + rng.frac() * 0.08);
+      this.scene.add.ellipse(dx, dy, duneW, duneH, 0xccaa77, 0.10 + rng.frac() * 0.06)
+        .setDepth(0.3);
+    }
+
+    // Cacti (tall green rectangles with arms)
+    for (let i = 0; i < 10; i++) {
+      const cx = rng.between(60, mapW - 60);
+      const cy = rng.between(100, MAP_AREA_HEIGHT - 60);
+      if (this._isNearPath(cx, cy, 40)) continue;
+
+      const cactusH = rng.between(18, 35);
+      // Shadow
+      g.fillStyle(0x000000, 0.08);
+      g.fillEllipse(cx + 3, cy + 3, 12, 5);
+      // Main stem
+      g.fillStyle(0x3a8a2a, 0.55);
+      g.fillRect(cx - 3, cy - cactusH, 6, cactusH);
+      // Left arm
+      if (rng.frac() > 0.3) {
+        const armY = cy - cactusH * 0.6;
+        g.fillRect(cx - 10, armY, 7, 4);
+        g.fillRect(cx - 10, armY - 8, 4, 8);
+      }
+      // Right arm
+      if (rng.frac() > 0.3) {
+        const armY = cy - cactusH * 0.4;
+        g.fillRect(cx + 3, armY, 7, 4);
+        g.fillRect(cx + 7, armY - 10, 4, 10);
+      }
+      // Darker lines (texture)
+      g.lineStyle(0.5, 0x2a6a1a, 0.3);
+      g.beginPath();
+      g.moveTo(cx, cy - cactusH + 2);
+      g.lineTo(cx, cy - 2);
+      g.strokePath();
+    }
+
+    // Desert rocks
+    for (let i = 0; i < 15; i++) {
+      const rx = rng.between(40, mapW - 40);
+      const ry = rng.between(40, MAP_AREA_HEIGHT - 40);
+      if (this._isNearPath(rx, ry, 25)) continue;
+      const rockW = rng.between(8, 20);
+      const rockH = rng.between(5, 12);
+      g.fillStyle(0x998866, 0.35 + rng.frac() * 0.15);
+      g.fillEllipse(rx, ry, rockW, rockH);
+      g.fillStyle(0xbbaa88, 0.15);
+      g.fillEllipse(rx - 1, ry - 1, rockW * 0.6, rockH * 0.5);
+    }
+
+    // Heat shimmer particles (wavy transparent lines)
+    for (let i = 0; i < 20; i++) {
+      const sx = rng.between(40, mapW - 40);
+      const sy = rng.between(60, MAP_AREA_HEIGHT - 60);
+      const shimmer = this.scene.add.ellipse(sx, sy, rng.between(20, 50), 2, 0xffeedd, 0.04)
+        .setDepth(0.6);
+      this.scene.tweens.add({
+        targets: shimmer,
+        y: sy - 10 - rng.frac() * 15,
+        alpha: { from: 0.02, to: 0.08 },
+        scaleX: { from: 0.8, to: 1.4 },
+        duration: 2000 + rng.frac() * 3000,
+        yoyo: true, repeat: -1, ease: 'Sine.easeInOut',
+        delay: rng.frac() * 2000,
+      });
+    }
+  }
+
+  // ── Gravel terrain: scattered gravel, dead stumps, ash particles ──
+  _drawGravelTerrainFeatures(rng, mapW) {
+    const g = this.scene.add.graphics().setDepth(0.4);
+
+    // Scattered gravel rocks (many small circles)
+    for (let i = 0; i < 200; i++) {
+      const gx = rng.between(10, mapW - 10);
+      const gy = rng.between(10, MAP_AREA_HEIGHT - 10);
+      const gravelSize = 1 + rng.frac() * 3;
+      const shade = rng.frac() > 0.5 ? 0x4a4a4a : 0x5a5a5a;
+      g.fillStyle(shade, 0.2 + rng.frac() * 0.15);
+      g.fillCircle(gx, gy, gravelSize);
+    }
+
+    // Dead stumps instead of trees
+    for (let i = 0; i < 12; i++) {
+      const sx = rng.between(60, mapW - 60);
+      const sy = rng.between(60, MAP_AREA_HEIGHT - 60);
+      if (this._isNearPath(sx, sy, 35)) continue;
+
+      const stumpH = rng.between(6, 14);
+      const stumpW = rng.between(8, 14);
+      // Shadow
+      g.fillStyle(0x000000, 0.10);
+      g.fillEllipse(sx + 2, sy + 3, stumpW + 4, 5);
+      // Stump body
+      g.fillStyle(0x4a3a2a, 0.5);
+      g.fillRect(sx - stumpW / 2, sy - stumpH, stumpW, stumpH);
+      // Top ring
+      g.fillStyle(0x5a4a3a, 0.4);
+      g.fillEllipse(sx, sy - stumpH, stumpW + 2, 5);
+      // Ring lines
+      g.lineStyle(0.5, 0x3a2a1a, 0.3);
+      g.strokeCircle(sx, sy - stumpH, stumpW * 0.3);
+    }
+
+    // Ash particles floating
+    for (let i = 0; i < 25; i++) {
+      const ax = rng.between(20, mapW - 20);
+      const ay = rng.between(20, MAP_AREA_HEIGHT - 20);
+      const ash = this.scene.add.circle(ax, ay, 1 + rng.frac() * 1.5, 0x888888, 0.12)
+        .setDepth(36);
+      this.scene.tweens.add({
+        targets: ash,
+        y: ay - 20 - rng.frac() * 30,
+        x: ax + rng.between(-15, 15),
+        alpha: { from: 0.08, to: 0.02 },
+        duration: 4000 + rng.frac() * 4000,
+        yoyo: true, repeat: -1, ease: 'Sine.easeInOut',
+        delay: rng.frac() * 3000,
+      });
+    }
+  }
+
+  // ── Lava terrain: lava pools, volcanic rocks, fire embers, red fog ──
+  _drawLavaTerrainFeatures(rng, mapW) {
+    const g = this.scene.add.graphics().setDepth(0.4);
+
+    // Lava pools (orange-red circles with animated glow)
+    for (let i = 0; i < 10; i++) {
+      const lx = rng.between(60, mapW - 60);
+      const ly = rng.between(60, MAP_AREA_HEIGHT - 60);
+      if (this._isNearPath(lx, ly, 40)) continue;
+      const poolSize = rng.between(12, 35);
+
+      // Dark outer ring
+      this.scene.add.circle(lx, ly, poolSize + 4, 0x1a0a0a, 0.5).setDepth(0.3);
+      // Lava pool
+      const pool = this.scene.add.circle(lx, ly, poolSize, 0xcc4411, 0.45).setDepth(0.35);
+      // Inner bright lava
+      this.scene.add.circle(lx, ly, poolSize * 0.5, 0xff6622, 0.35).setDepth(0.36);
+      // Animated glow
+      this.scene.tweens.add({
+        targets: pool,
+        alpha: { from: 0.35, to: 0.6 },
+        scaleX: { from: 0.95, to: 1.05 },
+        scaleY: { from: 0.95, to: 1.05 },
+        duration: 1500 + rng.frac() * 1500,
+        yoyo: true, repeat: -1, ease: 'Sine.easeInOut',
+        delay: rng.frac() * 1000,
+      });
+    }
+
+    // Volcanic rocks (jagged dark shapes)
+    for (let i = 0; i < 20; i++) {
+      const rx = rng.between(40, mapW - 40);
+      const ry = rng.between(40, MAP_AREA_HEIGHT - 40);
+      if (this._isNearPath(rx, ry, 25)) continue;
+      const rockSize = rng.between(6, 18);
+      // Jagged shape using triangles
+      g.fillStyle(0x2a1a1a, 0.5 + rng.frac() * 0.2);
+      g.fillTriangle(
+        rx, ry - rockSize,
+        rx - rockSize * 0.7, ry + rockSize * 0.3,
+        rx + rockSize * 0.8, ry + rockSize * 0.4,
+      );
+      // Second triangle for jagged effect
+      if (rng.frac() > 0.4) {
+        g.fillStyle(0x3a2222, 0.4);
+        g.fillTriangle(
+          rx + rockSize * 0.3, ry - rockSize * 0.8,
+          rx - rockSize * 0.2, ry + rockSize * 0.2,
+          rx + rockSize * 0.9, ry,
+        );
+      }
+    }
+
+    // Lava crack lines on ground
+    g.lineStyle(1.5, 0xcc3311, 0.15);
+    for (let i = 0; i < 20; i++) {
+      const sx = rng.between(40, mapW - 40);
+      const sy = rng.between(40, MAP_AREA_HEIGHT - 40);
+      g.beginPath();
+      g.moveTo(sx, sy);
+      let cx = sx, cy = sy;
+      for (let s = 0; s < rng.between(3, 7); s++) {
+        cx += rng.between(-25, 25);
+        cy += rng.between(-15, 15);
+        g.lineTo(cx, cy);
+      }
+      g.strokePath();
+    }
+
+    // Fire embers floating
+    for (let i = 0; i < 30; i++) {
+      const ex = rng.between(20, mapW - 20);
+      const ey = rng.between(20, MAP_AREA_HEIGHT - 20);
+      const emberColor = rng.frac() > 0.5 ? 0xff4422 : 0xff8833;
+      const ember = this.scene.add.circle(ex, ey, 1 + rng.frac() * 1.5, emberColor, 0.15)
+        .setDepth(36);
+      this.scene.tweens.add({
+        targets: ember,
+        y: ey - 25 - rng.frac() * 35,
+        x: ex + rng.between(-12, 12),
+        alpha: { from: 0.1, to: 0.4 },
+        scaleX: { from: 1, to: 0.3 },
+        scaleY: { from: 1, to: 0.3 },
+        duration: 2500 + rng.frac() * 3000,
+        yoyo: true, repeat: -1, ease: 'Sine.easeInOut',
+        delay: rng.frac() * 2000,
+      });
+    }
+
+    // Red fog near edges
+    for (let i = 0; i < 12; i++) {
+      const isEdge = rng.frac() > 0.5;
+      const fx = isEdge ? (rng.frac() > 0.5 ? rng.between(10, 100) : rng.between(mapW - 100, mapW - 10)) : rng.between(40, mapW - 40);
+      const fy = isEdge ? rng.between(20, MAP_AREA_HEIGHT - 20) : (rng.frac() > 0.5 ? rng.between(10, 80) : rng.between(MAP_AREA_HEIGHT - 80, MAP_AREA_HEIGHT - 10));
+      const fogSize = rng.between(40, 100);
+      const fog = this.scene.add.circle(fx, fy, fogSize, 0x881111, 0.06 + rng.frac() * 0.04)
+        .setDepth(0.5);
+      this.scene.tweens.add({
+        targets: fog,
+        alpha: { from: 0.03, to: 0.12 },
+        scaleX: { from: 0.8, to: 1.2 },
+        scaleY: { from: 0.8, to: 1.15 },
+        duration: 3000 + rng.frac() * 3000,
+        yoyo: true, repeat: -1, ease: 'Sine.easeInOut',
+        delay: rng.frac() * 2000,
       });
     }
   }
