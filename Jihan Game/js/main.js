@@ -3,6 +3,7 @@ import { generateMap, createMapContainer, updateVisibleTiles } from './map.js';
 import { createInput, resetFrameInput } from './input.js';
 import { createCamera, updateCamera, applyCamera } from './camera.js';
 import { createResourceState } from './resources.js';
+import { handleBuildingInput, updateBuildings, placeStartingBuilding } from './buildings.js';
 
 const app = new PIXI.Application();
 
@@ -43,8 +44,18 @@ async function init() {
     gameState.mapContainer = createMapContainer(app, gameState.mapData);
     app.stage.addChild(gameState.mapContainer);
 
+    // Create a building layer container between map and UI
+    gameState.buildingLayer = new PIXI.Container();
+    gameState.buildingLayer.label = 'buildingLayer';
+    gameState.mapContainer.addChild(gameState.buildingLayer);
+
     // Create camera centered on map
     gameState.camera = createCamera();
+
+    // Place starting hut at map center (free, no cost)
+    const centerX = Math.floor(CONFIG.MAP_WIDTH / 2);
+    const centerY = Math.floor(CONFIG.MAP_HEIGHT / 2);
+    placeStartingBuilding(gameState, centerX, centerY, 'HUT', gameState.mapContainer);
 
     // Apply initial camera position
     applyCamera(gameState.camera, gameState.mapContainer);
@@ -62,6 +73,10 @@ async function init() {
         );
 
         applyCamera(gameState.camera, gameState.mapContainer);
+
+        // Building input and updates
+        handleBuildingInput(gameState, app);
+        updateBuildings(gameState, dt);
 
         // Viewport culling
         updateVisibleTiles(gameState.mapContainer, {
