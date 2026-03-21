@@ -24,9 +24,13 @@ export class Enemy {
 
     // Sprite
     const textureKey = `enemy_${data.emoji === '👤' ? 'grunt' : data.emoji === '🏃' ? 'scout' : data.emoji === '👹' ? 'ogre' : 'boss'}`;
-    const size = data.emoji === '👹' ? 44 : data.emoji === '💀' ? 48 : 36;
+    let spriteW, spriteH;
+    if (data.emoji === '👤') { spriteW = 36; spriteH = 40; }
+    else if (data.emoji === '🏃') { spriteW = 32; spriteH = 36; }
+    else if (data.emoji === '👹') { spriteW = 52; spriteH = 56; }
+    else { spriteW = 60; spriteH = 64; }
     this.sprite = scene.add.image(x, y, textureKey)
-      .setDisplaySize(size * 0.9, size * 0.9).setDepth(10);
+      .setDisplaySize(spriteW, spriteH).setDepth(10);
 
     // Spawn animation
     this.sprite.setAlpha(0).setScale(0.3);

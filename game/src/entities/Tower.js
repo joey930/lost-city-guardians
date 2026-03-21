@@ -16,9 +16,9 @@ export class Tower {
     this.shadow = scene.add.ellipse(this.x, this.y + 16, 28, 8, 0x000000, 0.3)
       .setDepth(7);
 
-    // Pixel art sprite (40x48 source → 52x62 display, nearest-neighbor)
+    // Pixel art sprite (48x56 source → 58x68 display, nearest-neighbor)
     this.sprite = scene.add.image(this.x, this.y - 8, `sprite_${towerKey}`)
-      .setDisplaySize(52, 62).setDepth(9);
+      .setDisplaySize(58, 68).setDepth(9);
     this.sprite.texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
 
     // Idle animation — gentle bob
