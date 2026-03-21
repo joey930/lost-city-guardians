@@ -127,8 +127,8 @@ export class MenuScene extends Phaser.Scene {
     keys.forEach((key, i) => {
       const x = charStartX + i * 54 + 24;
       const y = GAME_HEIGHT - 60;
-      const thumb = this.add.image(x, y, `tower_${key}`)
-        .setDisplaySize(40, 40).setAlpha(0);
+      const thumb = this.add.image(x, y, `char_${key}`)
+        .setDisplaySize(44, 44).setAlpha(0);
 
       const ring = this.add.circle(x, y, 22, 0x000000, 0)
         .setStrokeStyle(2, TOWERS[key].color, 0.4);

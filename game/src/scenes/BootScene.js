@@ -7,6 +7,14 @@ export class BootScene extends Phaser.Scene {
     super('Boot');
   }
 
+  preload() {
+    // Load character art
+    const characters = ['sophie', 'keefe', 'fitz', 'biana', 'dex', 'tam', 'linh', 'wylie'];
+    characters.forEach((name) => {
+      this.load.image(`char_${name}`, `./characters/${name}.png`);
+    });
+  }
+
   create() {
     this.generateTileTextures();
     this.generateTreeTextures();

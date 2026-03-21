@@ -269,7 +269,7 @@ export class TeleportSlash {
     const ty = target.y;
 
     // Ghost trail from tower to target
-    const ghost = scene.add.image(towerSprite.x, towerSprite.y, 'tower_biana')
+    const ghost = scene.add.image(towerSprite.x, towerSprite.y, 'char_biana')
       .setDisplaySize(36, 36).setAlpha(0.6).setDepth(15);
 
     scene.tweens.add({

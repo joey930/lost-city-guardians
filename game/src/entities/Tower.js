@@ -20,9 +20,9 @@ export class Tower {
     this.shadow = scene.add.ellipse(this.x, this.y + 4, 28, 8, 0x000000, 0.2)
       .setDepth(7);
 
-    // Character sprite
-    this.sprite = scene.add.image(this.x, this.y - 6, `tower_${towerKey}`)
-      .setDisplaySize(48, 48).setDepth(9);
+    // Character sprite (use AI-generated art)
+    this.sprite = scene.add.image(this.x, this.y - 10, `char_${towerKey}`)
+      .setDisplaySize(52, 52).setDepth(9);
 
     // Idle bob animation
     scene.tweens.add({

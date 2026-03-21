@@ -159,9 +159,9 @@ export class GameScene extends Phaser.Scene {
       accent.fillStyle(tower.color, 0.5);
       accent.fillRoundedRect(x + 2, y + 2, cardWidth - 4, 4, 2);
 
-      // Tower icon
-      const icon = this.add.image(x + cardWidth / 2, y + 38, `tower_${key}`)
-        .setDisplaySize(40, 40).setDepth(53);
+      // Tower icon (AI-generated character art)
+      const icon = this.add.image(x + cardWidth / 2, y + 38, `char_${key}`)
+        .setDisplaySize(44, 44).setDepth(53);
 
       // Name
       this.add.text(x + cardWidth / 2, y + 65, tower.name, {
