@@ -20,15 +20,28 @@ export class Tower {
     this.shadow = scene.add.ellipse(this.x, this.y + 4, 28, 8, 0x000000, 0.2)
       .setDepth(7);
 
-    // Character sprite (use AI-generated art)
-    this.sprite = scene.add.image(this.x, this.y - 10, `char_${towerKey}`)
-      .setDisplaySize(52, 52).setDepth(9);
+    // Character sprite — pixelated style (48px source → 56px display = crisp pixels)
+    this.sprite = scene.add.image(this.x, this.y - 10, `pixel_${towerKey}`)
+      .setDisplaySize(56, 56).setDepth(9);
+    // Nearest-neighbor for pixel art look
+    this.sprite.texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
 
-    // Idle bob animation
+    // Color glow behind character
+    this.glowCircle = scene.add.circle(this.x, this.y - 6, 22, data.color, 0.15)
+      .setDepth(8);
+    scene.tweens.add({
+      targets: this.glowCircle,
+      scaleX: 1.2, scaleY: 1.2, alpha: 0.08,
+      duration: 1000, yoyo: true, repeat: -1, ease: 'Sine.easeInOut',
+    });
+
+    // Idle bob + slight squash-stretch animation
+    this.baseY = this.y - 10;
     scene.tweens.add({
       targets: this.sprite,
-      y: this.y - 9,
-      duration: 1200 + Phaser.Math.Between(0, 500),
+      y: this.baseY - 4,
+      scaleY: 1.03, scaleX: 0.97,
+      duration: 800 + Phaser.Math.Between(0, 400),
       yoyo: true, repeat: -1,
       ease: 'Sine.easeInOut',
     });
@@ -108,6 +121,7 @@ export class Tower {
     this.platform.destroy();
     this.shadow.destroy();
     this.sprite.destroy();
+    this.glowCircle.destroy();
     this.rangeCircle.destroy();
     this.label.destroy();
   }

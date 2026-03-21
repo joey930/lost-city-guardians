@@ -159,9 +159,23 @@ export class GameScene extends Phaser.Scene {
       accent.fillStyle(tower.color, 0.5);
       accent.fillRoundedRect(x + 2, y + 2, cardWidth - 4, 4, 2);
 
-      // Tower icon (AI-generated character art)
-      const icon = this.add.image(x + cardWidth / 2, y + 38, `char_${key}`)
-        .setDisplaySize(44, 44).setDepth(53);
+      // Face portrait with circular frame
+      const faceX = x + cardWidth / 2;
+      const faceY = y + 34;
+      const frameRadius = 22;
+
+      // Circle border
+      this.add.circle(faceX, faceY, frameRadius + 2, tower.color, 0.4)
+        .setStrokeStyle(2, tower.color, 0.7).setDepth(52);
+
+      // Face image with circular mask
+      const icon = this.add.image(faceX, faceY, `face_${key}`)
+        .setDisplaySize(frameRadius * 2, frameRadius * 2).setDepth(53);
+
+      const maskShape = this.make.graphics({ add: false });
+      maskShape.fillStyle(0xffffff);
+      maskShape.fillCircle(faceX, faceY, frameRadius);
+      icon.setMask(maskShape.createGeometryMask());
 
       // Name
       this.add.text(x + cardWidth / 2, y + 65, tower.name, {

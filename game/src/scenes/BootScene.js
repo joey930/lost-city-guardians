@@ -8,10 +8,11 @@ export class BootScene extends Phaser.Scene {
   }
 
   preload() {
-    // Load character art
     const characters = ['sophie', 'keefe', 'fitz', 'biana', 'dex', 'tam', 'linh', 'wylie'];
     characters.forEach((name) => {
-      this.load.image(`char_${name}`, `./characters/${name}.png`);
+      this.load.image(`char_${name}`, `./characters/${name}.png`);       // full (menu)
+      this.load.image(`face_${name}`, `./characters/faces/${name}.png`); // face crop (bar)
+      this.load.image(`pixel_${name}`, `./characters/pixel/${name}.png`); // pixel (in-game)
     });
   }
 
