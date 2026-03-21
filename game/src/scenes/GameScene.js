@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { GAME_WIDTH, GAME_HEIGHT, MAP_HEIGHT, STARTING_GOLD, BASE_HP, GOLD_PER_SECOND, COLORS } from '../config.js';
+import { GAME_WIDTH, GAME_HEIGHT, MAP_HEIGHT, MAP_AREA_HEIGHT, STARTING_GOLD, BASE_HP, GOLD_PER_SECOND, COLORS } from '../config.js';
 import { TOWERS } from '../data/towers.js';
 import { STAGE_1 } from '../data/stages.js';
 import { MapRenderer } from '../systems/MapRenderer.js';
@@ -40,7 +40,7 @@ export class GameScene extends Phaser.Scene {
 
     // Systems
     this.waveManager = new WaveManager(this, STAGE_1);
-    this.placementManager = new PlacementManager(this, this.mapRenderer);
+    this.placementManager = new PlacementManager(this, STAGE_1);
     this.combatManager = new CombatManager(this, this.soundMgr);
 
     // UI
@@ -48,9 +48,9 @@ export class GameScene extends Phaser.Scene {
     this.createTowerBar();
     this.createControls();
 
-    // Input
+    // Input — placement clicks within map area
     this.input.on('pointerdown', (pointer) => {
-      if (pointer.y < MAP_HEIGHT && pointer.y > 44) {
+      if (pointer.y < MAP_AREA_HEIGHT && pointer.y > 44) {
         const result = this.placementManager.tryPlace(pointer.x, pointer.y, this.gold);
         if (result) {
           this.gold -= result.cost;
@@ -62,7 +62,7 @@ export class GameScene extends Phaser.Scene {
     });
 
     this.input.on('pointermove', (pointer) => {
-      if (pointer.y < MAP_HEIGHT && pointer.y > 44) {
+      if (pointer.y < MAP_AREA_HEIGHT && pointer.y > 44) {
         this.placementManager.showPreview(pointer.x, pointer.y);
       }
     });
@@ -90,8 +90,8 @@ export class GameScene extends Phaser.Scene {
     // Tower sell event
     this.events.on('tower-sell', (tower) => {
       this.gold += tower.sellValue;
-      const tileKey = `${tower.col},${tower.row}`;
-      this.placementManager.occupiedTiles.delete(tileKey);
+      // Free the placement spot
+      this.placementManager.freeSpot(tower.spotId);
       this.placementManager.towers = this.placementManager.towers.filter((t) => t !== tower);
       tower.destroy();
       this.soundMgr.playSfxDeath();
@@ -113,7 +113,7 @@ export class GameScene extends Phaser.Scene {
     });
 
     // Wave announcement
-    this.waveAnnouncement = this.add.text(GAME_WIDTH / 2, MAP_HEIGHT / 2, '', {
+    this.waveAnnouncement = this.add.text(GAME_WIDTH / 2, MAP_AREA_HEIGHT / 2, '', {
       fontSize: '28px', color: '#ffd740', fontFamily: 'sans-serif',
       stroke: '#000000', strokeThickness: 4, fontStyle: 'bold',
     }).setOrigin(0.5).setDepth(100).setAlpha(0);
@@ -160,9 +160,9 @@ export class GameScene extends Phaser.Scene {
     // Bottom bar background — dark teal like screenshot
     const barBg = this.add.graphics().setDepth(50);
     barBg.fillStyle(0x1a2a3a, 0.95);
-    barBg.fillRect(0, MAP_HEIGHT, GAME_WIDTH, GAME_HEIGHT - MAP_HEIGHT);
+    barBg.fillRect(0, MAP_AREA_HEIGHT, GAME_WIDTH, GAME_HEIGHT - MAP_AREA_HEIGHT);
     barBg.lineStyle(2, 0x3a5a6a, 0.6);
-    barBg.lineBetween(0, MAP_HEIGHT, GAME_WIDTH, MAP_HEIGHT);
+    barBg.lineBetween(0, MAP_AREA_HEIGHT, GAME_WIDTH, MAP_AREA_HEIGHT);
 
     const keys = Object.keys(TOWERS);
     const cardWidth = 90;
@@ -174,7 +174,7 @@ export class GameScene extends Phaser.Scene {
     keys.forEach((key, i) => {
       const tower = TOWERS[key];
       const x = startX + i * (cardWidth + gap);
-      const y = MAP_HEIGHT + 5;
+      const y = MAP_AREA_HEIGHT + 5;
 
       // Card background with colored border
       const cardBg = this.add.graphics().setDepth(51);
@@ -270,7 +270,7 @@ export class GameScene extends Phaser.Scene {
   createControls() {
     // Start/next wave button — right side
     const btnX = GAME_WIDTH - 62;
-    const btnY = MAP_HEIGHT + 42;
+    const btnY = MAP_AREA_HEIGHT + 42;
 
     this.startBtnBg = this.add.graphics().setDepth(55);
     this.drawStartBtn(0xffd740, 0xc8a030);
@@ -296,7 +296,7 @@ export class GameScene extends Phaser.Scene {
 
     // Speed button — below start button
     const spdX = GAME_WIDTH - 62;
-    const spdY = MAP_HEIGHT + 96;
+    const spdY = MAP_AREA_HEIGHT + 96;
 
     this.add.graphics().setDepth(55)
       .fillStyle(0x0f1a2a, 0.9)
@@ -319,7 +319,7 @@ export class GameScene extends Phaser.Scene {
 
   drawStartBtn(color1, color2) {
     const btnX = GAME_WIDTH - 62;
-    const btnY = MAP_HEIGHT + 42;
+    const btnY = MAP_AREA_HEIGHT + 42;
     this.startBtnBg.clear();
     this.startBtnBg.fillGradientStyle(color1, color1, color2, color2);
     this.startBtnBg.fillRoundedRect(btnX - 50, btnY - 22, 100, 44, 8);
@@ -351,7 +351,7 @@ export class GameScene extends Phaser.Scene {
 
     // Screen flash for rush/boss
     if (wave.type === 'rush' || wave.type === 'boss') {
-      const flash = this.add.rectangle(GAME_WIDTH / 2, MAP_HEIGHT / 2, GAME_WIDTH, MAP_HEIGHT,
+      const flash = this.add.rectangle(GAME_WIDTH / 2, MAP_AREA_HEIGHT / 2, GAME_WIDTH, MAP_AREA_HEIGHT,
         wave.type === 'boss' ? 0xff0000 : 0xff8800, 0.15).setDepth(99);
       this.tweens.add({
         targets: flash, alpha: 0, duration: 500,

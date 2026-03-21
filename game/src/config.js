@@ -8,6 +8,9 @@ export const MAP_ROWS = 10;
 export const UI_HEIGHT = 128;
 export const MAP_HEIGHT = GAME_HEIGHT - UI_HEIGHT;
 
+export const MAP_WIDTH = 1024;
+export const MAP_AREA_HEIGHT = 640;
+
 export const COLORS = {
   BG: 0x1a0e2e,
   PATH: 0x3a2a1a,

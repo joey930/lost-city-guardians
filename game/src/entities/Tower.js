@@ -1,14 +1,11 @@
-import { TILE_SIZE } from '../config.js';
-
 export class Tower {
-  constructor(scene, data, col, row, towerKey) {
+  constructor(scene, data, x, y, towerKey, spotId) {
     this.scene = scene;
     this.data = { ...data }; // copy so upgrades don't affect base data
     this.towerKey = towerKey;
-    this.col = col;
-    this.row = row;
-    this.x = col * TILE_SIZE + TILE_SIZE / 2;
-    this.y = row * TILE_SIZE + TILE_SIZE / 2;
+    this.spotId = spotId;    // placement spot ID for sell/free
+    this.x = x;
+    this.y = y;
     this.lastAttackTime = 0;
     this.buffedDamage = 0;
     this.level = 1;

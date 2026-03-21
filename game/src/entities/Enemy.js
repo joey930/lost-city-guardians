@@ -1,5 +1,3 @@
-import { TILE_SIZE } from '../config.js';
-
 export class Enemy {
   constructor(scene, data, path) {
     this.scene = scene;
@@ -10,17 +8,17 @@ export class Enemy {
     this.baseSpeed = data.speed;
     this.damage = data.damage;
     this.reward = data.reward;
-    this.path = path;
+    this.path = path;       // array of { x, y } pixel coords
     this.pathIndex = 1;
     this.alive = true;
     this.reachedBase = false;
 
-    const [startCol, startRow] = path[0];
-    const x = startCol * TILE_SIZE + TILE_SIZE / 2;
-    const y = startRow * TILE_SIZE + TILE_SIZE / 2;
+    // Start position — first waypoint (already in pixels)
+    const startX = path[0].x;
+    const startY = path[0].y;
 
     // Shadow
-    this.shadow = scene.add.ellipse(x, y + 10, 20, 6, 0x000000, 0.3).setDepth(9);
+    this.shadow = scene.add.ellipse(startX, startY + 10, 20, 6, 0x000000, 0.3).setDepth(9);
 
     // Sprite
     const textureKey = `enemy_${data.emoji === '👤' ? 'grunt' : data.emoji === '🏃' ? 'scout' : data.emoji === '👹' ? 'ogre' : 'boss'}`;
@@ -29,7 +27,7 @@ export class Enemy {
     else if (data.emoji === '🏃') { spriteW = 32; spriteH = 36; }
     else if (data.emoji === '👹') { spriteW = 52; spriteH = 56; }
     else { spriteW = 60; spriteH = 64; }
-    this.sprite = scene.add.image(x, y, textureKey)
+    this.sprite = scene.add.image(startX, startY, textureKey)
       .setDisplaySize(spriteW, spriteH).setDepth(10);
     this.sprite.texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
 
@@ -37,7 +35,7 @@ export class Enemy {
     this.auraParticles = [];
     if (data.emoji === '👤' || data.emoji === '💀') {
       for (let i = 0; i < 3; i++) {
-        const p = scene.add.circle(x, y, 3, 0x8833cc, 0).setDepth(9);
+        const p = scene.add.circle(startX, startY, 3, 0x8833cc, 0).setDepth(9);
         this.auraParticles.push(p);
       }
       this.auraTimer = 0;
@@ -52,9 +50,9 @@ export class Enemy {
     });
 
     // HP bar
-    this.hpBarBg = scene.add.rectangle(x, y - 18, 32, 5, 0x111111)
+    this.hpBarBg = scene.add.rectangle(startX, startY - 18, 32, 5, 0x111111)
       .setStrokeStyle(1, 0x333333).setDepth(11);
-    this.hpBarFill = scene.add.rectangle(x, y - 18, 30, 3, 0x44cc44).setDepth(12);
+    this.hpBarFill = scene.add.rectangle(startX, startY - 18, 30, 3, 0x44cc44).setDepth(12);
 
     // Movement bob
     this.bobOffset = 0;
@@ -68,9 +66,10 @@ export class Enemy {
       return;
     }
 
-    const [targetCol, targetRow] = this.path[this.pathIndex];
-    const targetX = targetCol * TILE_SIZE + TILE_SIZE / 2;
-    const targetY = targetRow * TILE_SIZE + TILE_SIZE / 2;
+    // Target is already in pixel coordinates
+    const target = this.path[this.pathIndex];
+    const targetX = target.x;
+    const targetY = target.y;
 
     const dx = targetX - this.sprite.x;
     const dy = targetY - this.sprite.y;
