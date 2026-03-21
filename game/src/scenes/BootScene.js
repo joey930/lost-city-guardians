@@ -205,46 +205,234 @@ export class BootScene extends Phaser.Scene {
     platform.generateTexture('tower_platform', pw, ph);
     platform.destroy();
 
-    // ── Castle (base) ──
-    const castle = this.make.graphics({ add: false });
-    const cs = 80;
-    // Castle base
-    castle.fillStyle(0x7a6a4a);
-    castle.fillRect(10, 30, cs - 20, cs - 38);
-    // Front wall
-    castle.fillStyle(0x8a7a5a);
-    castle.fillRect(12, 32, cs - 24, cs - 42);
-    // Towers
-    castle.fillStyle(0x9a8a6a);
-    castle.fillRect(6, 16, 18, cs - 24);
-    castle.fillRect(cs - 24, 16, 18, cs - 24);
-    // Battlements
-    for (let i = 0; i < 5; i++) {
-      castle.fillStyle(0xaa9a7a);
-      castle.fillRect(6 + i * 8, 12, 6, 8);
-      castle.fillRect(cs - 24 + i * 4, 12, 3, 6);
+    // ── Base: Foxfire Crystal Academy ──
+    {
+      const g = this.make.graphics({ add: false });
+      const s = 90;
+      const cx = s / 2, cy = s / 2;
+      // Glowing aura
+      g.fillStyle(0xffd740, 0.06);
+      g.fillCircle(cx, cy, 42);
+      g.fillStyle(0xccddee, 0.05);
+      g.fillCircle(cx, cy, 38);
+      // Glass/crystal walls (semi-transparent overlapping rectangles)
+      g.fillStyle(0xccddee, 0.25);
+      g.fillRect(cx - 22, cy - 16, 44, 34);
+      g.fillStyle(0xaabbcc, 0.2);
+      g.fillRect(cx - 18, cy - 20, 36, 38);
+      g.fillStyle(0xddeeff, 0.18);
+      g.fillRect(cx - 14, cy - 12, 28, 30);
+      // Grand crystal pyramid (main triangular shape)
+      g.fillStyle(0xccddee, 0.9);
+      g.fillTriangle(cx, cy - 36, cx - 28, cy + 18, cx + 28, cy + 18);
+      // Inner diamond facet
+      g.fillStyle(0xddeeff, 0.7);
+      g.fillTriangle(cx, cy - 28, cx - 20, cy + 12, cx + 20, cy + 12);
+      // Shimmering silver highlight
+      g.fillStyle(0xeef4ff, 0.5);
+      g.fillTriangle(cx, cy - 22, cx - 12, cy + 6, cx + 12, cy + 6);
+      // Golden crest emblem at center
+      g.fillStyle(0xffd740, 0.9);
+      g.fillCircle(cx, cy - 4, 7);
+      g.fillStyle(0xffec80, 0.8);
+      g.fillCircle(cx, cy - 4, 4);
+      // Gold trim lines
+      g.lineStyle(1, 0xffd740, 0.7);
+      g.lineBetween(cx, cy - 36, cx - 28, cy + 18);
+      g.lineBetween(cx, cy - 36, cx + 28, cy + 18);
+      g.lineBetween(cx - 28, cy + 18, cx + 28, cy + 18);
+      // Rainbow prism light effects
+      const prismColors = [0xff4444, 0x4488ff, 0x44ff66, 0xffdd44, 0xff66cc, 0x44ffff];
+      prismColors.forEach((c, i) => {
+        const angle = (i / prismColors.length) * Math.PI * 2;
+        const r = 16;
+        g.fillStyle(c, 0.6);
+        g.fillCircle(cx + Math.cos(angle) * r, cy - 4 + Math.sin(angle) * r, 2);
+      });
+      // Base platform
+      g.fillStyle(0xbbbbcc, 0.5);
+      g.fillEllipse(cx, cy + 22, 50, 12);
+      g.generateTexture('base_foxfire', s, s);
+      g.destroy();
     }
-    // Central tower
-    castle.fillStyle(0x9a8a6a);
-    castle.fillRect(cs / 2 - 10, 6, 20, 50);
-    castle.fillStyle(0xaa9a7a);
-    castle.fillRect(cs / 2 - 12, 2, 24, 8);
-    // Flag
-    castle.fillStyle(0xffd740);
-    castle.fillTriangle(cs / 2 + 8, 2, cs / 2 + 8, 14, cs / 2 + 20, 8);
-    // Door
-    castle.fillStyle(0x4a3a2a);
-    castle.fillRoundedRect(cs / 2 - 8, cs - 24, 16, 18, { tl: 8, tr: 8, bl: 0, br: 0 });
-    // Windows
-    castle.fillStyle(0xffd740, 0.7);
-    castle.fillRect(20, 36, 6, 8);
-    castle.fillRect(cs - 26, 36, 6, 8);
-    castle.fillCircle(cs / 2, 20, 4);
-    // Glow
-    castle.fillStyle(0xffd740, 0.08);
-    castle.fillCircle(cs / 2, cs / 2, 36);
-    castle.generateTexture('base_castle', cs, cs);
-    castle.destroy();
+
+    // ── Base: Lost Cities (Eternalia) ──
+    {
+      const g = this.make.graphics({ add: false });
+      const s = 90;
+      const cx = s / 2, cy = s / 2;
+      // Luminous glow
+      g.fillStyle(0xccddff, 0.07);
+      g.fillCircle(cx, cy, 42);
+      g.fillStyle(0xeeeeff, 0.05);
+      g.fillCircle(cx, cy, 36);
+      // Base platform (gold trim)
+      g.fillStyle(0xffd740, 0.4);
+      g.fillEllipse(cx, cy + 24, 56, 14);
+      g.fillStyle(0xeeeeff, 0.5);
+      g.fillEllipse(cx, cy + 22, 50, 10);
+      // Domed structure at center (large rounded rect)
+      g.fillStyle(0xeeeeff, 0.85);
+      g.fillRoundedRect(cx - 18, cy - 8, 36, 30, { tl: 16, tr: 16, bl: 2, br: 2 });
+      // Gold dome trim
+      g.lineStyle(1.5, 0xffd740, 0.7);
+      g.strokeRoundedRect(cx - 18, cy - 8, 36, 30, { tl: 16, tr: 16, bl: 2, br: 2 });
+      // Crystal spires (3 tall narrow triangles)
+      g.fillStyle(0xccddff, 0.9);
+      g.fillTriangle(cx - 20, cy - 6, cx - 26, cy + 18, cx - 14, cy + 18); // left spire
+      g.fillStyle(0xeeeeff, 0.95);
+      g.fillTriangle(cx, cy - 34, cx - 8, cy + 2, cx + 8, cy + 2);         // center spire (tallest)
+      g.fillStyle(0xccddff, 0.9);
+      g.fillTriangle(cx + 20, cy - 6, cx + 14, cy + 18, cx + 26, cy + 18); // right spire
+      // Spire highlights
+      g.fillStyle(0xffffff, 0.4);
+      g.fillTriangle(cx, cy - 28, cx - 3, cy - 2, cx + 3, cy - 2);
+      // Gold tips on spires
+      g.fillStyle(0xffd740, 0.9);
+      g.fillCircle(cx, cy - 34, 2.5);
+      g.fillCircle(cx - 20, cy - 6, 2);
+      g.fillCircle(cx + 20, cy - 6, 2);
+      // Windows (warm glow)
+      g.fillStyle(0xffd740, 0.6);
+      g.fillCircle(cx, cy + 4, 4);
+      g.fillCircle(cx - 8, cy + 10, 2.5);
+      g.fillCircle(cx + 8, cy + 10, 2.5);
+      // Iridescent shimmer dots
+      const shimmerColors = [0xff8888, 0x88ff88, 0x8888ff, 0xffff88, 0xff88ff, 0x88ffff];
+      shimmerColors.forEach((c, i) => {
+        const angle = (i / shimmerColors.length) * Math.PI * 2 + 0.3;
+        g.fillStyle(c, 0.35);
+        g.fillCircle(cx + Math.cos(angle) * 22, cy - 2 + Math.sin(angle) * 18, 1.5);
+      });
+      // Precious metal trim lines
+      g.lineStyle(1, 0xffd740, 0.5);
+      g.lineBetween(cx - 26, cy + 18, cx + 26, cy + 18);
+      g.generateTexture('base_lostcity', s, s);
+      g.destroy();
+    }
+
+    // ── Base: Exillium Outcast Camp ──
+    {
+      const g = this.make.graphics({ add: false });
+      const s = 90;
+      const cx = s / 2, cy = s / 2;
+      // Dim campfire glow
+      g.fillStyle(0xcc8844, 0.06);
+      g.fillCircle(cx, cy + 4, 34);
+      // Rough stone base (irregular)
+      g.fillStyle(0x555544, 0.9);
+      g.fillRect(cx - 22, cy - 10, 44, 32);
+      g.fillStyle(0x443333, 0.85);
+      g.fillRect(cx - 18, cy - 14, 36, 8);
+      g.fillStyle(0x665544, 0.8);
+      g.fillRect(cx - 20, cy + 12, 40, 10);
+      // Rough stone wall texture (irregular blocks)
+      g.fillStyle(0x4a4438, 0.7);
+      g.fillRect(cx - 20, cy - 8, 14, 10);
+      g.fillRect(cx + 2, cy - 8, 16, 10);
+      g.fillRect(cx - 16, cy + 4, 12, 8);
+      g.fillRect(cx + 6, cy + 2, 14, 10);
+      // Stone lines
+      g.lineStyle(1, 0x333322, 0.4);
+      g.lineBetween(cx - 22, cy, cx + 22, cy);
+      g.lineBetween(cx - 18, cy - 6, cx + 18, cy - 6);
+      g.lineBetween(cx, cy - 14, cx, cy + 22);
+      // Wooden posts/stakes around perimeter
+      g.fillStyle(0x6a5030);
+      g.fillRect(cx - 26, cy - 16, 4, 34);
+      g.fillRect(cx + 22, cy - 16, 4, 34);
+      g.fillRect(cx - 14, cy - 20, 3, 10);
+      g.fillRect(cx + 11, cy - 20, 3, 10);
+      g.fillRect(cx - 26, cy + 14, 52, 3);
+      // Stake tops (pointed)
+      g.fillStyle(0x7a6040);
+      g.fillTriangle(cx - 26, cy - 16, cx - 22, cy - 16, cx - 24, cy - 22);
+      g.fillTriangle(cx + 22, cy - 16, cx + 26, cy - 16, cx + 24, cy - 22);
+      // Tattered banner/flag on top
+      g.fillStyle(0x7a5533, 0.8);
+      g.fillRect(cx, cy - 28, 2, 16);
+      g.fillStyle(0x884422, 0.7);
+      g.fillTriangle(cx + 2, cy - 28, cx + 2, cy - 18, cx + 14, cy - 22);
+      // Ragged edge on banner
+      g.fillStyle(0x000000, 0.0);
+      g.fillTriangle(cx + 10, cy - 28, cx + 14, cy - 22, cx + 12, cy - 25);
+      // Campfire glow at center
+      g.fillStyle(0xff8833, 0.5);
+      g.fillCircle(cx, cy + 4, 5);
+      g.fillStyle(0xffaa44, 0.7);
+      g.fillCircle(cx, cy + 4, 3);
+      g.fillStyle(0xffdd66, 0.8);
+      g.fillCircle(cx, cy + 4, 1.5);
+      g.generateTexture('base_exillium', s, s);
+      g.destroy();
+    }
+
+    // ── Base: Neverseen Shadow Lair ──
+    {
+      const g = this.make.graphics({ add: false });
+      const s = 90;
+      const cx = s / 2, cy = s / 2;
+      // Shadow aura
+      g.fillStyle(0x1a0a2a, 0.1);
+      g.fillCircle(cx, cy, 42);
+      g.fillStyle(0x442244, 0.08);
+      g.fillCircle(cx, cy, 36);
+      // Dark stone columns flanking entrance
+      g.fillStyle(0x2a1a3a, 0.95);
+      g.fillRect(cx - 28, cy - 18, 10, 40);
+      g.fillRect(cx + 18, cy - 18, 10, 40);
+      // Column caps
+      g.fillStyle(0x3a2a4a, 0.9);
+      g.fillRect(cx - 30, cy - 22, 14, 6);
+      g.fillRect(cx + 16, cy - 22, 14, 6);
+      g.fillRect(cx - 30, cy + 18, 14, 6);
+      g.fillRect(cx + 16, cy + 18, 14, 6);
+      // Dark cave entrance (arch shape)
+      g.fillStyle(0x0a0010, 0.95);
+      g.fillRoundedRect(cx - 18, cy - 14, 36, 36, { tl: 18, tr: 18, bl: 0, br: 0 });
+      // Inner cave darkness
+      g.fillStyle(0x050008, 0.9);
+      g.fillRoundedRect(cx - 14, cy - 10, 28, 28, { tl: 14, tr: 14, bl: 0, br: 0 });
+      // Purple/red glow from inside
+      g.fillStyle(0x882244, 0.3);
+      g.fillRoundedRect(cx - 10, cy, 20, 18, { tl: 6, tr: 6, bl: 0, br: 0 });
+      g.fillStyle(0xaa3355, 0.15);
+      g.fillRoundedRect(cx - 14, cy + 4, 28, 14, { tl: 4, tr: 4, bl: 0, br: 0 });
+      // Giant red eye symbol (Neverseen emblem)
+      g.fillStyle(0xcc2222, 0.9);
+      g.fillEllipse(cx, cy - 6, 18, 10);
+      // Eye pupil
+      g.fillStyle(0x220000, 0.95);
+      g.fillCircle(cx, cy - 6, 4);
+      // Eye highlight
+      g.fillStyle(0xff4444, 0.6);
+      g.fillCircle(cx + 2, cy - 8, 1.5);
+      // Eye corners (pointed)
+      g.fillStyle(0xcc2222, 0.8);
+      g.fillTriangle(cx - 12, cy - 6, cx - 9, cy - 10, cx - 9, cy - 2);
+      g.fillTriangle(cx + 12, cy - 6, cx + 9, cy - 10, cx + 9, cy - 2);
+      // Chain decorations (thin gray lines)
+      g.lineStyle(1, 0x666666, 0.5);
+      g.lineBetween(cx - 28, cy - 10, cx - 18, cy - 4);
+      g.lineBetween(cx + 28, cy - 10, cx + 18, cy - 4);
+      g.lineBetween(cx - 26, cy + 6, cx - 18, cy + 10);
+      g.lineBetween(cx + 26, cy + 6, cx + 18, cy + 10);
+      // Chain links (small circles)
+      g.lineStyle(1, 0x777777, 0.4);
+      g.strokeCircle(cx - 23, cy - 7, 2);
+      g.strokeCircle(cx + 23, cy - 7, 2);
+      // Shadow wisps (dark translucent arcs)
+      g.fillStyle(0x1a0a2a, 0.2);
+      g.fillEllipse(cx - 20, cy - 10, 10, 20);
+      g.fillEllipse(cx + 20, cy - 10, 10, 20);
+      g.fillStyle(0x2a1a3a, 0.15);
+      g.fillEllipse(cx, cy + 20, 40, 8);
+      // Base ground
+      g.fillStyle(0x1a0a2a, 0.6);
+      g.fillEllipse(cx, cy + 24, 56, 12);
+      g.generateTexture('base_neverseen', s, s);
+      g.destroy();
+    }
   }
 
   // ─── TREES ───────────────────────────────────────────

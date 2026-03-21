@@ -2628,9 +2628,32 @@ export class MapRenderer {
 
   drawBase() {
     const base = this.stageData.base;
+    const chapter = this.stageData.chapter;
 
-    // Castle glow
-    const glowColor = this.theme === 'dark' ? 0xaa66ff : this.theme === 'neverseen' ? 0xff4444 : this.theme === 'swamp' ? 0x88cc44 : 0xffd740;
+    // Select base texture and glow color per chapter
+    let baseTexture = 'base_foxfire';
+    let glowColor = 0xffd740;
+    let labelText = '폭스파이어';
+    let labelColor = '#ffd740';
+
+    if (chapter === '잃어버린 도시') {
+      baseTexture = 'base_lostcity';
+      glowColor = 0xccddff;
+      labelText = '에터날리아';
+      labelColor = '#ccddff';
+    } else if (chapter === '엑실리움') {
+      baseTexture = 'base_exillium';
+      glowColor = 0xcc8844;
+      labelText = '엑실리움 캠프';
+      labelColor = '#cc8844';
+    } else if (chapter === '네버신 본거지') {
+      baseTexture = 'base_neverseen';
+      glowColor = 0x882244;
+      labelText = '네버신 은신처';
+      labelColor = '#ff6666';
+    }
+
+    // Base glow
     const glow = this.scene.add.circle(base.x, base.y, 50, glowColor, 0.08).setDepth(4);
     this.scene.tweens.add({
       targets: glow,
@@ -2638,11 +2661,101 @@ export class MapRenderer {
       duration: 2000, yoyo: true, repeat: -1, ease: 'Sine.easeInOut',
     });
 
-    this.scene.add.image(base.x, base.y, 'base_castle')
+    // Base image
+    this.scene.add.image(base.x, base.y, baseTexture)
       .setDisplaySize(76, 76).setDepth(5);
 
-    const labelColor = this.theme === 'dark' ? '#aa77ff' : this.theme === 'neverseen' ? '#ff6666' : this.theme === 'swamp' ? '#88cc44' : '#ffd740';
-    this.scene.add.text(base.x, base.y + 34, this.stageData.chapter || '폭스파이어', {
+    // Chapter-specific animated effects
+    if (chapter === '잃어버린 도시') {
+      // Rising light sparkles
+      for (let i = 0; i < 6; i++) {
+        const sparkle = this.scene.add.circle(
+          base.x + (Math.random() - 0.5) * 40,
+          base.y + 20,
+          1.5, 0xeeeeff, 0.6
+        ).setDepth(5);
+        this.scene.tweens.add({
+          targets: sparkle,
+          y: base.y - 30 - Math.random() * 20,
+          alpha: 0,
+          duration: 2000 + Math.random() * 1500,
+          delay: i * 400,
+          repeat: -1,
+          onRepeat: () => {
+            sparkle.x = base.x + (Math.random() - 0.5) * 40;
+            sparkle.y = base.y + 20;
+            sparkle.alpha = 0.6;
+          },
+        });
+      }
+    } else if (chapter === '엑실리움') {
+      // Flickering campfire glow
+      const campfire = this.scene.add.circle(base.x, base.y + 3, 8, 0xff8833, 0.25).setDepth(5);
+      this.scene.tweens.add({
+        targets: campfire,
+        alpha: { from: 0.15, to: 0.35 },
+        scaleX: { from: 0.9, to: 1.1 },
+        scaleY: { from: 0.9, to: 1.15 },
+        duration: 300 + Math.random() * 200,
+        yoyo: true, repeat: -1,
+        ease: 'Sine.easeInOut',
+      });
+    } else if (chapter === '네버신 본거지') {
+      // Pulsing red eye glow
+      const eyeGlow = this.scene.add.circle(base.x, base.y - 5, 12, 0xcc2222, 0.15).setDepth(5);
+      this.scene.tweens.add({
+        targets: eyeGlow,
+        alpha: { from: 0.08, to: 0.25 },
+        scale: { from: 0.9, to: 1.2 },
+        duration: 1500, yoyo: true, repeat: -1,
+        ease: 'Sine.easeInOut',
+      });
+      // Shadow wisps
+      for (let i = 0; i < 4; i++) {
+        const wisp = this.scene.add.ellipse(
+          base.x + (i % 2 === 0 ? -1 : 1) * (15 + i * 5),
+          base.y + (Math.random() - 0.5) * 20,
+          6, 14, 0x1a0a2a, 0.2
+        ).setDepth(5);
+        this.scene.tweens.add({
+          targets: wisp,
+          y: wisp.y - 10 - Math.random() * 10,
+          alpha: 0,
+          duration: 2500 + Math.random() * 1000,
+          delay: i * 500,
+          yoyo: true, repeat: -1,
+          ease: 'Sine.easeInOut',
+        });
+      }
+    } else {
+      // Foxfire: rainbow light particles rotating around the base
+      const rainbowColors = [0xff4444, 0xffaa44, 0xffff44, 0x44ff66, 0x4488ff, 0xaa44ff];
+      rainbowColors.forEach((color, i) => {
+        const angle = (i / rainbowColors.length) * Math.PI * 2;
+        const radius = 28;
+        const particle = this.scene.add.circle(
+          base.x + Math.cos(angle) * radius,
+          base.y + Math.sin(angle) * radius,
+          2, color, 0.5
+        ).setDepth(5);
+        this.scene.tweens.add({
+          targets: particle,
+          angle: 360,
+          duration: 4000,
+          repeat: -1,
+          ease: 'Linear',
+          onUpdate: () => {
+            const t = (Date.now() / 4000 + i / rainbowColors.length) % 1;
+            const a = t * Math.PI * 2;
+            particle.x = base.x + Math.cos(a) * radius;
+            particle.y = base.y + Math.sin(a) * radius;
+          },
+        });
+      });
+    }
+
+    // Label
+    this.scene.add.text(base.x, base.y + 34, labelText, {
       fontSize: '9px', color: labelColor, fontFamily: 'sans-serif',
       stroke: '#000000', strokeThickness: 3,
     }).setOrigin(0.5).setDepth(6);
