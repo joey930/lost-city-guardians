@@ -1,9 +1,10 @@
 import { TILE_SIZE } from '../config.js';
 
 export class Tower {
-  constructor(scene, data, col, row) {
+  constructor(scene, data, col, row, towerKey) {
     this.scene = scene;
     this.data = data;
+    this.towerKey = towerKey;
     this.col = col;
     this.row = row;
     this.x = col * TILE_SIZE + TILE_SIZE / 2;
@@ -11,15 +12,56 @@ export class Tower {
     this.lastAttackTime = 0;
     this.buffedDamage = 0;
 
-    this.bg = scene.add.circle(this.x, this.y, 24, data.color, 0.3)
-      .setStrokeStyle(2, data.color).setDepth(8);
+    // Shadow
+    this.shadow = scene.add.ellipse(this.x, this.y + 14, 32, 10, 0x000000, 0.3)
+      .setDepth(7);
 
-    this.sprite = scene.add.text(this.x, this.y, data.emoji, {
-      fontSize: '24px',
-    }).setOrigin(0.5).setDepth(9);
+    // Sprite
+    this.sprite = scene.add.image(this.x, this.y, `tower_${towerKey}`)
+      .setDisplaySize(52, 52).setDepth(9);
 
-    this.rangeCircle = scene.add.circle(this.x, this.y, data.range, 0xffffff, 0.05)
-      .setStrokeStyle(1, 0xffffff, 0.2).setVisible(false).setDepth(7);
+    // Idle animation - gentle bob
+    scene.tweens.add({
+      targets: [this.sprite],
+      y: this.y - 3,
+      duration: 1500 + Phaser.Math.Between(0, 500),
+      yoyo: true, repeat: -1,
+      ease: 'Sine.easeInOut',
+    });
+
+    // Range circle (hidden by default)
+    this.rangeCircle = scene.add.image(this.x, this.y, 'range_indicator')
+      .setDisplaySize(data.range * 2, data.range * 2)
+      .setVisible(false).setDepth(7).setAlpha(0.5);
+
+    // Name label
+    this.label = scene.add.text(this.x, this.y + 24, data.name, {
+      fontSize: '9px', color: '#cccccc', fontFamily: 'sans-serif',
+      stroke: '#000000', strokeThickness: 2,
+    }).setOrigin(0.5).setDepth(10).setAlpha(0.7);
+
+    // Placement burst effect
+    this.playPlaceEffect();
+  }
+
+  playPlaceEffect() {
+    const burst = this.scene.add.circle(this.x, this.y, 5, this.data.color, 0.6)
+      .setDepth(20);
+    this.scene.tweens.add({
+      targets: burst,
+      scaleX: 3, scaleY: 3, alpha: 0,
+      duration: 400, ease: 'Power2',
+      onComplete: () => burst.destroy(),
+    });
+  }
+
+  playAttackEffect() {
+    // Flash
+    this.scene.tweens.add({
+      targets: this.sprite,
+      scaleX: 1.15, scaleY: 1.15,
+      duration: 80, yoyo: true,
+    });
   }
 
   showRange() { this.rangeCircle.setVisible(true); }
@@ -35,11 +77,13 @@ export class Tower {
 
   attack(time) {
     this.lastAttackTime = time;
+    this.playAttackEffect();
   }
 
   destroy() {
-    this.bg.destroy();
+    this.shadow.destroy();
     this.sprite.destroy();
     this.rangeCircle.destroy();
+    this.label.destroy();
   }
 }

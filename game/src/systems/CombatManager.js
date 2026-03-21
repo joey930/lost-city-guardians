@@ -8,9 +8,7 @@ export class CombatManager {
 
   update(time, delta, towers, enemies) {
     // 버프 계산 (와일리)
-    towers.forEach((tower) => {
-      tower.buffedDamage = 0;
-    });
+    towers.forEach((tower) => { tower.buffedDamage = 0; });
     towers.forEach((buff) => {
       if (buff.data.special !== 'buff') return;
       towers.forEach((tower) => {
@@ -49,11 +47,11 @@ export class CombatManager {
 
       const projectile = new Projectile(
         this.scene, tower.x, tower.y,
-        bestTarget, damage, tower.data.color,
+        bestTarget, damage, tower.data.color, tower.towerKey,
       );
       this.projectiles.push(projectile);
 
-      // 소피: AoE 약한 데미지
+      // 소피: AoE
       if (tower.data.special === 'aoe_weak') {
         enemies.forEach((enemy) => {
           if (!enemy.alive || enemy === bestTarget) return;
@@ -81,7 +79,7 @@ export class CombatManager {
       }
 
       // 린: 넉백
-      if (tower.data.special === 'knockback' && !bestTarget.data.knockbackResist) {
+      if (tower.data.special === 'knockback' && bestTarget.data && !bestTarget.data.knockbackResist) {
         const dx = bestTarget.x - tower.x;
         const dy = bestTarget.y - tower.y;
         const dist = Math.sqrt(dx * dx + dy * dy) || 1;
@@ -89,9 +87,18 @@ export class CombatManager {
         bestTarget.sprite.y += (dy / dist) * tower.data.knockbackForce;
       }
 
-      // 비아나: 클론 확률
+      // 비아나: 클론
       if (tower.data.special === 'clone' && Math.random() < tower.data.cloneChance) {
         bestTarget.takeDamage(damage);
+        // Ghost visual
+        const ghost = this.scene.add.image(tower.x + 15, tower.y, `tower_${tower.towerKey}`)
+          .setDisplaySize(36, 36).setAlpha(0.5).setDepth(15);
+        this.scene.tweens.add({
+          targets: ghost,
+          x: bestTarget.x, y: bestTarget.y, alpha: 0,
+          duration: 300,
+          onComplete: () => ghost.destroy(),
+        });
       }
     });
 

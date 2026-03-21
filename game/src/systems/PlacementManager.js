@@ -10,6 +10,7 @@ export class PlacementManager {
     this.selectedTowerType = null;
     this.occupiedTiles = new Set();
     this.previewGraphics = null;
+    this.previewRange = null;
   }
 
   selectTower(towerKey) {
@@ -21,6 +22,10 @@ export class PlacementManager {
     if (this.previewGraphics) {
       this.previewGraphics.destroy();
       this.previewGraphics = null;
+    }
+    if (this.previewRange) {
+      this.previewRange.destroy();
+      this.previewRange = null;
     }
   }
 
@@ -37,7 +42,7 @@ export class PlacementManager {
     const towerData = TOWERS[this.selectedTowerType];
     if (gold < towerData.cost) return null;
 
-    const tower = new Tower(this.scene, towerData, tile.col, tile.row);
+    const tower = new Tower(this.scene, towerData, tile.col, tile.row, this.selectedTowerType);
     this.towers.push(tower);
     this.occupiedTiles.add(tileKey);
     this.clearSelection();
@@ -51,9 +56,8 @@ export class PlacementManager {
     const tile = this.mapRenderer.getTileAt(worldX, worldY);
     if (!tile) return;
 
-    if (this.previewGraphics) {
-      this.previewGraphics.destroy();
-    }
+    if (this.previewGraphics) this.previewGraphics.destroy();
+    if (this.previewRange) this.previewRange.destroy();
 
     const x = tile.col * TILE_SIZE + TILE_SIZE / 2;
     const y = tile.row * TILE_SIZE + TILE_SIZE / 2;
@@ -61,7 +65,14 @@ export class PlacementManager {
       && !this.occupiedTiles.has(`${tile.col},${tile.row}`);
 
     const color = canPlace ? 0x44ff44 : 0xff4444;
-    this.previewGraphics = this.scene.add.rectangle(x, y, TILE_SIZE - 2, TILE_SIZE - 2, color, 0.3)
-      .setDepth(20);
+    this.previewGraphics = this.scene.add.rectangle(x, y, TILE_SIZE - 2, TILE_SIZE - 2, color, 0.25)
+      .setStrokeStyle(2, color, 0.5).setDepth(20);
+
+    // Range preview
+    if (canPlace) {
+      const towerData = TOWERS[this.selectedTowerType];
+      this.previewRange = this.scene.add.circle(x, y, towerData.range, 0xffffff, 0.05)
+        .setStrokeStyle(1, 0xffffff, 0.15).setDepth(19);
+    }
   }
 }
