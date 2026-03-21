@@ -325,8 +325,8 @@ export function updateUnits(gameState, dt) {
     // Auto-production
     updateAutoProduction(gameState, dt);
 
-    const isNight = gameState.timeOfDay === 'night';
-    const detectionRange = 6 * CONFIG.TILE_SIZE;
+    const hasEnemies = gameState.enemies.length > 0;
+    const baseDetectionRange = 10 * CONFIG.TILE_SIZE; // 10 tiles detection
 
     for (const unit of gameState.units) {
         if (unit.hp <= 0) continue;
@@ -336,97 +336,68 @@ export function updateUnits(gameState, dt) {
             unit.attackCooldown -= dt * gameState.gameSpeed;
         }
 
-        if (isNight) {
-            // NIGHT behavior
-            // Archer tower bonus: archers on watchtower/defense_tower get +2 range
-            let effectiveDetection = detectionRange;
-            let effectiveRange = unit.type.range;
-            if (unit.typeKey === 'ARCHER') {
-                const unitTileX = Math.floor(unit.x / CONFIG.TILE_SIZE);
-                const unitTileY = Math.floor(unit.y / CONFIG.TILE_SIZE);
-                const onTower = gameState.buildings.some(b =>
-                    b.built && b.hp > 0 &&
-                    b.tileX === unitTileX && b.tileY === unitTileY &&
-                    (b.type.id === 'watchtower' || b.type.id === 'defense_tower')
-                );
-                if (onTower) {
-                    effectiveRange += 2;
-                    effectiveDetection += 2 * CONFIG.TILE_SIZE;
-                }
+        // ── COMBAT — always react to enemies, day or night ──
+        let effectiveDetection = baseDetectionRange;
+        let effectiveRange = unit.type.range;
+
+        // Archer/Musketeer tower bonus
+        if (unit.typeKey === 'ARCHER' || unit.typeKey === 'MUSKETEER') {
+            const unitTileX = Math.floor(unit.x / CONFIG.TILE_SIZE);
+            const unitTileY = Math.floor(unit.y / CONFIG.TILE_SIZE);
+            const onTower = gameState.buildings.some(b =>
+                b.built && b.hp > 0 &&
+                b.tileX === unitTileX && b.tileY === unitTileY &&
+                (b.type.id === 'watchtower' || b.type.id === 'defense_tower')
+            );
+            if (onTower) {
+                effectiveRange += 2;
+                effectiveDetection += 3 * CONFIG.TILE_SIZE;
             }
-            const enemy = findNearestEnemy(unit, gameState.enemies, effectiveDetection);
+        }
 
-            if (enemy && enemy.hp > 0) {
-                const attackRange = effectiveRange * CONFIG.TILE_SIZE;
-                const d = dist(unit.x, unit.y, enemy.x, enemy.y);
+        // When enemies exist on the map, expand detection to whole map for idle/patrol units
+        // so they actively seek out threats instead of waiting
+        if (hasEnemies && (unit.state === 'idle' || unit.state === 'patrol' || unit.state === 'return')) {
+            effectiveDetection = CONFIG.MAP_WIDTH * CONFIG.TILE_SIZE; // detect across entire map
+        }
 
-                if (d <= attackRange) {
-                    // Attack
-                    unit.state = 'attack';
-                    unit.target = enemy;
-                    if (unit.attackCooldown <= 0) {
-                        unitAttack(unit, enemy);
-                        unit.attackCooldown = 1; // 1 second between attacks
+        const enemy = findNearestEnemy(unit, gameState.enemies, effectiveDetection);
 
-                        // Flash white briefly
-                        flashUnit(unit);
+        if (enemy && enemy.hp > 0) {
+            const attackRange = effectiveRange * CONFIG.TILE_SIZE;
+            const d = dist(unit.x, unit.y, enemy.x, enemy.y);
 
-                        // Remove dead enemy
-                        if (enemy.hp <= 0) {
-                            // Gold flash on unit when it kills an enemy
-                            flashUnitGold(unit);
-                            removeEnemy(gameState, enemy);
-                            unit.target = null;
-                            unit.state = 'idle';
-                        }
+            if (d <= attackRange) {
+                // In attack range — attack
+                unit.state = 'attack';
+                unit.target = enemy;
+                if (unit.attackCooldown <= 0) {
+                    unitAttack(unit, enemy);
+                    unit.attackCooldown = 1;
+
+                    flashUnit(unit);
+
+                    if (enemy.hp <= 0) {
+                        flashUnitGold(unit);
+                        removeEnemy(gameState, enemy);
+                        unit.target = null;
+                        unit.state = 'idle';
                     }
-                } else {
-                    // Chase
-                    unit.state = 'chase';
-                    unit.target = enemy;
-                    moveToward(unit, enemy.x, enemy.y, dt, gameState.gameSpeed);
                 }
             } else {
-                // No enemies — defensive patrol
-                unit.target = null;
-                if (unit.state === 'chase' || unit.state === 'attack') {
-                    unit.state = 'return';
-                    unit.patrolTarget = { x: MAP_CENTER_X, y: MAP_CENTER_Y };
-                }
-
-                if (unit.state === 'return') {
-                    const arrived = moveToward(unit, unit.patrolTarget.x, unit.patrolTarget.y, dt, gameState.gameSpeed);
-                    if (arrived) {
-                        unit.state = 'idle';
-                    }
-                } else if (unit.state === 'idle') {
-                    // Archers prefer to move to unoccupied towers
-                    const towerTarget = unit.typeKey === 'ARCHER'
-                        ? findUnoccupiedTower(gameState, unit)
-                        : null;
-                    if (towerTarget) {
-                        unit.patrolTarget = towerTarget;
-                    } else {
-                        unit.patrolTarget = randomPatrolPoint(3);
-                    }
-                    unit.state = 'patrol';
-                } else if (unit.state === 'patrol') {
-                    const arrived = moveToward(unit, unit.patrolTarget.x, unit.patrolTarget.y, dt, gameState.gameSpeed);
-                    if (arrived) {
-                        unit._waitTimer = 2 + Math.random();
-                        unit.state = 'idle';
-                    }
-                }
+                // Chase enemy
+                unit.state = 'chase';
+                unit.target = enemy;
+                moveToward(unit, enemy.x, enemy.y, dt, gameState.gameSpeed);
             }
         } else {
-            // DAY behavior
+            // ── NO ENEMIES — peaceful patrol behavior ──
+            unit.target = null;
             if (unit.state === 'chase' || unit.state === 'attack') {
-                // Was in combat, return to center
                 unit.state = 'return';
-                unit.target = null;
                 unit.patrolTarget = {
-                    x: MAP_CENTER_X + (Math.random() - 0.5) * 2 * CONFIG.TILE_SIZE,
-                    y: MAP_CENTER_Y + (Math.random() - 0.5) * 2 * CONFIG.TILE_SIZE,
+                    x: MAP_CENTER_X + (Math.random() - 0.5) * 4 * CONFIG.TILE_SIZE,
+                    y: MAP_CENTER_Y + (Math.random() - 0.5) * 4 * CONFIG.TILE_SIZE,
                 };
             }
 
@@ -434,19 +405,27 @@ export function updateUnits(gameState, dt) {
                 const arrived = moveToward(unit, unit.patrolTarget.x, unit.patrolTarget.y, dt, gameState.gameSpeed);
                 if (arrived) {
                     unit.state = 'idle';
-                    unit._waitTimer = 2 + Math.random();
+                    unit._waitTimer = 1 + Math.random() * 2;
                 }
             } else if (unit.state === 'idle') {
                 if (unit._waitTimer > 0) {
                     unit._waitTimer -= dt * gameState.gameSpeed;
                 } else {
-                    unit.patrolTarget = randomPatrolPoint(5);
+                    // Archers prefer towers
+                    const towerTarget = (unit.typeKey === 'ARCHER' || unit.typeKey === 'MUSKETEER')
+                        ? findUnoccupiedTower(gameState, unit)
+                        : null;
+                    if (towerTarget) {
+                        unit.patrolTarget = towerTarget;
+                    } else {
+                        unit.patrolTarget = randomPatrolPoint(5);
+                    }
                     unit.state = 'patrol';
                 }
             } else if (unit.state === 'patrol') {
                 const arrived = moveToward(unit, unit.patrolTarget.x, unit.patrolTarget.y, dt, gameState.gameSpeed);
                 if (arrived) {
-                    unit._waitTimer = 2 + Math.random();
+                    unit._waitTimer = 1 + Math.random() * 2;
                     unit.state = 'idle';
                 }
             }
