@@ -6,6 +6,7 @@ import { createResourceState, updatePopulation, checkVillageStage } from './reso
 import { handleBuildingInput, updateBuildings, placeStartingBuilding } from './buildings.js';
 import { createDayNightState, updateDayNight, createDayNightOverlay, updateDayNightOverlay } from './daynight.js';
 import { createUI, updateUI, showNotification } from './ui.js';
+import { updateUnits } from './units.js';
 
 const app = new PIXI.Application();
 
@@ -54,6 +55,11 @@ async function init() {
     gameState.buildingLayer.label = 'buildingLayer';
     gameState.mapContainer.addChild(gameState.buildingLayer);
 
+    // Create a unit layer container above buildings
+    gameState.unitLayer = new PIXI.Container();
+    gameState.unitLayer.label = 'unitLayer';
+    gameState.mapContainer.addChild(gameState.unitLayer);
+
     // Create day/night cycle state and overlay
     gameState.dayNightState = createDayNightState();
     gameState.dayNightOverlay = createDayNightOverlay(app);
@@ -99,6 +105,9 @@ async function init() {
         // Building input and updates
         handleBuildingInput(gameState, app);
         updateBuildings(gameState, dt);
+
+        // Unit system (auto-production + AI)
+        updateUnits(gameState, dt);
 
         // Resource production is handled inside updateBuildings
         // Population growth and village stage progression
