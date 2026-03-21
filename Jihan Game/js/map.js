@@ -1,15 +1,15 @@
 import { CONFIG, TILE_TYPES } from './config.js';
 
 const TILE_COLORS = {
-    [TILE_TYPES.GRASS]: 0x5CAD3C,
-    [TILE_TYPES.FOREST]: 0x2A6B1A,
+    [TILE_TYPES.GRASS]: 0x7ACC5A,
+    [TILE_TYPES.FOREST]: 0x3D8A28,
     [TILE_TYPES.ROCK]: 0x9E8E7E,
-    [TILE_TYPES.WATER]: 0x2980b9,
-    [TILE_TYPES.MOUNTAIN]: 0x5a5a5a,
+    [TILE_TYPES.WATER]: 0x3498DB,
+    [TILE_TYPES.MOUNTAIN]: 0x6E6E60,
 };
 
-const FOG_COLOR = 0x1a1a2e;
-const FOG_ALPHA = 0.85;
+const FOG_COLOR = 0x1a2a10;
+const FOG_ALPHA = 0.92;
 
 // Simple seeded random number generator
 function seededRandom(seed) {
@@ -109,10 +109,10 @@ export function generateMap(seed) {
             const edgeDistY = Math.min(y, MAP_HEIGHT - 1 - y) / (MAP_HEIGHT / 2);
             const edgeDist = Math.min(edgeDistX, edgeDistY);
 
-            // Check if in center 10x10 starting area
+            // Check if in center 16x16 starting area
             const inStartArea =
-                x >= centerX - 5 && x < centerX + 5 &&
-                y >= centerY - 5 && y < centerY + 5;
+                x >= centerX - 8 && x < centerX + 8 &&
+                y >= centerY - 8 && y < centerY + 8;
 
             let type = TILE_TYPES.GRASS;
 
@@ -198,8 +198,8 @@ function drawTileGraphic(tileType, tx, ty, size) {
     const rand = seededRandom(tx * 1000 + ty);
 
     if (tileType === TILE_TYPES.GRASS) {
-        // Pick from warm lush green palette
-        const greens = [0x5CAD3C, 0x6BBF4A, 0x4E9E2E, 0x58A836, 0x63B542];
+        // Pick from warm lush green palette — bright and vibrant
+        const greens = [0x7ACC5A, 0x8BDD6B, 0x6CBF4A, 0x75C854, 0x82D462];
         const baseColor = greens[Math.floor(rand() * greens.length)];
         gfx.rect(0, 0, size, size).fill(baseColor);
 
@@ -232,12 +232,12 @@ function drawTileGraphic(tileType, tx, ty, size) {
             }
         }
     } else if (tileType === TILE_TYPES.FOREST) {
-        // Rich dark green base
-        gfx.rect(0, 0, size, size).fill(0x2A6B1A);
+        // Rich green base
+        gfx.rect(0, 0, size, size).fill(0x3D8A28);
 
         // 2-3 overlapping canopy circles for dense canopy look
         const canopyCount = 2 + Math.floor(rand() * 2);
-        const canopyGreens = [0x1E5C10, 0x2B7A1C, 0x34882A, 0x1A5010, 0x3A9030];
+        const canopyGreens = [0x2E7A1C, 0x3B8E2A, 0x4A9E38, 0x2A7018, 0x50A840];
         for (let i = 0; i < canopyCount; i++) {
             const cx = size / 2 + (rand() - 0.5) * 10;
             const cy = size / 2 + (rand() - 0.5) * 8;
@@ -457,7 +457,7 @@ export function revealTiles(mapData, centerX, centerY, radius, mapContainer) {
                     // Gradient: closer to revealed = less fog
                     const edgeDist = Math.sqrt(dist2) - radius;
                     const t = Math.min(edgeDist / 2, 1); // 0 at edge, 1 at far
-                    const partialAlpha = 0.4 + t * 0.45; // 0.4 to 0.85
+                    const partialAlpha = 0.3 + t * 0.62; // 0.3 to 0.92
                     // Only soften if current fog is darker
                     if (!fogGfx._partialFog || fogGfx._partialAlpha > partialAlpha) {
                         fogGfx.clear();

@@ -26,7 +26,7 @@ export const ENEMIES = {
     name: '암살자', emoji: '🗡️',
     hp: 40, speed: 70, color: 0x664466,
     damage: 2, reward: 15,
-    stealth: true, // 타워 사거리 70%에서만 감지
+    stealth: true,
   },
 
   // ── 힐러 (주변 적 회복) ──
@@ -45,7 +45,7 @@ export const ENEMIES = {
     knockbackResist: true,
   },
 
-  // ── 마법사 (원거리 공격, 타워 약화) ──
+  // ── 마법사 (타워 약화) ──
   mage: {
     name: '마법사', emoji: '🔮',
     hp: 70, speed: 38, color: 0x8844aa,
@@ -53,7 +53,7 @@ export const ENEMIES = {
     debuffTowers: true, debuffRange: 100, debuffPercent: 0.3,
   },
 
-  // ── 돌진병 (매우 빠름, 중간 HP) ──
+  // ── 돌진병 (매우 빠름) ──
   charger: {
     name: '돌진병', emoji: '🐗',
     hp: 100, speed: 85, color: 0xaa6633,
@@ -61,13 +61,67 @@ export const ENEMIES = {
     knockbackResist: true,
   },
 
-  // ── 네버신 정예 (강력한 복합 유닛) ──
+  // ── 네버신 정예 ──
   elite: {
     name: '네버신 정예', emoji: '⚔️',
     hp: 300, speed: 35, color: 0x442244,
     damage: 3, reward: 40,
     knockbackResist: true,
     stealth: true,
+  },
+
+  // ═══════════════════════════════════════
+  // ── 중간보스 / 대형 적 (새로 추가) ──
+  // ═══════════════════════════════════════
+
+  // ── 트롤 — 재생 탱커 (HP가 서서히 회복) ──
+  troll: {
+    name: '트롤', emoji: '🧌',
+    hp: 400, speed: 20, color: 0x336644,
+    damage: 3, reward: 50,
+    knockbackResist: true,
+    regenerate: true, regenAmount: 3, regenInterval: 500,
+    miniBoss: true,
+  },
+
+  // ── 네크로맨서 — 죽은 적 부활 ──
+  necromancer: {
+    name: '네크로맨서', emoji: '☠️',
+    hp: 200, speed: 28, color: 0x553366,
+    damage: 2, reward: 60,
+    summonOnDeath: true, summonType: 'grunt', summonCount: 3,
+    miniBoss: true,
+  },
+
+  // ── 고렘 — 초대형 탱커 (매우 느리지만 거의 안 죽음) ──
+  golem: {
+    name: '고렘', emoji: '🗿',
+    hp: 800, speed: 12, color: 0x666655,
+    damage: 4, reward: 80,
+    knockbackResist: true,
+    damageReduction: 0.3, // 받는 데미지 30% 감소
+    miniBoss: true,
+  },
+
+  // ── 그림자 드래곤 — 비행 유닛 (경로 무시, 직선 이동) ──
+  dragon: {
+    name: '그림자 드래곤', emoji: '🐉',
+    hp: 350, speed: 50, color: 0x443355,
+    damage: 4, reward: 70,
+    knockbackResist: true,
+    flying: true, // 경로 무시, 기지로 직선 이동
+    miniBoss: true,
+  },
+
+  // ── 네버신 사령관 — 주변 적 강화 + 보호막 ──
+  commander: {
+    name: '네버신 사령관', emoji: '👑',
+    hp: 500, speed: 22, color: 0x882222,
+    damage: 3, reward: 90,
+    knockbackResist: true,
+    buffNearby: true, buffRange: 150,
+    shield: true, shieldHp: 200, // 보호막 먼저 깨야 함
+    miniBoss: true,
   },
 
   // ── 보스 ──

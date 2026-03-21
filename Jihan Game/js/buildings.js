@@ -431,7 +431,7 @@ export function placeBuilding(gameState, tileX, tileY, typeKey, mapContainer) {
     spawnPlacePuff(mapContainer, tileX * CONFIG.TILE_SIZE + CONFIG.TILE_SIZE / 2, tileY * CONFIG.TILE_SIZE + CONFIG.TILE_SIZE / 2);
 
     // Reveal fog around the building
-    revealTiles(gameState.mapData, tileX, tileY, 5, mapContainer);
+    revealTiles(gameState.mapData, tileX, tileY, 7, mapContainer);
 
     // Increase population cap if applicable
     if (buildingType.populationAdd) {
@@ -475,7 +475,7 @@ export function placeStartingBuilding(gameState, tileX, tileY, typeKey, mapConta
     gameState.buildings.push(building);
 
     // Reveal fog around the building
-    revealTiles(gameState.mapData, tileX, tileY, 5, mapContainer);
+    revealTiles(gameState.mapData, tileX, tileY, 7, mapContainer);
 
     if (buildingType.populationAdd) {
         gameState.population.max += buildingType.populationAdd;
