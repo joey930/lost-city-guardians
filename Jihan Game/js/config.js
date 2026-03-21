@@ -29,6 +29,135 @@ export const RESOURCES = {
     LEATHER: 'leather',
 };
 
+export const BUILDING_TYPES = {
+    HUT: {
+        id: 'hut', name: '오두막', nameEn: 'Hut', stage: 1,
+        cost: { wood: 10 }, size: 1, buildTime: 5,
+        production: null, populationAdd: 2,
+        description: '주민 거주 공간',
+    },
+    LUMBER_CAMP: {
+        id: 'lumber_camp', name: '벌목소', nameEn: 'Lumber Camp', stage: 1,
+        cost: { wood: 5 }, size: 1, buildTime: 8,
+        production: { wood: 3 }, populationAdd: 0,
+        description: '목재를 생산하는 시설',
+    },
+    GATHERING_POST: {
+        id: 'gathering_post', name: '채집소', nameEn: 'Gathering Post', stage: 1,
+        cost: { wood: 5 }, size: 1, buildTime: 8,
+        production: { food: 2 }, populationAdd: 0,
+        description: '식량을 채집하는 시설',
+    },
+    FARM: {
+        id: 'farm', name: '농장', nameEn: 'Farm', stage: 2,
+        cost: { wood: 15, stone: 5 }, size: 1, buildTime: 12,
+        production: { food: 5 }, populationAdd: 0,
+        description: '식량을 대량 생산하는 시설',
+    },
+    QUARRY: {
+        id: 'quarry', name: '채석장', nameEn: 'Quarry', stage: 2,
+        cost: { wood: 10 }, size: 1, buildTime: 10,
+        production: { stone: 3 }, populationAdd: 0,
+        description: '석재를 생산하는 시설',
+    },
+    STORAGE: {
+        id: 'storage', name: '저장고', nameEn: 'Storage', stage: 2,
+        cost: { wood: 20, stone: 10 }, size: 1, buildTime: 15,
+        production: null, populationAdd: 0, capsIncrease: 100,
+        description: '자원 저장 한도를 늘려주는 시설',
+    },
+    HUNTER_HUT: {
+        id: 'hunter_hut', name: '사냥꾼 오두막', nameEn: 'Hunter Hut', stage: 2,
+        cost: { wood: 15 }, size: 1, buildTime: 10,
+        production: { food: 3, leather: 1 }, populationAdd: 0,
+        description: '식량과 가죽을 생산하는 시설',
+    },
+    BLACKSMITH: {
+        id: 'blacksmith', name: '대장간', nameEn: 'Blacksmith', stage: 3,
+        cost: { wood: 20, stone: 20, iron: 5 }, size: 1, buildTime: 20,
+        production: null, populationAdd: 0,
+        description: '장비 업그레이드를 할 수 있는 시설',
+    },
+    MINE: {
+        id: 'mine', name: '광산', nameEn: 'Mine', stage: 3,
+        cost: { wood: 25, stone: 15 }, size: 1, buildTime: 18,
+        production: { iron: 2 }, populationAdd: 0,
+        description: '철을 생산하는 시설',
+    },
+    ARCHERY_RANGE: {
+        id: 'archery_range', name: '궁술 훈련장', nameEn: 'Archery Range', stage: 3,
+        cost: { wood: 25, stone: 15, leather: 10 }, size: 1, buildTime: 20,
+        production: null, populationAdd: 0, produces: 'archer',
+        description: '궁병을 훈련하는 시설',
+    },
+    WALL: {
+        id: 'wall', name: '성벽', nameEn: 'Wall', stage: 3,
+        cost: { stone: 5 }, size: 1, buildTime: 5,
+        production: null, populationAdd: 0,
+        defense: { hp: 100 },
+        description: '적의 침입을 막는 방벽',
+    },
+    WATCHTOWER: {
+        id: 'watchtower', name: '감시탑', nameEn: 'Watchtower', stage: 3,
+        cost: { wood: 15, stone: 15 }, size: 1, buildTime: 15,
+        production: null, populationAdd: 0,
+        combat: { range: 4, damage: 5 },
+        description: '적을 자동으로 공격하는 방어 시설',
+    },
+    BARRACKS: {
+        id: 'barracks', name: '병영', nameEn: 'Barracks', stage: 4,
+        cost: { wood: 30, stone: 20, iron: 10 }, size: 1, buildTime: 25,
+        production: null, populationAdd: 0, produces: 'militia',
+        description: '민병을 훈련하는 시설',
+    },
+    MARKET: {
+        id: 'market', name: '시장', nameEn: 'Market', stage: 4,
+        cost: { wood: 30, stone: 20, gold: 5 }, size: 1, buildTime: 20,
+        production: { gold: 1 }, productionInterval: 15, populationAdd: 0,
+        description: '금을 생산하는 시설',
+    },
+    DEFENSE_TOWER: {
+        id: 'defense_tower', name: '방어탑', nameEn: 'Defense Tower', stage: 4,
+        cost: { stone: 30, iron: 15 }, size: 1, buildTime: 20,
+        production: null, populationAdd: 0,
+        combat: { range: 6, damage: 10 },
+        description: '강력한 방어 시설',
+    },
+    GATE: {
+        id: 'gate', name: '성문', nameEn: 'Gate', stage: 4,
+        cost: { stone: 20, iron: 10 }, size: 1, buildTime: 15,
+        production: null, populationAdd: 0,
+        defense: { hp: 80 },
+        description: '출입을 통제하는 성문',
+    },
+    STABLE: {
+        id: 'stable', name: '마구간', nameEn: 'Stable', stage: 4,
+        cost: { wood: 35, iron: 15, food: 20 }, size: 1, buildTime: 25,
+        production: null, populationAdd: 0, produces: 'cavalry',
+        description: '기마병을 훈련하는 시설',
+    },
+    CITADEL: {
+        id: 'citadel', name: '성채', nameEn: 'Citadel', stage: 5,
+        cost: { stone: 50, iron: 30, gold: 20 }, size: 1, buildTime: 40,
+        production: null, populationAdd: 0,
+        defense: { hp: 500 },
+        description: '강력한 최종 방어 시설',
+    },
+    CATAPULT: {
+        id: 'catapult', name: '투석기', nameEn: 'Catapult', stage: 5,
+        cost: { wood: 40, iron: 20, gold: 10 }, size: 1, buildTime: 30,
+        production: null, populationAdd: 0,
+        combat: { range: 8, damage: 25, aoe: true },
+        description: '광역 공격이 가능한 공성 무기',
+    },
+};
+
+export const UNIT_TYPES = {
+    MILITIA: { id: 'militia', name: '민병', hp: 50, attack: 8, defense: 3, speed: 1.5, range: 1, prodTime: 15 },
+    ARCHER: { id: 'archer', name: '궁병', hp: 35, attack: 12, defense: 2, speed: 1.2, range: 5, prodTime: 20 },
+    CAVALRY: { id: 'cavalry', name: '기마병', hp: 70, attack: 15, defense: 5, speed: 3.0, range: 1, prodTime: 25 },
+};
+
 export const VILLAGE_STAGES = {
     HUT: { level: 1, name: '오두막', popReq: 0, buildingReq: 0 },
     SETTLEMENT: { level: 2, name: '정착지', popReq: 5, buildingReq: 3 },

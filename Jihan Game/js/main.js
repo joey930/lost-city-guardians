@@ -2,6 +2,7 @@ import { CONFIG } from './config.js';
 import { generateMap, createMapContainer, updateVisibleTiles } from './map.js';
 import { createInput, resetFrameInput } from './input.js';
 import { createCamera, updateCamera, applyCamera } from './camera.js';
+import { createResourceState } from './resources.js';
 
 const app = new PIXI.Application();
 
@@ -10,6 +11,16 @@ const gameState = {
     mapContainer: null,
     camera: null,
     input: null,
+    resources: createResourceState(),
+    buildings: [],
+    units: [],
+    enemies: [],
+    population: { current: 2, max: 2 },
+    villageStage: 1,
+    day: 1,
+    timeOfDay: 'day',
+    timeRemaining: CONFIG.DAY_DURATION,
+    gameSpeed: 1,
 };
 
 async function init() {
