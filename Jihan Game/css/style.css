@@ -2,3 +2,258 @@
 body { overflow: hidden; background: #000; }
 #game-container { width: 100vw; height: 100vh; }
 canvas { display: block; }
+
+/* ─── UI Overlay ─── */
+#ui-overlay {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 100;
+    font-family: 'Segoe UI', 'Apple SD Gothic Neo', sans-serif;
+    color: #fff;
+    user-select: none;
+}
+
+/* ─── Top Resource Bar ─── */
+#resource-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    padding: 8px 16px;
+    background: rgba(0, 0, 0, 0.7);
+    pointer-events: auto;
+}
+
+.resource-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.resource-icon {
+    font-size: 16px;
+}
+
+.resource-value {
+    font-family: monospace;
+    font-size: 13px;
+}
+
+/* ─── Center-Top Notification ─── */
+#notification {
+    position: absolute;
+    top: 60px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 20px;
+    font-weight: bold;
+    text-shadow: 0 0 8px rgba(0, 0, 0, 0.9), 0 2px 4px rgba(0, 0, 0, 0.7);
+    padding: 10px 24px;
+    background: rgba(0, 0, 0, 0.6);
+    border-radius: 8px;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    pointer-events: none;
+    white-space: nowrap;
+}
+
+#notification.visible {
+    opacity: 1;
+}
+
+#notification.fade-out {
+    opacity: 0;
+}
+
+/* ─── Selection Info Panel ─── */
+#selection-panel {
+    position: absolute;
+    bottom: 100px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0, 0, 0, 0.75);
+    border-radius: 8px;
+    padding: 10px 16px;
+    min-width: 200px;
+    text-align: center;
+    pointer-events: auto;
+}
+
+.sel-name {
+    font-size: 16px;
+    font-weight: bold;
+    margin-bottom: 4px;
+}
+
+.sel-hp, .sel-prod, .sel-build {
+    font-size: 13px;
+    margin-bottom: 2px;
+}
+
+.upgrade-btn {
+    margin-top: 6px;
+    padding: 4px 12px;
+    background: #444;
+    color: #888;
+    border: 1px solid #555;
+    border-radius: 4px;
+    cursor: not-allowed;
+    font-size: 12px;
+}
+
+/* ─── Bottom Building Panel ─── */
+#building-panel {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 6px;
+    padding: 8px 12px;
+    background: rgba(0, 0, 0, 0.7);
+    pointer-events: auto;
+}
+
+.building-btn {
+    width: 60px;
+    height: 60px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    background: rgba(40, 40, 40, 0.9);
+    border: 1px solid #555;
+    border-radius: 6px;
+    color: #ddd;
+    cursor: pointer;
+    position: relative;
+    padding: 2px;
+    transition: border-color 0.15s, background 0.15s;
+}
+
+.building-btn:hover {
+    background: rgba(80, 80, 80, 0.9);
+    border-color: #aaa;
+}
+
+.building-btn.selected {
+    border-color: gold;
+    background: rgba(100, 80, 20, 0.8);
+    box-shadow: 0 0 6px rgba(255, 215, 0, 0.4);
+}
+
+.building-hotkey {
+    position: absolute;
+    top: 2px;
+    left: 4px;
+    font-size: 10px;
+    color: #aaa;
+    font-family: monospace;
+}
+
+.building-name {
+    font-size: 10px;
+    font-weight: bold;
+    text-align: center;
+    line-height: 1.1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 56px;
+}
+
+.building-cost {
+    font-size: 9px;
+    color: #bbb;
+    text-align: center;
+    line-height: 1.1;
+}
+
+/* ─── Building Tooltip ─── */
+#building-tooltip {
+    position: fixed;
+    display: none;
+    background: rgba(0, 0, 0, 0.85);
+    color: #eee;
+    font-size: 12px;
+    padding: 6px 10px;
+    border-radius: 4px;
+    pointer-events: none;
+    z-index: 200;
+    white-space: nowrap;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+}
+
+/* ─── Bottom-Right Info Panel ─── */
+#info-panel {
+    position: absolute;
+    bottom: 80px;
+    right: 12px;
+    background: rgba(0, 0, 0, 0.7);
+    border-radius: 8px;
+    padding: 10px 12px;
+    min-width: 120px;
+    pointer-events: auto;
+}
+
+.info-row {
+    font-size: 13px;
+    margin-bottom: 4px;
+    white-space: nowrap;
+}
+
+.speed-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.speed-btn {
+    padding: 2px 8px;
+    font-size: 11px;
+    background: #333;
+    color: #ccc;
+    border: 1px solid #555;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+}
+
+.speed-btn:hover {
+    background: #555;
+}
+
+.speed-btn.active {
+    background: #665500;
+    border-color: gold;
+    color: #fff;
+}
+
+/* ─── Minimap ─── */
+#minimap-container {
+    position: absolute;
+    bottom: 230px;
+    right: 12px;
+    pointer-events: auto;
+}
+
+#minimap-canvas {
+    width: 128px;
+    height: 128px;
+    border: 1px solid #666;
+    border-radius: 4px;
+    display: block;
+    background: #111;
+}

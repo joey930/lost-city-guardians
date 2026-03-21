@@ -5,6 +5,7 @@ import { createCamera, updateCamera, applyCamera } from './camera.js';
 import { createResourceState } from './resources.js';
 import { handleBuildingInput, updateBuildings, placeStartingBuilding } from './buildings.js';
 import { createDayNightState, updateDayNight, createDayNightOverlay, updateDayNightOverlay } from './daynight.js';
+import { createUI, updateUI } from './ui.js';
 
 const app = new PIXI.Application();
 
@@ -25,6 +26,7 @@ const gameState = {
     gameSpeed: 1,
     dayNightState: null,
     dayNightOverlay: null,
+    ui: null,
 };
 
 async function init() {
@@ -65,6 +67,9 @@ async function init() {
     const centerY = Math.floor(CONFIG.MAP_HEIGHT / 2);
     placeStartingBuilding(gameState, centerX, centerY, 'HUT', gameState.mapContainer);
 
+    // Create DOM UI overlay
+    gameState.ui = createUI();
+
     // Apply initial camera position
     applyCamera(gameState.camera, gameState.mapContainer);
 
@@ -103,6 +108,9 @@ async function init() {
             height: window.innerHeight,
             zoom: gameState.camera.zoom,
         });
+
+        // Update DOM UI
+        updateUI(gameState, dt);
 
         resetFrameInput(gameState.input);
     });
