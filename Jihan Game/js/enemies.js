@@ -2,11 +2,11 @@ import { CONFIG } from './config.js';
 import { showNotification } from './ui.js';
 
 const ENEMY_TYPES = {
-    BANDIT: { name: '도적', hp: 30, attack: 6, defense: 2, speed: 1.0, range: 1, color: 0xFF4444 },
-    BANDIT_ARCHER: { name: '도적 궁수', hp: 20, attack: 10, defense: 1, speed: 0.8, range: 4, color: 0xFF6666 },
-    SOLDIER: { name: '적 병사', hp: 60, attack: 10, defense: 5, speed: 1.2, range: 1, color: 0xCC0000 },
-    ENEMY_CAVALRY: { name: '적 기마병', hp: 80, attack: 14, defense: 6, speed: 2.5, range: 1, color: 0xAA0000 },
-    SIEGE: { name: '공성병', hp: 100, attack: 20, defense: 8, speed: 0.3, range: 2, color: 0x880000 },
+    BANDIT: { name: '도적', hp: 45, attack: 9, defense: 3, speed: 1.2, range: 1, color: 0xFF4444 },
+    BANDIT_ARCHER: { name: '도적 궁수', hp: 30, attack: 14, defense: 2, speed: 0.9, range: 5, color: 0xFF6666 },
+    SOLDIER: { name: '적 병사', hp: 90, attack: 15, defense: 7, speed: 1.3, range: 1, color: 0xCC0000 },
+    ENEMY_CAVALRY: { name: '적 기마병', hp: 120, attack: 20, defense: 8, speed: 2.8, range: 1, color: 0xAA0000 },
+    SIEGE: { name: '공성병', hp: 200, attack: 30, defense: 12, speed: 0.4, range: 2, color: 0x880000 },
 };
 
 const MAP_CENTER_X = Math.floor(CONFIG.MAP_WIDTH / 2) * CONFIG.TILE_SIZE;
@@ -160,11 +160,11 @@ export function shouldRaid(gameState) {
     if (gameState.villageStage < 3) return false;
 
     const daysSinceRaid = gameState.day - (gameState.lastRaidDay || 0);
-    if (daysSinceRaid < 4) return false;
+    if (daysSinceRaid < 3) return false;
 
-    if (daysSinceRaid >= 6) return true;
-    if (daysSinceRaid === 5) return Math.random() < 0.75;
-    // daysSinceRaid === 4
+    if (daysSinceRaid >= 5) return true;
+    if (daysSinceRaid === 4) return Math.random() < 0.8;
+    // daysSinceRaid === 3
     return Math.random() < 0.5;
 }
 
@@ -223,22 +223,23 @@ export function spawnRaid(gameState) {
     const isFirstRaid = !gameState.lastRaidDay || gameState.lastRaidDay === 0;
 
     if (isFirstRaid) {
-        const count = 2 + Math.floor(Math.random() * 2); // 2-3
+        const count = 4 + Math.floor(Math.random() * 3); // 4-6
         composition.push({ type: 'BANDIT', count });
     } else if (stage === 3 && day < 15) {
-        const count = 3 + Math.floor(Math.random() * 3); // 3-5
+        const count = 6 + Math.floor(Math.random() * 4); // 6-9
         composition.push({ type: 'BANDIT', count });
-    } else if (stage === 3) {
-        const bandits = 5 + Math.floor(Math.random() * 4); // 5-8
-        composition.push({ type: 'BANDIT', count: bandits });
         composition.push({ type: 'BANDIT_ARCHER', count: 2 });
+    } else if (stage === 3) {
+        const bandits = 8 + Math.floor(Math.random() * 5); // 8-12
+        composition.push({ type: 'BANDIT', count: bandits });
+        composition.push({ type: 'BANDIT_ARCHER', count: 4 });
     } else if (stage === 4) {
-        const soldiers = 8 + Math.floor(Math.random() * 5); // 8-12
+        const soldiers = 10 + Math.floor(Math.random() * 6); // 10-15
         composition.push({ type: 'SOLDIER', count: soldiers });
-        composition.push({ type: 'BANDIT_ARCHER', count: 3 });
-        composition.push({ type: 'ENEMY_CAVALRY', count: 2 });
+        composition.push({ type: 'BANDIT_ARCHER', count: 5 });
+        composition.push({ type: 'ENEMY_CAVALRY', count: 4 });
     } else if (stage >= 5) {
-        const mixed = 15 + Math.floor(Math.random() * 6); // 15-20
+        const mixed = 25 + Math.floor(Math.random() * 10); // 25-34
         const soldiers = Math.floor(mixed * 0.4);
         const bandits = Math.floor(mixed * 0.2);
         const archers = Math.floor(mixed * 0.15);
