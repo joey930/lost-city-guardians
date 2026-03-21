@@ -564,7 +564,7 @@ export function updateBuildings(gameState, dt) {
         // Resource production for built buildings
         if (building.built && building.type.production) {
             building.productionTimer = (building.productionTimer || 0) + dt * gameState.gameSpeed;
-            const interval = building.type.productionInterval || 15;
+            const interval = building.type.productionInterval || 12;
             if (building.productionTimer >= interval) {
                 building.productionTimer -= interval;
                 for (const [resource, amount] of Object.entries(building.type.production)) {

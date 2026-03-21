@@ -39,25 +39,25 @@ export const BUILDING_TYPES = {
     LUMBER_CAMP: {
         id: 'lumber_camp', name: '벌목소', nameEn: 'Lumber Camp', stage: 1,
         cost: { wood: 10 }, size: 1, buildTime: 6,
-        production: { wood: 2 }, populationAdd: 0,
+        production: { wood: 3 }, populationAdd: 0,
         description: '목재를 생산하는 시설',
     },
     GATHERING_POST: {
         id: 'gathering_post', name: '채집소', nameEn: 'Gathering Post', stage: 1,
         cost: { wood: 10 }, size: 1, buildTime: 6,
-        production: { food: 1 }, populationAdd: 0,
+        production: { food: 2 }, populationAdd: 0,
         description: '식량을 채집하는 시설',
     },
     FARM: {
         id: 'farm', name: '농장', nameEn: 'Farm', stage: 2,
         cost: { wood: 25, stone: 10 }, size: 1, buildTime: 10,
-        production: { food: 3 }, populationAdd: 0,
+        production: { food: 4 }, populationAdd: 0,
         description: '식량을 대량 생산하는 시설',
     },
     QUARRY: {
         id: 'quarry', name: '채석장', nameEn: 'Quarry', stage: 2,
         cost: { wood: 20 }, size: 1, buildTime: 10,
-        production: { stone: 2 }, populationAdd: 0,
+        production: { stone: 3 }, populationAdd: 0,
         description: '석재를 생산하는 시설',
     },
     STORAGE: {
@@ -69,7 +69,7 @@ export const BUILDING_TYPES = {
     HUNTER_HUT: {
         id: 'hunter_hut', name: '사냥꾼 오두막', nameEn: 'Hunter Hut', stage: 2,
         cost: { wood: 20 }, size: 1, buildTime: 10,
-        production: { food: 2, leather: 1 }, populationAdd: 0,
+        production: { food: 3, leather: 1 }, populationAdd: 0,
         description: '식량과 가죽을 생산하는 시설',
     },
     BLACKSMITH: {
@@ -81,7 +81,7 @@ export const BUILDING_TYPES = {
     MINE: {
         id: 'mine', name: '광산', nameEn: 'Mine', stage: 3,
         cost: { wood: 35, stone: 25 }, size: 1, buildTime: 18,
-        production: { iron: 1 }, populationAdd: 0,
+        production: { iron: 2 }, populationAdd: 0,
         description: '철을 생산하는 시설',
     },
     ARCHERY_RANGE: {

@@ -1,6 +1,6 @@
 export function createResourceState() {
     return {
-        wood: 50, stone: 0, food: 30, iron: 0, gold: 0, leather: 0,
+        wood: 60, stone: 10, food: 40, iron: 0, gold: 0, leather: 0,
         caps: { wood: 200, stone: 200, food: 200, iron: 100, gold: 100, leather: 100 },
     };
 }
