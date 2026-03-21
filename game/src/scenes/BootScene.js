@@ -14,6 +14,11 @@ export class BootScene extends Phaser.Scene {
       this.load.image(`face_${name}`, `./characters/faces/${name}.png`); // face crop (bar)
       this.load.image(`pixel_${name}`, `./characters/pixel/${name}.png`); // pixel (in-game)
     });
+
+    // Kenney Tower Defense tilesheet (128x128 per tile, 23 cols x 13 rows)
+    this.load.spritesheet('tileset', './assets/tilesheet.png', {
+      frameWidth: 128, frameHeight: 128,
+    });
   }
 
   create() {

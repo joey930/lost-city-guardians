@@ -7,55 +7,67 @@ export class MapRenderer {
   }
 
   render() {
-    this.drawBackground();
-    this.drawTerrainPatches();
+    this.drawTileMap();
+    this.drawDecorations();
     this.drawWaterFeature();
     this.drawPaths();
     this.drawPlacementSpots();
-    this.addDecorations();
-    this.drawForegroundHills();
     this.drawBase();
   }
 
-  // ── Layer 0: Background ──
-  drawBackground() {
-    const g = this.scene.add.graphics().setDepth(0);
+  // ── Layer 0: Tile-based background from Kenney tilesheet ──
+  drawTileMap() {
+    const { tileMap } = this.stageData;
+    if (!tileMap) {
+      // Fallback: fill with solid green if no tileMap defined
+      const g = this.scene.add.graphics().setDepth(0);
+      g.fillStyle(0x3a7a30);
+      g.fillRect(0, 0, GAME_WIDTH, MAP_HEIGHT);
+      return;
+    }
 
-    // Rich green gradient fill
-    g.fillGradientStyle(0x3a7a30, 0x3a7a30, 0x2d6626, 0x2d6626);
-    g.fillRect(0, 0, GAME_WIDTH, MAP_HEIGHT);
-
-    // Subtle darker patches for depth
-    const rng = new Phaser.Math.RandomDataGenerator(['bg01']);
-    for (let i = 0; i < 18; i++) {
-      const px = rng.between(0, GAME_WIDTH);
-      const py = rng.between(0, MAP_HEIGHT);
-      const r = rng.between(50, 140);
-      g.fillStyle(0x2a6620, 0.25 + rng.frac() * 0.15);
-      g.fillEllipse(px, py, r * 2, r * 1.2);
+    for (let row = 0; row < tileMap.length; row++) {
+      for (let col = 0; col < tileMap[row].length; col++) {
+        const frame = tileMap[row][col];
+        const x = col * 64 + 32;
+        const y = row * 64 + 32;
+        this.scene.add.image(x, y, 'tileset', frame)
+          .setDisplaySize(64, 64)
+          .setDepth(0);
+      }
     }
   }
 
-  // ── Layer 1: Terrain shapes ──
-  drawTerrainPatches() {
-    const g = this.scene.add.graphics().setDepth(1);
-    const rng = new Phaser.Math.RandomDataGenerator(['terrain77']);
-    const greens = [0x4a8a3a, 0x3d7a30, 0x55aa44, 0x4e9940, 0x3b8035];
+  // ── Layer 1: Decorations (trees, rocks, bushes from tilesheet) ──
+  drawDecorations() {
+    const { decorations } = this.stageData;
+    if (!decorations) return;
 
-    for (let i = 0; i < 40; i++) {
-      const px = rng.between(-40, GAME_WIDTH + 40);
-      const py = rng.between(-20, MAP_HEIGHT + 20);
-      const rx = rng.between(40, 120);
-      const ry = rng.between(30, 90);
-      const color = greens[rng.between(0, greens.length - 1)];
-      g.fillStyle(color, 0.3 + rng.frac() * 0.25);
-      g.fillEllipse(px, py, rx * 2, ry * 2);
-    }
+    decorations.forEach((deco) => {
+      const img = this.scene.add.image(deco.x, deco.y, 'tileset', deco.frame)
+        .setDisplaySize(64, 64)
+        .setDepth(deco.depth || 2);
+
+      if (deco.scale) img.setScale(deco.scale);
+
+      // Gentle sway animation for trees/bushes (frames 130-133)
+      if (deco.frame >= 130 && deco.frame <= 133) {
+        this.scene.tweens.add({
+          targets: img,
+          angle: { from: -1.5, to: 1.5 },
+          duration: 3000 + Math.random() * 2000,
+          yoyo: true,
+          repeat: -1,
+          ease: 'Sine.easeInOut',
+          delay: Math.random() * 1000,
+        });
+      }
+    });
   }
 
-  // ── Layer 2: Enemy paths ──
+  // ── Layer 2: Enemy paths (drawn on top of tiles for smooth curves) ──
   drawPaths() {
-    const g = this.scene.add.graphics().setDepth(2);
+    const g = this.scene.add.graphics().setDepth(1);
     this._drawSinglePath(g, this.stageData.pathA);
     this._drawSinglePath(g, this.stageData.pathB);
   }
@@ -64,7 +76,7 @@ export class MapRenderer {
     if (waypoints.length < 2) return;
 
     // Dark edge (wider)
-    g.lineStyle(46, 0x8a7a4a, 0.7);
+    g.lineStyle(46, 0x8a7a4a, 0.5);
     g.beginPath();
     g.moveTo(waypoints[0].x, waypoints[0].y);
     for (let i = 1; i < waypoints.length; i++) {
@@ -73,7 +85,7 @@ export class MapRenderer {
     g.strokePath();
 
     // Main dirt path
-    g.lineStyle(40, 0xc4a46a, 0.85);
+    g.lineStyle(40, 0xc4a46a, 0.65);
     g.beginPath();
     g.moveTo(waypoints[0].x, waypoints[0].y);
     for (let i = 1; i < waypoints.length; i++) {
@@ -82,7 +94,7 @@ export class MapRenderer {
     g.strokePath();
 
     // Inner lighter highlight
-    g.lineStyle(24, 0xd4b87a, 0.3);
+    g.lineStyle(24, 0xd4b87a, 0.2);
     g.beginPath();
     g.moveTo(waypoints[0].x, waypoints[0].y);
     for (let i = 1; i < waypoints.length; i++) {
@@ -100,7 +112,7 @@ export class MapRenderer {
         const t = (s + 0.5) / steps;
         const px = a.x + (b.x - a.x) * t + rng.between(-12, 12);
         const py = a.y + (b.y - a.y) * t + rng.between(-12, 12);
-        g.fillStyle(0xb09458, 0.2 + rng.frac() * 0.15);
+        g.fillStyle(0xb09458, 0.15 + rng.frac() * 0.1);
         g.fillCircle(px, py, 2 + rng.frac() * 3);
       }
     }
@@ -110,7 +122,7 @@ export class MapRenderer {
   drawWaterFeature() {
     const g = this.scene.add.graphics().setDepth(3);
 
-    // A small stream crossing the upper-left area
+    // A small stream crossing the lower-left area
     const streamPoints = [
       { x: 0, y: 420 },
       { x: 40, y: 435 },
@@ -172,105 +184,6 @@ export class MapRenderer {
   // ── Layer 4: Placement spots ──
   drawPlacementSpots() {
     // Spots are drawn/managed by PlacementManager
-    // We just store references for easy access
-  }
-
-  // ── Layer 5: Decorations ──
-  addDecorations() {
-    const rng = new Phaser.Math.RandomDataGenerator(['deco55']);
-
-    // Large trees clustered around map edges
-    const edgeTreePositions = [
-      // Top edge
-      { x: 60, y: 30 }, { x: 180, y: 50 }, { x: 350, y: 25 },
-      { x: 480, y: 40 }, { x: 620, y: 20 }, { x: 900, y: 35 },
-      // Bottom edge
-      { x: 80, y: 610 }, { x: 420, y: 620 },
-      { x: 600, y: 615 }, { x: 750, y: 625 },
-      // Left edge
-      { x: 25, y: 120 }, { x: 30, y: 380 },
-      // Right edge
-      { x: 990, y: 200 }, { x: 1000, y: 400 },
-      // Scattered in non-path areas
-      { x: 100, y: 130 }, { x: 300, y: 100 },
-      { x: 450, y: 120 }, { x: 850, y: 150 },
-      { x: 200, y: 400 }, { x: 50, y: 520 },
-    ];
-
-    edgeTreePositions.forEach((pos) => {
-      const variant = rng.between(0, 2);
-      const scale = 0.7 + rng.frac() * 0.5;
-      const isEdge = pos.x < 40 || pos.x > 980 || pos.y < 50 || pos.y > 600;
-      const depth = isEdge ? 3 : 30; // Edge trees behind, field trees in front
-
-      const tree = this.scene.add.image(pos.x, pos.y, `tree_large_${variant}`)
-        .setScale(scale).setDepth(depth)
-        .setAlpha(isEdge ? 0.9 : 0.85);
-
-      // Gentle sway
-      this.scene.tweens.add({
-        targets: tree,
-        angle: { from: -1.5, to: 1.5 },
-        duration: 3000 + rng.between(0, 2000),
-        yoyo: true, repeat: -1, ease: 'Sine.easeInOut',
-        delay: rng.between(0, 1000),
-      });
-    });
-
-    // Bushes
-    const bushPositions = [
-      { x: 70, y: 200 }, { x: 300, y: 340 }, { x: 190, y: 550 },
-      { x: 480, y: 200 }, { x: 720, y: 180 }, { x: 880, y: 300 },
-      { x: 150, y: 470 }, { x: 600, y: 550 }, { x: 950, y: 580 },
-    ];
-    bushPositions.forEach((pos) => {
-      this.scene.add.image(pos.x, pos.y, 'bush')
-        .setScale(0.6 + rng.frac() * 0.4)
-        .setAlpha(0.7 + rng.frac() * 0.2)
-        .setDepth(2);
-    });
-
-    // Rocks
-    const rockPositions = [
-      { x: 440, y: 280 }, { x: 160, y: 380 }, { x: 680, y: 450 },
-      { x: 550, y: 140 }, { x: 820, y: 240 }, { x: 950, y: 460 },
-    ];
-    rockPositions.forEach((pos) => {
-      this.scene.add.image(pos.x, pos.y, 'rock_cluster')
-        .setScale(0.4 + rng.frac() * 0.4)
-        .setAlpha(0.6 + rng.frac() * 0.2)
-        .setDepth(2);
-    });
-
-    // Flower patches
-    const flowerPositions = [
-      { x: 120, y: 80 }, { x: 380, y: 160 }, { x: 660, y: 560 },
-      { x: 900, y: 120 }, { x: 250, y: 480 }, { x: 780, y: 540 },
-    ];
-    flowerPositions.forEach((pos) => {
-      this.scene.add.image(pos.x, pos.y, 'flower_patch')
-        .setScale(0.7 + rng.frac() * 0.4)
-        .setAlpha(0.6)
-        .setDepth(2);
-    });
-  }
-
-  // ── Layer 6: Foreground hills/cliffs ──
-  drawForegroundHills() {
-    const g = this.scene.add.graphics().setDepth(35);
-
-    // Top edge dark hills
-    g.fillStyle(0x1e5518, 0.6);
-    g.fillEllipse(100, -20, 300, 80);
-    g.fillEllipse(400, -15, 250, 70);
-    g.fillEllipse(700, -25, 350, 90);
-    g.fillEllipse(950, -10, 200, 60);
-
-    // Bottom edge dark hills
-    g.fillStyle(0x1a4e15, 0.5);
-    g.fillEllipse(150, MAP_HEIGHT + 15, 280, 70);
-    g.fillEllipse(500, MAP_HEIGHT + 20, 320, 80);
-    g.fillEllipse(850, MAP_HEIGHT + 10, 250, 60);
   }
 
   // ── Layer 7: Base castle ──
