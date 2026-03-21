@@ -534,6 +534,14 @@ export class GameScene extends Phaser.Scene {
       this.waveManager.enemies,
     );
 
+    // Update tower ultimate gauges + auto-fire when ready
+    this.placementManager.towers.forEach((tower) => {
+      tower.updateUltimate(adjustedDelta);
+      if (tower.ultimateReady && this.waveManager.enemies.length > 0) {
+        tower.fireUltimate(this.waveManager.enemies, this.placementManager.towers);
+      }
+    });
+
     if (reached.length > 0 || dead.length > 0) {
       this.updateHUD();
       this.updateBarAffordability();

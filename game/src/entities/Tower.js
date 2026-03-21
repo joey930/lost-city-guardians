@@ -62,6 +62,24 @@ export class Tower {
     this.popup = null;
     this.popupElements = [];
 
+    // ── Ultimate skill system ──
+    this.ultimateData = data.ultimate || null;
+    this.ultimateReady = false;
+    this.ultimateCooldownLeft = 0;
+    this.ultimateCooldownTotal = this.ultimateData ? this.ultimateData.cooldown : 0;
+    this.ultimateTimer = 0;
+
+    // Ultimate gauge bar (under character)
+    if (this.ultimateData) {
+      this.ultBarBg = scene.add.rectangle(this.x, this.y + 28, 36, 4, 0x222222, 0.7)
+        .setDepth(10).setStrokeStyle(1, 0x444444, 0.5);
+      this.ultBarFill = scene.add.rectangle(this.x - 17, this.y + 28, 0, 3, data.color, 0.9)
+        .setDepth(11).setOrigin(0, 0.5);
+      this.ultReadyIcon = scene.add.text(this.x, this.y - 32, '⚡', {
+        fontSize: '14px',
+      }).setOrigin(0.5).setDepth(15).setAlpha(0);
+    }
+
     this.playPlaceEffect();
   }
 
@@ -301,6 +319,312 @@ export class Tower {
     this.playAttackEffect();
   }
 
+  // ── Ultimate skill ──
+  updateUltimate(delta) {
+    if (!this.ultimateData) return;
+
+    if (!this.ultimateReady) {
+      this.ultimateTimer += delta;
+      const progress = Math.min(1, this.ultimateTimer / this.ultimateCooldownTotal);
+
+      // Update gauge bar
+      this.ultBarFill.width = progress * 34;
+
+      if (progress >= 1) {
+        this.ultimateReady = true;
+        this.ultBarFill.fillColor = 0xffd740;
+        // Pulsing ready icon
+        this.ultReadyIcon.setAlpha(1);
+        this.scene.tweens.add({
+          targets: this.ultReadyIcon,
+          alpha: { from: 0.6, to: 1 }, scaleX: { from: 0.9, to: 1.2 }, scaleY: { from: 0.9, to: 1.2 },
+          duration: 500, yoyo: true, repeat: -1,
+        });
+      }
+    }
+  }
+
+  fireUltimate(enemies, allTowers) {
+    if (!this.ultimateReady || !this.ultimateData) return false;
+
+    this.ultimateReady = false;
+    this.ultimateTimer = 0;
+    this.ultBarFill.width = 0;
+    this.ultBarFill.fillColor = this.data.color;
+    this.ultReadyIcon.setAlpha(0);
+    this.scene.tweens.killTweensOf(this.ultReadyIcon);
+
+    // Skill name announcement
+    const skillName = this.scene.add.text(this.x, this.y - 50, this.ultimateData.name, {
+      fontSize: '13px', color: '#ffd740', fontFamily: 'sans-serif',
+      fontStyle: 'bold', stroke: '#000000', strokeThickness: 3,
+    }).setOrigin(0.5).setDepth(25);
+    this.scene.tweens.add({
+      targets: skillName, y: skillName.y - 25, alpha: 0,
+      duration: 1200, delay: 400,
+      onComplete: () => skillName.destroy(),
+    });
+
+    // Flash the tower
+    this.sprite.setTint(0xffffff);
+    this.scene.tweens.add({
+      targets: this.sprite, scaleX: 1.5, scaleY: 1.5,
+      duration: 200, yoyo: true, ease: 'Power2',
+      onComplete: () => { if (this.sprite) this.sprite.clearTint(); },
+    });
+
+    // Execute based on type
+    switch (this.ultimateData.type) {
+      case 'mind_storm':
+        this._ultMindStorm(enemies);
+        break;
+      case 'emotion_burst':
+        this._ultEmotionBurst(enemies);
+        break;
+      case 'cognate_barrage':
+        this._ultCognateBarrage(enemies);
+        break;
+      case 'mirror_army':
+        this._ultMirrorArmy(enemies);
+        break;
+      case 'overdrive':
+        this._ultOverdrive(allTowers);
+        break;
+      case 'shadow_veil':
+        this._ultShadowVeil(enemies);
+        break;
+      case 'tsunami':
+        this._ultTsunami(enemies);
+        break;
+      case 'sun_blessing':
+        this._ultSunBlessing(allTowers);
+        break;
+    }
+
+    return true;
+  }
+
+  // Sophie: mind storm — damage all + stun 2s
+  _ultMindStorm(enemies) {
+    // Expanding shockwave
+    const ring = this.scene.add.circle(this.x, this.y, 10, 0x5a9aff, 0.3)
+      .setStrokeStyle(4, 0x5a9aff, 0.8).setDepth(20);
+    this.scene.tweens.add({
+      targets: ring, scaleX: 30, scaleY: 30, alpha: 0,
+      duration: 800, onComplete: () => ring.destroy(),
+    });
+    this.scene.cameras.main.shake(300, 0.008);
+
+    enemies.forEach((e) => {
+      if (!e.alive) return;
+      e.takeDamage(this.getDamage() * 3);
+      // Stun (stop movement for 2s)
+      const origSpeed = e.speed;
+      e.speed = 0;
+      this.scene.time.delayedCall(2000, () => { if (e.alive) e.speed = origSpeed; });
+      // Stun visual
+      const stun = this.scene.add.text(e.x, e.y - 20, '💫', { fontSize: '16px' })
+        .setOrigin(0.5).setDepth(20);
+      this.scene.time.delayedCall(2000, () => stun.destroy());
+    });
+  }
+
+  // Keefe: emotion burst — fear (reverse direction 5s)
+  _ultEmotionBurst(enemies) {
+    const wave = this.scene.add.circle(this.x, this.y, 10, 0xee7a4a, 0.4)
+      .setStrokeStyle(3, 0xee7a4a, 0.7).setDepth(20);
+    this.scene.tweens.add({
+      targets: wave, scaleX: 20, scaleY: 20, alpha: 0,
+      duration: 600, onComplete: () => wave.destroy(),
+    });
+
+    enemies.forEach((e) => {
+      if (!e.alive) return;
+      const dist = Math.sqrt((e.x - this.x) ** 2 + (e.y - this.y) ** 2);
+      if (dist > 250) return;
+      e.takeDamage(this.getDamage() * 2);
+      // Reverse: negative speed for 5s
+      e.speed = -Math.abs(e.baseSpeed) * 0.5;
+      const fear = this.scene.add.text(e.x, e.y - 20, '😱', { fontSize: '14px' })
+        .setOrigin(0.5).setDepth(20);
+      this.scene.time.delayedCall(5000, () => {
+        if (e.alive) e.speed = e.baseSpeed;
+        fear.destroy();
+      });
+    });
+  }
+
+  // Fitz: cognate barrage — rapid fire for 3s
+  _ultCognateBarrage(enemies) {
+    let shots = 0;
+    const maxShots = 12;
+    const interval = this.scene.time.addEvent({
+      delay: 250,
+      callback: () => {
+        const alive = enemies.filter((e) => e.alive);
+        if (alive.length === 0 || shots >= maxShots) { interval.destroy(); return; }
+        const target = alive[Math.floor(Math.random() * alive.length)];
+        // Instant laser
+        const beam = this.scene.add.graphics().setDepth(15);
+        beam.lineStyle(4, 0x4ac8e8, 0.8);
+        beam.lineBetween(this.x, this.y, target.x, target.y);
+        beam.lineStyle(2, 0xffffff, 0.9);
+        beam.lineBetween(this.x, this.y, target.x, target.y);
+        this.scene.tweens.add({ targets: beam, alpha: 0, duration: 150, onComplete: () => beam.destroy() });
+        target.takeDamage(this.getDamage() * 2);
+        shots++;
+      },
+      repeat: maxShots - 1,
+    });
+  }
+
+  // Biana: mirror army — 3 clones attack for 5s
+  _ultMirrorArmy(enemies) {
+    for (let i = 0; i < 3; i++) {
+      const angle = (i / 3) * Math.PI * 2;
+      const cx = this.x + Math.cos(angle) * 60;
+      const cy = this.y + Math.sin(angle) * 60;
+      const clone = this.scene.add.image(cx, cy, `sprite_${this.towerKey}`)
+        .setDisplaySize(46, 54).setDepth(9).setAlpha(0.6).setTint(0xd88aee);
+      // Clone attacks
+      let cloneShots = 0;
+      const cloneInterval = this.scene.time.addEvent({
+        delay: 600,
+        callback: () => {
+          const alive = enemies.filter((e) => e.alive);
+          if (alive.length === 0 || cloneShots >= 8) { cloneInterval.destroy(); clone.destroy(); return; }
+          const target = alive.reduce((best, e) => {
+            const d = Math.sqrt((e.x - cx) ** 2 + (e.y - cy) ** 2);
+            return d < (best.d || Infinity) ? { e, d } : best;
+          }, {}).e;
+          if (target && Math.sqrt((target.x - cx) ** 2 + (target.y - cy) ** 2) < 150) {
+            target.takeDamage(this.getDamage());
+            // Slash effect
+            const slash = this.scene.add.graphics().setDepth(16);
+            slash.lineStyle(2, 0xd88aee, 0.7);
+            slash.lineBetween(cx, cy, target.x, target.y);
+            this.scene.tweens.add({ targets: slash, alpha: 0, duration: 100, onComplete: () => slash.destroy() });
+          }
+          cloneShots++;
+        },
+        repeat: 7,
+      });
+      // Fade out clone after 5s
+      this.scene.tweens.add({ targets: clone, alpha: 0, delay: 4500, duration: 500, onComplete: () => clone.destroy() });
+    }
+  }
+
+  // Dex: overdrive — all towers double attack speed for 8s
+  _ultOverdrive(allTowers) {
+    const gearBurst = this.scene.add.circle(this.x, this.y, 10, 0x4aea6a, 0.3).setDepth(20);
+    this.scene.tweens.add({
+      targets: gearBurst, scaleX: 15, scaleY: 15, alpha: 0,
+      duration: 500, onComplete: () => gearBurst.destroy(),
+    });
+
+    allTowers.forEach((t) => {
+      t._ultBoostSpeed = true;
+      t.data.attackSpeed = Math.floor(t.data.attackSpeed * 0.5);
+      // Glow effect on boosted towers
+      const glow = this.scene.add.circle(t.x, t.y, 30, 0x4aea6a, 0.15).setDepth(8);
+      this.scene.tweens.add({
+        targets: glow, alpha: { from: 0.1, to: 0.25 },
+        duration: 400, yoyo: true, repeat: 9,
+        onComplete: () => {
+          glow.destroy();
+          if (t._ultBoostSpeed) {
+            t.data.attackSpeed = Math.floor(t.data.attackSpeed * 2);
+            t._ultBoostSpeed = false;
+          }
+        },
+      });
+    });
+  }
+
+  // Tam: shadow veil — massive slow zone 6s
+  _ultShadowVeil(enemies) {
+    const shadow = this.scene.add.circle(this.x, this.y, 20, 0x2a0a3a, 0.5).setDepth(14);
+    this.scene.tweens.add({
+      targets: shadow, scaleX: 12, scaleY: 12, duration: 400,
+    });
+    this.scene.tweens.add({
+      targets: shadow, alpha: 0, delay: 5500, duration: 500,
+      onComplete: () => shadow.destroy(),
+    });
+
+    // Slow all enemies in huge range for 6s
+    enemies.forEach((e) => {
+      if (!e.alive) return;
+      e.speed = e.baseSpeed * 0.3;
+      e.takeDamage(this.getDamage() * 2);
+      if (e.sprite) e.sprite.setTint(0x6a3aaa);
+    });
+    this.scene.time.delayedCall(6000, () => {
+      enemies.forEach((e) => {
+        if (e.alive) {
+          e.speed = e.baseSpeed;
+          if (e.sprite) e.sprite.clearTint();
+        }
+      });
+    });
+  }
+
+  // Linh: tsunami — wave along all paths
+  _ultTsunami(enemies) {
+    // Giant wave effect
+    const wave = this.scene.add.circle(this.x, this.y, 10, 0x4ac8ff, 0.4)
+      .setStrokeStyle(6, 0x4ac8ff, 0.7).setDepth(20);
+    this.scene.tweens.add({
+      targets: wave, scaleX: 25, scaleY: 25, alpha: 0,
+      duration: 1000, onComplete: () => wave.destroy(),
+    });
+    this.scene.cameras.main.shake(400, 0.006);
+
+    enemies.forEach((e) => {
+      if (!e.alive) return;
+      e.takeDamage(this.getDamage() * 4);
+      // Knockback
+      if (!e.data.knockbackResist) {
+        const dx = e.x - this.x;
+        const dy = e.y - this.y;
+        const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+        e.sprite.x += (dx / dist) * 50;
+        e.sprite.y += (dy / dist) * 50;
+      }
+    });
+  }
+
+  // Wylie: sun blessing — all towers 3x damage for 5s
+  _ultSunBlessing(allTowers) {
+    // Golden flash
+    const flash = this.scene.add.rectangle(
+      this.scene.cameras.main.scrollX + 720, this.scene.cameras.main.scrollY + 385,
+      1440, 770, 0xffd740, 0.15,
+    ).setDepth(50).setScrollFactor(0);
+    this.scene.tweens.add({
+      targets: flash, alpha: 0, duration: 800, onComplete: () => flash.destroy(),
+    });
+
+    allTowers.forEach((t) => {
+      t._ultBoostDmg = true;
+      t._origDamage = t.data.damage;
+      t.data.damage = t.data.damage * 3;
+      // Golden glow
+      const glow = this.scene.add.circle(t.x, t.y, 30, 0xffd740, 0.2).setDepth(8);
+      this.scene.tweens.add({
+        targets: glow, alpha: { from: 0.15, to: 0.35 },
+        duration: 300, yoyo: true, repeat: 7,
+        onComplete: () => {
+          glow.destroy();
+          if (t._ultBoostDmg) {
+            t.data.damage = t._origDamage;
+            t._ultBoostDmg = false;
+          }
+        },
+      });
+    });
+  }
+
   destroy() {
     this.hidePopup();
     this.shadow.destroy();
@@ -308,5 +632,8 @@ export class Tower {
     this.rangeCircle.destroy();
     this.label.destroy();
     this.levelStars.destroy();
+    if (this.ultBarBg) this.ultBarBg.destroy();
+    if (this.ultBarFill) this.ultBarFill.destroy();
+    if (this.ultReadyIcon) this.ultReadyIcon.destroy();
   }
 }

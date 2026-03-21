@@ -7,6 +7,7 @@ export const TOWERS = {
     special: 'aoe_weak',
     specialDamage: 12, specialRange: 130,
     upgradeCost: 80,
+    ultimate: { name: '정신 폭풍', cooldown: 30000, type: 'mind_storm' },
   },
   keefe: {
     name: '키프', nameEn: 'Keefe',
@@ -16,6 +17,7 @@ export const TOWERS = {
     special: 'slow',
     slowPercent: 0.3, specialRange: 120,
     upgradeCost: 50,
+    ultimate: { name: '감정 폭발', cooldown: 25000, type: 'emotion_burst' },
   },
   fitz: {
     name: '피츠', nameEn: 'Fitz',
@@ -24,6 +26,7 @@ export const TOWERS = {
     damage: 40, attackSpeed: 1300, range: 150,
     special: 'single_high',
     upgradeCost: 60,
+    ultimate: { name: '인식 관통', cooldown: 28000, type: 'cognate_barrage' },
   },
   biana: {
     name: '비아나', nameEn: 'Biana',
@@ -33,6 +36,7 @@ export const TOWERS = {
     special: 'clone',
     cloneChance: 0.2,
     upgradeCost: 65,
+    ultimate: { name: '분신술', cooldown: 25000, type: 'mirror_army' },
   },
   dex: {
     name: '덱스', nameEn: 'Dex',
@@ -42,6 +46,7 @@ export const TOWERS = {
     special: 'trap',
     trapDuration: 3000, trapSlow: 0.5,
     upgradeCost: 55,
+    ultimate: { name: '오버드라이브', cooldown: 35000, type: 'overdrive' },
   },
   tam: {
     name: '탐', nameEn: 'Tam',
@@ -51,6 +56,7 @@ export const TOWERS = {
     special: 'dot',
     dotDamage: 2, dotDuration: 2000,
     upgradeCost: 60,
+    ultimate: { name: '어둠의 장막', cooldown: 25000, type: 'shadow_veil' },
   },
   linh: {
     name: '린', nameEn: 'Linh',
@@ -60,6 +66,7 @@ export const TOWERS = {
     special: 'knockback',
     knockbackForce: 25,
     upgradeCost: 65,
+    ultimate: { name: '쓰나미', cooldown: 30000, type: 'tsunami' },
   },
   wylie: {
     name: '와일리', nameEn: 'Wylie',
@@ -69,5 +76,6 @@ export const TOWERS = {
     special: 'buff',
     buffPercent: 0.25, buffRange: 140,
     upgradeCost: 60,
+    ultimate: { name: '태양의 축복', cooldown: 35000, type: 'sun_blessing' },
   },
 };
