@@ -1,4 +1,4 @@
-import { CONFIG, BUILDING_TYPES, VILLAGE_STAGES } from './config.js';
+import { CONFIG, BUILDING_TYPES, UNIT_TYPES, VILLAGE_STAGES } from './config.js';
 import { getAvailableBuildings, selectBuilding, getSelectedBuilding } from './buildings.js';
 
 const RESOURCE_ICONS = {
@@ -63,9 +63,35 @@ export function createUI() {
     overlay.appendChild(selectionPanel);
 
     // ─── Bottom Building Panel ───
+    const buildingPanelOuter = document.createElement('div');
+    buildingPanelOuter.id = 'building-panel-outer';
+    overlay.appendChild(buildingPanelOuter);
+
+    // Scroll left button
+    const scrollLeftBtn = document.createElement('button');
+    scrollLeftBtn.className = 'panel-scroll-btn panel-scroll-left';
+    scrollLeftBtn.textContent = '\u25C0';
+    scrollLeftBtn.style.display = 'none';
+    buildingPanelOuter.appendChild(scrollLeftBtn);
+
     const buildingPanel = document.createElement('div');
     buildingPanel.id = 'building-panel';
-    overlay.appendChild(buildingPanel);
+    buildingPanelOuter.appendChild(buildingPanel);
+
+    // Scroll right button
+    const scrollRightBtn = document.createElement('button');
+    scrollRightBtn.className = 'panel-scroll-btn panel-scroll-right';
+    scrollRightBtn.textContent = '\u25B6';
+    scrollRightBtn.style.display = 'none';
+    buildingPanelOuter.appendChild(scrollRightBtn);
+
+    // Scroll button logic
+    scrollLeftBtn.addEventListener('click', () => {
+        buildingPanel.scrollBy({ left: -200, behavior: 'smooth' });
+    });
+    scrollRightBtn.addEventListener('click', () => {
+        buildingPanel.scrollBy({ left: 200, behavior: 'smooth' });
+    });
 
     // ─── Bottom-Right Info Panel ───
     const infoPanel = document.createElement('div');
@@ -116,6 +142,18 @@ export function createUI() {
     popEl.id = 'info-pop';
     infoPanel.appendChild(popEl);
 
+    // Unit count row
+    const unitCountEl = document.createElement('div');
+    unitCountEl.className = 'info-row';
+    unitCountEl.id = 'info-units';
+    infoPanel.appendChild(unitCountEl);
+
+    // Keyboard shortcuts hint
+    const shortcutsEl = document.createElement('div');
+    shortcutsEl.className = 'info-row shortcuts-hint';
+    shortcutsEl.textContent = 'WASD: Move | Scroll: Zoom | Space: Center | 1-9: Build | Esc: Cancel';
+    infoPanel.appendChild(shortcutsEl);
+
     // ─── Minimap ───
     const minimapContainer = document.createElement('div');
     minimapContainer.id = 'minimap-container';
@@ -139,6 +177,9 @@ export function createUI() {
         notification,
         selectionPanel,
         buildingPanel,
+        buildingPanelOuter,
+        scrollLeftBtn,
+        scrollRightBtn,
         infoPanel,
         dayNightEl,
         dayEl,
@@ -146,6 +187,7 @@ export function createUI() {
         speedButtons,
         stageEl,
         popEl,
+        unitCountEl,
         minimapCanvas,
         tooltip,
     };
@@ -214,6 +256,22 @@ function rebuildBuildingPanel(ui, villageStage) {
     });
 
     lastVillageStage = villageStage;
+
+    // Show/hide scroll buttons if more than 9 buildings
+    updateScrollButtons(ui, available.length);
+}
+
+/**
+ * Show or hide building panel scroll buttons based on count.
+ */
+function updateScrollButtons(ui, count) {
+    if (count > 9) {
+        ui.scrollLeftBtn.style.display = 'flex';
+        ui.scrollRightBtn.style.display = 'flex';
+    } else {
+        ui.scrollLeftBtn.style.display = 'none';
+        ui.scrollRightBtn.style.display = 'none';
+    }
 }
 
 /**
@@ -332,6 +390,12 @@ export function updateUI(gameState, dt) {
     ui.stageEl.textContent = `\u{1F3F0} ${getStageName(gameState.villageStage)}`;
     ui.popEl.textContent = `\u{1F465} ${gameState.population.current}/${gameState.population.max}`;
 
+    // ─── Unit count ───
+    const militiaCount = gameState.units.filter(u => u.typeKey === 'MILITIA' && u.hp > 0).length;
+    const archerCount = gameState.units.filter(u => u.typeKey === 'ARCHER' && u.hp > 0).length;
+    const cavalryCount = gameState.units.filter(u => u.typeKey === 'CAVALRY' && u.hp > 0).length;
+    ui.unitCountEl.textContent = `\u2694\uFE0F \uBBFC\uBCD1: ${militiaCount} | \uAD81\uBCD1: ${archerCount} | \uAE30\uB9C8\uBCD1: ${cavalryCount}`;
+
     // ─── Building panel — rebuild if stage changed ───
     if (gameState.villageStage !== lastVillageStage) {
         rebuildBuildingPanel(ui, gameState.villageStage);
@@ -353,7 +417,7 @@ export function updateUI(gameState, dt) {
 }
 
 /**
- * Shows a notification message that fades in and out.
+ * Shows a notification message with slide-down and fade-in animation.
  */
 export function showNotification(gameState, message, duration = 3000) {
     const ui = gameState.ui;
@@ -361,15 +425,16 @@ export function showNotification(gameState, message, duration = 3000) {
 
     const el = ui.notification;
     el.textContent = message;
-    el.classList.remove('fade-out');
-    el.classList.add('visible');
+    el.classList.remove('notif-out');
+    el.classList.add('notif-in');
 
     if (notificationTimeout) clearTimeout(notificationTimeout);
 
     notificationTimeout = setTimeout(() => {
-        el.classList.add('fade-out');
+        el.classList.remove('notif-in');
+        el.classList.add('notif-out');
         setTimeout(() => {
-            el.classList.remove('visible', 'fade-out');
+            el.classList.remove('notif-out');
         }, 500);
     }, duration);
 }
@@ -403,6 +468,7 @@ export function showSelectionInfo(gameState, building) {
     if (!building.built) {
         const pct = Math.floor((building.buildProgress / building.buildTime) * 100);
         html += `<div class="sel-build">\u{1F6A7} ${pct}%</div>`;
+        html += `<div class="sel-build-bar"><div class="sel-build-fill" style="width:${pct}%"></div></div>`;
     }
     html += `<button class="upgrade-btn" disabled>\u2B06\uFE0F \uC5C5\uADF8\uB808\uC774\uB4DC</button>`;
     panel.innerHTML = html;

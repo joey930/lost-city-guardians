@@ -325,6 +325,9 @@ export function placeBuilding(gameState, tileX, tileY, typeKey, mapContainer) {
 
     gameState.buildings.push(building);
 
+    // Puff particle effect when placing a building
+    spawnPlacePuff(mapContainer, tileX * CONFIG.TILE_SIZE + CONFIG.TILE_SIZE / 2, tileY * CONFIG.TILE_SIZE + CONFIG.TILE_SIZE / 2);
+
     // Reveal fog around the building
     revealTiles(gameState.mapData, tileX, tileY, 5, mapContainer);
 
@@ -408,6 +411,18 @@ export function updateBuildings(gameState, dt) {
                 building.sprite.x = sx;
                 building.sprite.y = sy;
                 parent.addChild(building.sprite);
+
+                // Flash white briefly when construction finishes
+                building.sprite.tint = 0xFFFFFF;
+                setTimeout(() => {
+                    if (building.sprite) building.sprite.tint = 0xFFFFFF; // already white by default
+                }, 50);
+                // Make it flash bright by temporarily boosting alpha
+                const origAlpha = building.sprite.alpha;
+                building.sprite.alpha = 1.5;
+                setTimeout(() => {
+                    if (building.sprite) building.sprite.alpha = origAlpha;
+                }, 200);
 
                 // Apply storage cap increase when building completes
                 if (building.type.capsIncrease && !building._capsApplied) {
@@ -623,6 +638,68 @@ function updateGhostPreview(gameState, mapContainer) {
     ghostGraphics.rect(2, 2, size, size).fill({ color, alpha: 0.4 });
     ghostGraphics.x = tile.x * CONFIG.TILE_SIZE;
     ghostGraphics.y = tile.y * CONFIG.TILE_SIZE;
+}
+
+/**
+ * Spawns a small "puff" particle effect at (px, py).
+ */
+function spawnPlacePuff(container, px, py) {
+    for (let i = 0; i < 4; i++) {
+        const p = new PIXI.Graphics();
+        const size = 3 + Math.random() * 3;
+        p.rect(-size / 2, -size / 2, size, size).fill({ color: 0xCCBB99, alpha: 0.8 });
+        p.x = px;
+        p.y = py;
+        container.addChild(p);
+
+        const vx = (Math.random() - 0.5) * 40;
+        const vy = (Math.random() - 0.5) * 40;
+        const duration = 300 + Math.random() * 200;
+        const start = performance.now();
+
+        function animate() {
+            const elapsed = performance.now() - start;
+            const t = Math.min(elapsed / duration, 1);
+            p.x = px + vx * t;
+            p.y = py + vy * t;
+            p.alpha = 0.8 * (1 - t);
+            if (t < 1) {
+                requestAnimationFrame(animate);
+            } else {
+                if (p.parent) p.parent.removeChild(p);
+                p.destroy();
+            }
+        }
+        requestAnimationFrame(animate);
+    }
+}
+
+/**
+ * Renders HP bars above damaged buildings. Call each frame.
+ */
+export function updateBuildingHPBars(gameState) {
+    for (const building of gameState.buildings) {
+        if (!building.built) continue;
+        if (building.hp < building.maxHp && building.hp > 0) {
+            const container = building.sprite.parent || gameState.mapContainer;
+            if (!building._hpBar) {
+                building._hpBar = new PIXI.Graphics();
+                container.addChild(building._hpBar);
+            }
+            building._hpBar.clear();
+            const barW = CONFIG.TILE_SIZE - 4;
+            const barH = 3;
+            const bx = building.tileX * CONFIG.TILE_SIZE + 2;
+            const by = building.tileY * CONFIG.TILE_SIZE - 5;
+            const hpRatio = Math.max(0, building.hp / building.maxHp);
+            building._hpBar.rect(bx, by, barW, barH).fill({ color: 0x333333, alpha: 0.7 });
+            building._hpBar.rect(bx, by, barW * hpRatio, barH).fill(0xFF0000);
+        } else if (building._hpBar) {
+            if (building._hpBar.parent) building._hpBar.parent.removeChild(building._hpBar);
+            building._hpBar.destroy();
+            building._hpBar = null;
+        }
+    }
 }
 
 /**

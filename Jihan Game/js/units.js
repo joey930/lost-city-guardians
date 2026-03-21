@@ -295,6 +295,8 @@ export function updateUnits(gameState, dt) {
 
                         // Remove dead enemy
                         if (enemy.hp <= 0) {
+                            // Gold flash on unit when it kills an enemy
+                            flashUnitGold(unit);
                             removeEnemy(gameState, enemy);
                             unit.target = null;
                             unit.state = 'idle';
@@ -375,6 +377,27 @@ export function updateUnits(gameState, dt) {
         // Update sprite position
         unit.sprite.x = unit.x;
         unit.sprite.y = unit.y;
+
+        // HP bar above damaged units
+        if (unit.hp < unit.maxHp && unit.hp > 0) {
+            const container = gameState.unitLayer || gameState.mapContainer;
+            if (!unit._hpBar) {
+                unit._hpBar = new PIXI.Graphics();
+                container.addChild(unit._hpBar);
+            }
+            unit._hpBar.clear();
+            const barW = 14;
+            const barH = 2;
+            const hpRatio = Math.max(0, unit.hp / unit.maxHp);
+            unit._hpBar.rect(-barW / 2, 0, barW, barH).fill({ color: 0x333333, alpha: 0.7 });
+            unit._hpBar.rect(-barW / 2, 0, barW * hpRatio, barH).fill(0x00CC00);
+            unit._hpBar.x = unit.x;
+            unit._hpBar.y = unit.y - 10;
+        } else if (unit._hpBar) {
+            if (unit._hpBar.parent) unit._hpBar.parent.removeChild(unit._hpBar);
+            unit._hpBar.destroy();
+            unit._hpBar = null;
+        }
     }
 
     // Clean up dead units
@@ -392,6 +415,19 @@ function flashUnit(unit) {
             unit.sprite.tint = originalTint;
         }
     }, 100);
+}
+
+/**
+ * Brief gold flash when a unit kills an enemy.
+ */
+function flashUnitGold(unit) {
+    const originalTint = unit.sprite.tint;
+    unit.sprite.tint = 0xFFD700;
+    setTimeout(() => {
+        if (unit.sprite) {
+            unit.sprite.tint = originalTint;
+        }
+    }, 250);
 }
 
 /**
@@ -414,6 +450,10 @@ export function removeDeadUnits(gameState) {
     for (let i = gameState.units.length - 1; i >= 0; i--) {
         const unit = gameState.units[i];
         if (unit.hp <= 0) {
+            if (unit._hpBar && unit._hpBar.parent) {
+                unit._hpBar.parent.removeChild(unit._hpBar);
+                unit._hpBar.destroy();
+            }
             if (unit.sprite && unit.sprite.parent) {
                 unit.sprite.parent.removeChild(unit.sprite);
             }

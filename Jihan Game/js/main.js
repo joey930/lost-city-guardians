@@ -3,7 +3,7 @@ import { generateMap, createMapContainer, updateVisibleTiles, revealTiles } from
 import { createInput, resetFrameInput } from './input.js';
 import { createCamera, updateCamera, applyCamera } from './camera.js';
 import { createResourceState, updatePopulation, checkVillageStage } from './resources.js';
-import { handleBuildingInput, updateBuildings, placeStartingBuilding } from './buildings.js';
+import { handleBuildingInput, updateBuildings, updateBuildingHPBars, placeStartingBuilding } from './buildings.js';
 import { createDayNightState, updateDayNight, createDayNightOverlay, updateDayNightOverlay } from './daynight.js';
 import { createUI, updateUI, showNotification } from './ui.js';
 import { updateUnits } from './units.js';
@@ -38,6 +38,33 @@ const gameState = {
 
 // Track previous phase for auto-save detection
 let _prevPhase = null;
+
+/**
+ * Shows title screen for new games. Returns a promise that resolves when clicked.
+ */
+function showTitleScreen() {
+    return new Promise((resolve) => {
+        const screen = document.createElement('div');
+        screen.id = 'title-screen';
+
+        const title = document.createElement('div');
+        title.className = 'title-text';
+        title.textContent = '\uB9C8\uC744 \uC804\uB7B5';
+        screen.appendChild(title);
+
+        const start = document.createElement('div');
+        start.className = 'start-text';
+        start.textContent = '\uD074\uB9AD\uD558\uC5EC \uC2DC\uC791';
+        screen.appendChild(start);
+
+        document.body.appendChild(screen);
+
+        screen.addEventListener('click', () => {
+            screen.remove();
+            resolve();
+        });
+    });
+}
 
 /**
  * Shows Continue / New Game overlay. Returns a promise that resolves to 'continue' or 'new'.
@@ -174,7 +201,10 @@ async function init() {
             saveData = loadGame();
         } else {
             deleteSave();
+            await showTitleScreen();
         }
+    } else {
+        await showTitleScreen();
     }
 
     // Set up input handling
@@ -262,6 +292,9 @@ async function init() {
 
         // Enemy system
         updateEnemies(gameState, dt);
+
+        // Building HP bars
+        updateBuildingHPBars(gameState);
 
         // Raid warning during day phase
         if (gameState.timeOfDay === 'day') {

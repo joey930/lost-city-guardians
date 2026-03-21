@@ -1,6 +1,6 @@
 export function createResourceState() {
     return {
-        wood: 50, stone: 0, food: 30, iron: 0, gold: 0, leather: 0,
+        wood: 80, stone: 0, food: 50, iron: 0, gold: 0, leather: 0,
         caps: { wood: 200, stone: 200, food: 200, iron: 100, gold: 100, leather: 100 },
     };
 }
@@ -32,7 +32,7 @@ export function updatePopulation(gameState, dt) {
             gameState.resources.food -= foodNeeded;
 
             // Grow population if food > 50% capacity and room available
-            if (gameState.resources.food > gameState.resources.caps.food * 0.5
+            if (gameState.resources.food > gameState.resources.caps.food * 0.3
                 && gameState.population.current < gameState.population.max) {
                 gameState.population.current++;
             }

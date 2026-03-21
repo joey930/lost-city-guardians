@@ -6,7 +6,7 @@ const ENEMY_TYPES = {
     BANDIT_ARCHER: { name: '도적 궁수', hp: 20, attack: 10, defense: 1, speed: 0.8, range: 4, color: 0xFF6666 },
     SOLDIER: { name: '적 병사', hp: 60, attack: 10, defense: 5, speed: 1.2, range: 1, color: 0xCC0000 },
     ENEMY_CAVALRY: { name: '적 기마병', hp: 80, attack: 14, defense: 6, speed: 2.5, range: 1, color: 0xAA0000 },
-    SIEGE: { name: '공성병', hp: 100, attack: 20, defense: 8, speed: 0.5, range: 2, color: 0x880000 },
+    SIEGE: { name: '공성병', hp: 100, attack: 20, defense: 8, speed: 0.3, range: 2, color: 0x880000 },
 };
 
 const MAP_CENTER_X = Math.floor(CONFIG.MAP_WIDTH / 2) * CONFIG.TILE_SIZE;
@@ -120,11 +120,11 @@ export function shouldRaid(gameState) {
     if (gameState.villageStage < 3) return false;
 
     const daysSinceRaid = gameState.day - (gameState.lastRaidDay || 0);
-    if (daysSinceRaid < 3) return false;
+    if (daysSinceRaid < 4) return false;
 
-    if (daysSinceRaid >= 5) return true;
-    if (daysSinceRaid === 4) return Math.random() < 0.75;
-    // daysSinceRaid === 3
+    if (daysSinceRaid >= 6) return true;
+    if (daysSinceRaid === 5) return Math.random() < 0.75;
+    // daysSinceRaid === 4
     return Math.random() < 0.5;
 }
 
@@ -179,7 +179,13 @@ export function spawnRaid(gameState) {
 
     let composition = []; // [{type, count}]
 
-    if (stage === 3 && day < 15) {
+    // First raid ever is easier
+    const isFirstRaid = !gameState.lastRaidDay || gameState.lastRaidDay === 0;
+
+    if (isFirstRaid) {
+        const count = 2 + Math.floor(Math.random() * 2); // 2-3
+        composition.push({ type: 'BANDIT', count });
+    } else if (stage === 3 && day < 15) {
         const count = 3 + Math.floor(Math.random() * 3); // 3-5
         composition.push({ type: 'BANDIT', count });
     } else if (stage === 3) {
@@ -346,6 +352,27 @@ export function updateEnemies(gameState, dt) {
         // Update sprite position and rotation
         enemy.sprite.x = enemy.x;
         enemy.sprite.y = enemy.y;
+
+        // HP bar above damaged enemies
+        if (enemy.hp < enemy.maxHp && enemy.hp > 0) {
+            const container = gameState.unitLayer || gameState.mapContainer;
+            if (!enemy._hpBar) {
+                enemy._hpBar = new PIXI.Graphics();
+                container.addChild(enemy._hpBar);
+            }
+            enemy._hpBar.clear();
+            const barW = 14;
+            const barH = 2;
+            const hpRatio = Math.max(0, enemy.hp / enemy.maxHp);
+            enemy._hpBar.rect(-barW / 2, 0, barW, barH).fill({ color: 0x333333, alpha: 0.7 });
+            enemy._hpBar.rect(-barW / 2, 0, barW * hpRatio, barH).fill(0xFF0000);
+            enemy._hpBar.x = enemy.x;
+            enemy._hpBar.y = enemy.y - 12;
+        } else if (enemy._hpBar) {
+            if (enemy._hpBar.parent) enemy._hpBar.parent.removeChild(enemy._hpBar);
+            enemy._hpBar.destroy();
+            enemy._hpBar = null;
+        }
     }
 
     // Remove dead enemies
@@ -421,6 +448,24 @@ export function removeDeadEnemies(gameState) {
     for (let i = gameState.enemies.length - 1; i >= 0; i--) {
         const enemy = gameState.enemies[i];
         if (enemy.hp <= 0) {
+            // Red death flash effect
+            const container = gameState.unitLayer || gameState.mapContainer;
+            const fx = new PIXI.Graphics();
+            fx.circle(0, 0, 8).fill({ color: 0xFF0000, alpha: 0.7 });
+            fx.x = enemy.x;
+            fx.y = enemy.y;
+            container.addChild(fx);
+            setTimeout(() => {
+                if (fx.parent) fx.parent.removeChild(fx);
+                fx.destroy();
+            }, 200);
+
+            // Remove HP bar if exists
+            if (enemy._hpBar && enemy._hpBar.parent) {
+                enemy._hpBar.parent.removeChild(enemy._hpBar);
+                enemy._hpBar.destroy();
+            }
+
             if (enemy.sprite && enemy.sprite.parent) {
                 enemy.sprite.parent.removeChild(enemy.sprite);
             }
@@ -444,7 +489,7 @@ export function checkRaidWarning(gameState) {
 
     // Check if raid conditions are met (without consuming randomness for the actual raid)
     const daysSinceRaid = gameState.day - (gameState.lastRaidDay || 0);
-    if (daysSinceRaid < 3) return;
+    if (daysSinceRaid < 4) return;
 
     gameState.raidWarning = true;
     showNotification(gameState, '정찰병이 발견되었습니다!', 4000);
