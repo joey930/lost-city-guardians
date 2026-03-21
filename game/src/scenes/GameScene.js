@@ -561,26 +561,40 @@ export class GameScene extends Phaser.Scene {
   }
 
   showResult(victory) {
+    // Stop BGM
+    this.soundMgr.stopBgm();
+
     // Overlay
     const overlay = this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, 0x000000, 0)
       .setDepth(200);
-    this.tweens.add({ targets: overlay, fillAlpha: 0.75, duration: 500 });
+    this.tweens.add({ targets: overlay, fillAlpha: 0.8, duration: 500 });
 
-    // Result panel
-    const panelY = GAME_HEIGHT / 2;
+    // Result panel (taller to fit buttons)
+    const panelY = GAME_HEIGHT / 2 - 10;
+    const panelW = 400;
+    const panelH = 320;
     const panel = this.add.graphics().setDepth(201).setAlpha(0);
-    panel.fillStyle(0x1a0e2e, 0.95);
-    panel.fillRoundedRect(GAME_WIDTH / 2 - 180, panelY - 120, 360, 240, 16);
-    panel.lineStyle(2, victory ? 0xffd740 : 0xff4444, 0.5);
-    panel.strokeRoundedRect(GAME_WIDTH / 2 - 180, panelY - 120, 360, 240, 16);
+    panel.fillStyle(0x12082a, 0.97);
+    panel.fillRoundedRect(GAME_WIDTH / 2 - panelW / 2, panelY - panelH / 2, panelW, panelH, 16);
+    panel.lineStyle(2, victory ? 0xffd740 : 0xff4444, 0.6);
+    panel.strokeRoundedRect(GAME_WIDTH / 2 - panelW / 2, panelY - panelH / 2, panelW, panelH, 16);
+    // Inner glow line
+    panel.lineStyle(1, victory ? 0xffd740 : 0xff4444, 0.15);
+    panel.strokeRoundedRect(GAME_WIDTH / 2 - panelW / 2 + 4, panelY - panelH / 2 + 4, panelW - 8, panelH - 8, 12);
 
     this.tweens.add({ targets: panel, alpha: 1, duration: 400, delay: 200 });
 
-    // Title
-    const title = victory ? '승리!' : '패배...';
+    // Stage clear title
+    const stageNameText = this.stageData.name || `스테이지 ${this.stageIndex + 1}`;
+    this.add.text(GAME_WIDTH / 2, panelY - panelH / 2 + 30, `${stageNameText}`, {
+      fontSize: '14px', color: '#8a8aaa', fontFamily: 'sans-serif',
+    }).setOrigin(0.5).setDepth(202);
+
+    // Victory / Defeat title
+    const title = victory ? '스테이지 클리어!' : '패배...';
     const titleColor = victory ? '#ffd740' : '#ff4444';
-    const resultTitle = this.add.text(GAME_WIDTH / 2, panelY - 80, title, {
-      fontSize: '40px', color: titleColor, fontFamily: 'sans-serif',
+    const resultTitle = this.add.text(GAME_WIDTH / 2, panelY - 70, title, {
+      fontSize: '36px', color: titleColor, fontFamily: 'sans-serif',
       fontStyle: 'bold', stroke: '#000000', strokeThickness: 3,
     }).setOrigin(0.5).setDepth(202).setAlpha(0).setScale(0.5);
 
@@ -590,15 +604,16 @@ export class GameScene extends Phaser.Scene {
     });
 
     // Stars + progress save
+    let starCount = 0;
     if (victory) {
-      const starCount = ProgressManager.calculateStars(this.baseHp, BASE_HP);
+      starCount = ProgressManager.calculateStars(this.baseHp, BASE_HP);
       ProgressManager.completeStage(this.stageIndex, starCount);
 
       for (let i = 0; i < 3; i++) {
         const sx = GAME_WIDTH / 2 - 50 + i * 50;
         const filled = i < starCount;
         const star = this.add.text(sx, panelY - 25, '★', {
-          fontSize: '36px',
+          fontSize: '40px',
           color: filled ? '#ffd740' : '#333333',
           stroke: filled ? '#c8a030' : '#222222', strokeThickness: 2,
         }).setOrigin(0.5).setDepth(202).setAlpha(0).setScale(0);
@@ -610,35 +625,114 @@ export class GameScene extends Phaser.Scene {
       }
     }
 
-    // Stats
-    this.add.text(GAME_WIDTH / 2, panelY + 20, `기지 체력: ${this.baseHp} / ${BASE_HP}`, {
-      fontSize: '14px', color: '#aaaaaa', fontFamily: 'sans-serif',
+    // Stats line
+    const statsText = victory
+      ? `기지 체력: ${this.baseHp}/${BASE_HP}  |  ${starCount === 3 ? '완벽!' : starCount === 2 ? '잘했어!' : '간신히...'}`
+      : `기지가 파괴되었습니다...`;
+    const stats = this.add.text(GAME_WIDTH / 2, panelY + 15, statsText, {
+      fontSize: '13px', color: '#aaaaaa', fontFamily: 'sans-serif',
     }).setOrigin(0.5).setDepth(202).setAlpha(0);
+    this.tweens.add({ targets: stats, alpha: 1, duration: 400, delay: 900 });
 
-    this.tweens.add({
-      targets: this.children.getByName('stats'),
-      alpha: 1, delay: 800,
-    });
+    // ── Buttons ──
+    const btnStartY = panelY + 50;
+    const hasNextStage = victory && (this.stageIndex + 1) < STAGES.length;
 
-    // Back to stage select button
-    const menuBtnBg = this.add.graphics().setDepth(202);
-    menuBtnBg.fillStyle(0x333344);
-    menuBtnBg.fillRoundedRect(GAME_WIDTH / 2 - 80, panelY + 55, 160, 44, 8);
-    menuBtnBg.lineStyle(1, 0x666677);
-    menuBtnBg.strokeRoundedRect(GAME_WIDTH / 2 - 80, panelY + 55, 160, 44, 8);
+    if (victory && hasNextStage) {
+      // "다음 스테이지" button (primary, golden)
+      const nextStage = STAGES[this.stageIndex + 1];
+      const nextBtnY = btnStartY;
+      const nextBg = this.add.graphics().setDepth(202);
+      nextBg.fillGradientStyle(0xffd740, 0xffd740, 0xc8a030, 0xc8a030);
+      nextBg.fillRoundedRect(GAME_WIDTH / 2 - 90, nextBtnY - 20, 180, 44, 8);
+      nextBg.lineStyle(2, 0xe8c840, 0.6);
+      nextBg.strokeRoundedRect(GAME_WIDTH / 2 - 90, nextBtnY - 20, 180, 44, 8);
 
-    const menuBtn = this.add.text(GAME_WIDTH / 2, panelY + 77, '스테이지 선택', {
-      fontSize: '16px', color: '#ffffff', fontFamily: 'sans-serif',
-    }).setOrigin(0.5).setDepth(203);
+      const nextText = this.add.text(GAME_WIDTH / 2, nextBtnY + 2, `▶ 다음: ${nextStage.name}`, {
+        fontSize: '15px', color: '#2a1a00', fontFamily: 'sans-serif', fontStyle: 'bold',
+      }).setOrigin(0.5).setDepth(203);
 
-    const menuHit = this.add.rectangle(GAME_WIDTH / 2, panelY + 77, 160, 44, 0x000000, 0)
-      .setInteractive({ useHandCursor: true }).setDepth(204);
+      const nextHit = this.add.rectangle(GAME_WIDTH / 2, nextBtnY + 2, 180, 44, 0x000000, 0)
+        .setInteractive({ useHandCursor: true }).setDepth(204);
 
-    menuHit.on('pointerdown', () => {
-      this.cameras.main.fadeOut(300, 0, 0, 0);
-      this.cameras.main.once('camerafadeoutcomplete', () => {
-        this.scene.start('StageSelect');
+      nextHit.on('pointerdown', () => {
+        this.cameras.main.fadeOut(300, 0, 0, 0);
+        this.cameras.main.once('camerafadeoutcomplete', () => {
+          this.scene.start('Game', { stageIndex: this.stageIndex + 1 });
+        });
       });
-    });
+
+      // "스테이지 선택" button (secondary, below)
+      const selBtnY = btnStartY + 55;
+      const selBg = this.add.graphics().setDepth(202);
+      selBg.fillStyle(0x222233, 0.9);
+      selBg.fillRoundedRect(GAME_WIDTH / 2 - 90, selBtnY - 18, 180, 38, 8);
+      selBg.lineStyle(1, 0x555566, 0.5);
+      selBg.strokeRoundedRect(GAME_WIDTH / 2 - 90, selBtnY - 18, 180, 38, 8);
+
+      this.add.text(GAME_WIDTH / 2, selBtnY + 1, '스테이지 선택', {
+        fontSize: '13px', color: '#999999', fontFamily: 'sans-serif',
+      }).setOrigin(0.5).setDepth(203);
+
+      const selHit = this.add.rectangle(GAME_WIDTH / 2, selBtnY + 1, 180, 38, 0x000000, 0)
+        .setInteractive({ useHandCursor: true }).setDepth(204);
+      selHit.on('pointerdown', () => {
+        this.cameras.main.fadeOut(300, 0, 0, 0);
+        this.cameras.main.once('camerafadeoutcomplete', () => {
+          this.scene.start('StageSelect');
+        });
+      });
+    } else {
+      // No next stage OR defeat — show retry + stage select
+      const retryBtnY = btnStartY;
+
+      if (!victory) {
+        // "재도전" button (primary)
+        const retryBg = this.add.graphics().setDepth(202);
+        retryBg.fillGradientStyle(0xee6644, 0xee6644, 0xcc4422, 0xcc4422);
+        retryBg.fillRoundedRect(GAME_WIDTH / 2 - 90, retryBtnY - 20, 180, 44, 8);
+        retryBg.lineStyle(2, 0xff7755, 0.6);
+        retryBg.strokeRoundedRect(GAME_WIDTH / 2 - 90, retryBtnY - 20, 180, 44, 8);
+
+        this.add.text(GAME_WIDTH / 2, retryBtnY + 2, '🔄 재도전', {
+          fontSize: '16px', color: '#ffffff', fontFamily: 'sans-serif', fontStyle: 'bold',
+        }).setOrigin(0.5).setDepth(203);
+
+        const retryHit = this.add.rectangle(GAME_WIDTH / 2, retryBtnY + 2, 180, 44, 0x000000, 0)
+          .setInteractive({ useHandCursor: true }).setDepth(204);
+        retryHit.on('pointerdown', () => {
+          this.cameras.main.fadeOut(300, 0, 0, 0);
+          this.cameras.main.once('camerafadeoutcomplete', () => {
+            this.scene.start('Game', { stageIndex: this.stageIndex });
+          });
+        });
+      } else {
+        // Victory on last stage — show "축하합니다!" message
+        this.add.text(GAME_WIDTH / 2, retryBtnY, '🎉 모든 스테이지 클리어!', {
+          fontSize: '16px', color: '#ffd740', fontFamily: 'sans-serif', fontStyle: 'bold',
+        }).setOrigin(0.5).setDepth(203);
+      }
+
+      // "스테이지 선택" button
+      const selBtnY = victory ? btnStartY + 40 : btnStartY + 55;
+      const selBg = this.add.graphics().setDepth(202);
+      selBg.fillStyle(0x222233, 0.9);
+      selBg.fillRoundedRect(GAME_WIDTH / 2 - 90, selBtnY - 18, 180, 38, 8);
+      selBg.lineStyle(1, 0x555566, 0.5);
+      selBg.strokeRoundedRect(GAME_WIDTH / 2 - 90, selBtnY - 18, 180, 38, 8);
+
+      this.add.text(GAME_WIDTH / 2, selBtnY + 1, '스테이지 선택', {
+        fontSize: '13px', color: '#999999', fontFamily: 'sans-serif',
+      }).setOrigin(0.5).setDepth(203);
+
+      const selHit = this.add.rectangle(GAME_WIDTH / 2, selBtnY + 1, 180, 38, 0x000000, 0)
+        .setInteractive({ useHandCursor: true }).setDepth(204);
+      selHit.on('pointerdown', () => {
+        this.cameras.main.fadeOut(300, 0, 0, 0);
+        this.cameras.main.once('camerafadeoutcomplete', () => {
+          this.scene.start('StageSelect');
+        });
+      });
+    }
   }
 }
