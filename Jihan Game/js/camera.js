@@ -85,6 +85,16 @@ export function applyCamera(camera, mapContainer) {
 }
 
 /**
+ * Converts screen coordinates to world (pixel) coordinates.
+ */
+export function screenToWorld(camera, screenX, screenY, screenWidth, screenHeight) {
+    return {
+        x: camera.x + (screenX - screenWidth / 2) / camera.zoom,
+        y: camera.y + (screenY - screenHeight / 2) / camera.zoom,
+    };
+}
+
+/**
  * Converts screen coordinates to tile grid coordinates.
  */
 export function screenToTile(camera, screenX, screenY, screenWidth, screenHeight) {

@@ -6,7 +6,7 @@ import { createResourceState, updatePopulation, checkVillageStage } from './reso
 import { handleBuildingInput, updateBuildings, updateBuildingHPBars, placeStartingBuilding, setBuildingTextures } from './buildings.js';
 import { createDayNightState, updateDayNight, createDayNightOverlay, updateDayNightOverlay } from './daynight.js';
 import { createUI, updateUI, showNotification } from './ui.js';
-import { updateUnits, setUnitTextures } from './units.js';
+import { updateUnits, setUnitTextures, handleUnitCommands } from './units.js';
 import { spawnUnit } from './units.js';
 import { updateEnemies, checkRaidWarning, setEnemyTextures } from './enemies.js';
 import { saveGame, loadGame, hasSave, deleteSave } from './save.js';
@@ -22,6 +22,7 @@ const gameState = {
     resources: createResourceState(),
     buildings: [],
     units: [],
+    selectedUnits: [],
     enemies: [],
     population: { current: 2, max: 2 },
     villageStage: 1,
@@ -298,6 +299,9 @@ async function init() {
             saveGame(gameState);
         }
         _prevPhase = gameState.dayNightState.phase;
+
+        // Unit selection and commands (before building input so selection works when not building)
+        handleUnitCommands(gameState, app);
 
         // Building input and updates
         handleBuildingInput(gameState, app);

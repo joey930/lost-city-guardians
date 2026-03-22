@@ -1,4 +1,6 @@
 import { CONFIG, UNIT_TYPES } from './config.js';
+import { screenToWorld } from './camera.js';
+import { getSelectedBuilding } from './buildings.js';
 
 // Module-level texture reference, set via setUnitTextures()
 let _textures = null;
@@ -40,119 +42,77 @@ function drawUnitSprite(unitTypeKey) {
     const g = new PIXI.Graphics();
 
     if (unitTypeKey === 'MILITIA') {
-        // 1px outline shadow
         g.roundRect(-5, -3, 10, 12, 2).fill({ color: 0x000000, alpha: 0.3 });
-        // Body (filled rounded rect 8x10 in dark red)
         g.roundRect(-4, -2, 8, 10, 2).fill(0x8B1A1A);
-        // Armor line
         g.rect(-3, 1, 6, 2).fill(0x6A0A0A);
-        // Head (circle r=4 on top)
         g.circle(0, -5, 4).fill(0xDEB887);
         g.circle(0, -5, 4).stroke({ width: 1, color: 0xAA8855 });
-        // Shield circle on left side
         g.circle(-5, 2, 4).fill(0x8B4513);
         g.circle(-5, 2, 3).fill(0xA0622D);
         g.circle(-5, 2, 1).fill(0xBB8844);
-        // Sword line on right
         g.moveTo(5, -3).lineTo(8, 4).stroke({ width: 2, color: 0xCCCCCC });
         g.moveTo(5, -3).lineTo(8, 4).stroke({ width: 1, color: 0xEEEEEE });
-        // Legs
         g.moveTo(-2, 8).lineTo(-3, 11).stroke({ width: 1.5, color: 0x600000 });
         g.moveTo(2, 8).lineTo(3, 11).stroke({ width: 1.5, color: 0x600000 });
     } else if (unitTypeKey === 'ARCHER') {
-        // 1px outline shadow
         g.roundRect(-5, -3, 10, 12, 2).fill({ color: 0x000000, alpha: 0.3 });
-        // Body in forest green
         g.roundRect(-4, -2, 8, 10, 2).fill(0x228B22);
-        // Belt
         g.rect(-3, 3, 6, 2).fill(0x1A6E1A);
-        // Head
         g.circle(0, -5, 4).fill(0xDEB887);
         g.circle(0, -5, 4).stroke({ width: 1, color: 0xAA8855 });
-        // Bow (arc shape with string)
         g.arc(5, 0, 6, -Math.PI / 2, Math.PI / 2, false)
             .stroke({ width: 2, color: 0x8B6914 });
         g.moveTo(5, -6).lineTo(5, 6).stroke({ width: 0.7, color: 0xCCCCCC });
-        // Quiver hint on back
         g.rect(-6, -3, 2, 8).fill(0x8B4513);
         g.moveTo(-6, -4).lineTo(-5, -7).stroke({ width: 1, color: 0x8B6914 });
         g.moveTo(-5, -4).lineTo(-4, -6).stroke({ width: 1, color: 0x8B6914 });
-        // Legs
         g.moveTo(-2, 8).lineTo(-3, 11).stroke({ width: 1.5, color: 0x1A6E1A });
         g.moveTo(2, 8).lineTo(3, 11).stroke({ width: 1.5, color: 0x1A6E1A });
     } else if (unitTypeKey === 'MUSKETEER') {
-        // 1px outline shadow
         g.roundRect(-5, -3, 10, 12, 2).fill({ color: 0x000000, alpha: 0.3 });
-        // Body in steel blue-gray (military uniform)
         g.roundRect(-4, -2, 8, 10, 2).fill(0x4A5568);
-        // Belt with ammo pouch
         g.rect(-3, 3, 6, 2).fill(0x2D3748);
-        g.rect(3, 2, 2, 3).fill(0x744210); // ammo pouch
-        // Head
+        g.rect(3, 2, 2, 3).fill(0x744210);
         g.circle(0, -5, 4).fill(0xDEB887);
         g.circle(0, -5, 4).stroke({ width: 1, color: 0xAA8855 });
-        // Hat (wide brim)
         g.rect(-5, -9, 10, 2).fill(0x2D3748);
         g.rect(-3, -11, 6, 3).fill(0x2D3748);
-        // Musket (long barrel extending right)
         g.moveTo(4, -2).lineTo(12, -6).stroke({ width: 2.5, color: 0x555555 });
-        // Barrel tip (lighter)
         g.moveTo(12, -6).lineTo(14, -7).stroke({ width: 2, color: 0x888888 });
-        // Wooden stock
         g.moveTo(4, -2).lineTo(2, 2).stroke({ width: 3, color: 0x8B6914 });
-        // Legs
         g.moveTo(-2, 8).lineTo(-3, 11).stroke({ width: 1.5, color: 0x2D3748 });
         g.moveTo(2, 8).lineTo(3, 11).stroke({ width: 1.5, color: 0x2D3748 });
     } else if (unitTypeKey === 'CAVALRY') {
-        // Noticeably bigger than infantry
-        // Horse body (wider oval 14x8)
-        g.ellipse(0, 3, 8, 5).fill({ color: 0x000000, alpha: 0.2 }); // shadow
+        g.ellipse(0, 3, 8, 5).fill({ color: 0x000000, alpha: 0.2 });
         g.ellipse(0, 2, 7, 4.5).fill(0x8B5520);
-        // Horse head
         g.ellipse(8, -1, 3, 2.5).fill(0x8B5520);
-        // Horse legs (4)
         g.moveTo(-5, 6).lineTo(-6, 10).stroke({ width: 1.5, color: 0x6B3410 });
         g.moveTo(-2, 7).lineTo(-2, 10).stroke({ width: 1.5, color: 0x6B3410 });
         g.moveTo(3, 7).lineTo(3, 10).stroke({ width: 1.5, color: 0x6B3410 });
         g.moveTo(5, 6).lineTo(6, 10).stroke({ width: 1.5, color: 0x6B3410 });
-        // Rider body
         g.roundRect(-2, -5, 4, 7, 1).fill(0xD2691E);
-        // Rider head
         g.circle(0, -7, 3).fill(0xDEB887);
         g.circle(0, -7, 3).stroke({ width: 1, color: 0xAA8855 });
-        // Lance extending forward
         g.moveTo(4, -6).lineTo(12, -10).stroke({ width: 2, color: 0x8B6914 });
-        // Lance tip
         g.moveTo(12, -10).lineTo(13, -11).stroke({ width: 1.5, color: 0xCCCCCC });
     } else if (unitTypeKey === 'TANK') {
-        // Large armored vehicle — nearly tile-sized
-        // Track shadow
         g.roundRect(-10, -4, 20, 14, 2).fill({ color: 0x000000, alpha: 0.3 });
-        // Tank body (olive green, wide rectangle)
         g.roundRect(-9, -3, 18, 12, 2).fill(0x556B2F);
-        // Track treads (dark stripes on sides)
         g.rect(-9, -3, 18, 3).fill(0x3A4A1F);
         g.rect(-9, 6, 18, 3).fill(0x3A4A1F);
-        // Track detail lines
         for (let i = -8; i < 9; i += 3) {
             g.rect(i, -3, 1, 3).fill(0x2A3A10);
             g.rect(i, 6, 1, 3).fill(0x2A3A10);
         }
-        // Turret (rotated rectangle on top)
         g.roundRect(-5, -1, 10, 8, 2).fill(0x4A5F25);
-        // Turret top highlight
         g.rect(-4, 0, 8, 2).fill({ color: 0xFFFFFF, alpha: 0.1 });
-        // Main cannon (long barrel extending right)
         g.moveTo(5, 3).lineTo(14, 1).stroke({ width: 3, color: 0x444444 });
         g.moveTo(14, 1).lineTo(16, 0.5).stroke({ width: 2.5, color: 0x555555 });
-        // Hatch on turret
         g.circle(0, 3, 2).fill(0x3A4F1A);
         g.circle(0, 3, 2).stroke({ width: 0.5, color: 0x2A3F0A });
-        // Star emblem
         g.moveTo(-3, 3).lineTo(-1, 3).stroke({ width: 1, color: 0xCCCC44 });
         g.moveTo(-2, 2).lineTo(-2, 4).stroke({ width: 1, color: 0xCCCC44 });
     } else {
-        // Fallback circle (bigger)
         const color = UNIT_COLORS[unitTypeKey] || 0xFFFFFF;
         g.circle(0, 0, 6).fill({ color: 0x000000, alpha: 0.3 });
         g.circle(0, 0, 5).fill(color);
@@ -187,16 +147,151 @@ export function spawnUnit(gameState, unitTypeKey, x, y) {
         state: 'idle',
         target: null,
         patrolTarget: null,
+        commandTarget: null,
         attackCooldown: 0,
         sprite,
         producingBuilding: null,
         _waitTimer: 0,
+        _selected: false,
+        _selectionRing: null,
     };
 
     gameState.units.push(unit);
     gameState.population.current += 1;
 
     return unit;
+}
+
+// ── Selection helpers ──
+
+function selectUnit(gameState, unit) {
+    if (unit._selected) return;
+    unit._selected = true;
+    if (!gameState.selectedUnits) gameState.selectedUnits = [];
+    gameState.selectedUnits.push(unit);
+
+    // Create selection ring
+    const ring = new PIXI.Graphics();
+    ring.circle(0, 0, 12).stroke({ width: 1.5, color: 0x00FF00, alpha: 0.8 });
+    unit.sprite.addChild(ring);
+    unit._selectionRing = ring;
+}
+
+function deselectUnit(unit) {
+    unit._selected = false;
+    if (unit._selectionRing) {
+        if (unit._selectionRing.parent) unit._selectionRing.parent.removeChild(unit._selectionRing);
+        unit._selectionRing.destroy();
+        unit._selectionRing = null;
+    }
+}
+
+function deselectAll(gameState) {
+    if (!gameState.selectedUnits) return;
+    for (const unit of gameState.selectedUnits) {
+        deselectUnit(unit);
+    }
+    gameState.selectedUnits = [];
+}
+
+// ── Move indicator ──
+
+function showMoveIndicator(gameState, wx, wy) {
+    const container = gameState.unitLayer || gameState.mapContainer;
+    const indicator = new PIXI.Graphics();
+    indicator.circle(0, 0, 8).stroke({ width: 1.5, color: 0x00FF00, alpha: 0.8 });
+    indicator.x = wx;
+    indicator.y = wy;
+    container.addChild(indicator);
+
+    // Fade and remove after 0.5s
+    let elapsed = 0;
+    const fade = () => {
+        elapsed += 16;
+        indicator.alpha = Math.max(0, 1 - elapsed / 500);
+        if (elapsed >= 500) {
+            if (indicator.parent) indicator.parent.removeChild(indicator);
+            indicator.destroy();
+        } else {
+            requestAnimationFrame(fade);
+        }
+    };
+    requestAnimationFrame(fade);
+}
+
+// ── Unit command handler (called each frame) ──
+
+export function handleUnitCommands(gameState, app) {
+    const input = gameState.input;
+    const camera = gameState.camera;
+
+    if (!gameState.selectedUnits) gameState.selectedUnits = [];
+
+    // Skip if in building placement mode
+    if (getSelectedBuilding()) return;
+
+    // Left click: select unit
+    if (input.mouse.justClicked) {
+        const worldPos = screenToWorld(camera, input.mouse.x, input.mouse.y, window.innerWidth, window.innerHeight);
+
+        // Check if clicked on a unit
+        let clickedUnit = null;
+        for (const unit of gameState.units) {
+            if (unit.hp <= 0) continue;
+            if (dist(worldPos.x, worldPos.y, unit.x, unit.y) < 16) {
+                clickedUnit = unit;
+                break;
+            }
+        }
+
+        if (clickedUnit) {
+            if (!input.keys['shift']) {
+                deselectAll(gameState);
+            }
+            selectUnit(gameState, clickedUnit);
+            input.mouse.justClicked = false; // consume click
+        } else {
+            deselectAll(gameState);
+        }
+    }
+
+    // Right click: command selected units
+    if (input.mouse.justRightClicked && gameState.selectedUnits.length > 0) {
+        const worldPos = screenToWorld(camera, input.mouse.x, input.mouse.y, window.innerWidth, window.innerHeight);
+
+        // Check if right-clicked on enemy
+        let targetEnemy = null;
+        for (const enemy of gameState.enemies) {
+            if (enemy.hp > 0 && dist(worldPos.x, worldPos.y, enemy.x, enemy.y) < 20) {
+                targetEnemy = enemy;
+                break;
+            }
+        }
+
+        if (targetEnemy) {
+            for (const unit of gameState.selectedUnits) {
+                unit.state = 'command_attack';
+                unit.target = targetEnemy;
+                unit.commandTarget = null;
+            }
+        } else {
+            const count = gameState.selectedUnits.length;
+            for (let i = 0; i < count; i++) {
+                const unit = gameState.selectedUnits[i];
+                const angle = (i / count) * Math.PI * 2;
+                const spread = Math.min(count * 4, 30);
+                unit.state = 'command_move';
+                unit.commandTarget = {
+                    x: worldPos.x + Math.cos(angle) * spread,
+                    y: worldPos.y + Math.sin(angle) * spread,
+                };
+                unit.target = null;
+            }
+        }
+
+        showMoveIndicator(gameState, worldPos.x, worldPos.y);
+        input.mouse.justRightClicked = false;
+    }
 }
 
 /**
@@ -221,7 +316,6 @@ function dist(ax, ay, bx, by) {
 
 /**
  * Find the nearest unoccupied watchtower or defense_tower for an archer.
- * Returns { x, y } pixel center of the tower tile, or null if none found.
  */
 function findUnoccupiedTower(gameState, unit) {
     let bestBuilding = null;
@@ -234,7 +328,6 @@ function findUnoccupiedTower(gameState, unit) {
         const tx = building.tileX * CONFIG.TILE_SIZE + CONFIG.TILE_SIZE / 2;
         const ty = building.tileY * CONFIG.TILE_SIZE + CONFIG.TILE_SIZE / 2;
 
-        // Check if another archer is already on this tower
         const occupied = gameState.units.some(u =>
             u !== unit && u.typeKey === 'ARCHER' && u.hp > 0 &&
             Math.floor(u.x / CONFIG.TILE_SIZE) === building.tileX &&
@@ -243,7 +336,6 @@ function findUnoccupiedTower(gameState, unit) {
         if (occupied) continue;
 
         const d = dist(unit.x, unit.y, tx, ty);
-        // Only consider towers within 10 tiles
         if (d < bestDist && d <= 10 * CONFIG.TILE_SIZE) {
             bestDist = d;
             bestBuilding = building;
@@ -300,6 +392,33 @@ function findNearestEnemy(unit, enemies, detectionRange) {
 }
 
 /**
+ * Push unit off buildings (except towers) after movement.
+ */
+function avoidBuildings(unit, gameState) {
+    const tileX = Math.floor(unit.x / CONFIG.TILE_SIZE);
+    const tileY = Math.floor(unit.y / CONFIG.TILE_SIZE);
+
+    const onBuilding = gameState.buildings.some(b =>
+        b.tileX === tileX && b.tileY === tileY && b.built &&
+        b.type.id !== 'watchtower' && b.type.id !== 'defense_tower'
+    );
+
+    if (onBuilding) {
+        const dirs = [{ dx: 1, dy: 0 }, { dx: -1, dy: 0 }, { dx: 0, dy: 1 }, { dx: 0, dy: -1 }];
+        for (const d of dirs) {
+            const nx = tileX + d.dx;
+            const ny = tileY + d.dy;
+            const blocked = gameState.buildings.some(b => b.tileX === nx && b.tileY === ny && b.built);
+            if (!blocked) {
+                unit.x = nx * CONFIG.TILE_SIZE + CONFIG.TILE_SIZE / 2;
+                unit.y = ny * CONFIG.TILE_SIZE + CONFIG.TILE_SIZE / 2;
+                break;
+            }
+        }
+    }
+}
+
+/**
  * Handles auto-production from military buildings.
  */
 function updateAutoProduction(gameState, dt) {
@@ -307,15 +426,12 @@ function updateAutoProduction(gameState, dt) {
         if (!building.built) continue;
         if (!building.type.produces) continue;
 
-        // Resolve unit type key from produces field (e.g. 'militia' -> 'MILITIA')
         const unitTypeKey = building.type.produces.toUpperCase();
         const unitType = UNIT_TYPES[unitTypeKey];
         if (!unitType) continue;
 
-        // Check population cap
         if (gameState.population.current >= gameState.population.max) continue;
 
-        // Initialize production timer
         if (building._unitProdTimer == null) {
             building._unitProdTimer = 0;
             building._unitProdProgress = 0;
@@ -328,7 +444,6 @@ function updateAutoProduction(gameState, dt) {
             building._unitProdTimer = 0;
             building._unitProdProgress = 0;
 
-            // Spawn unit near the building
             const spawnX = building.tileX * CONFIG.TILE_SIZE + CONFIG.TILE_SIZE / 2 + (Math.random() - 0.5) * CONFIG.TILE_SIZE;
             const spawnY = (building.tileY + 1) * CONFIG.TILE_SIZE + CONFIG.TILE_SIZE / 2;
             const unit = spawnUnit(gameState, unitTypeKey, spawnX, spawnY);
@@ -347,7 +462,7 @@ export function updateUnits(gameState, dt) {
     updateAutoProduction(gameState, dt);
 
     const hasEnemies = gameState.enemies.length > 0;
-    const baseDetectionRange = 10 * CONFIG.TILE_SIZE; // 10 tiles detection
+    const baseDetectionRange = 10 * CONFIG.TILE_SIZE;
 
     for (const unit of gameState.units) {
         if (unit.hp <= 0) continue;
@@ -355,6 +470,49 @@ export function updateUnits(gameState, dt) {
         // Decrease attack cooldown
         if (unit.attackCooldown > 0) {
             unit.attackCooldown -= dt * gameState.gameSpeed;
+        }
+
+        // ── PLAYER COMMANDS — highest priority ──
+        if (unit.state === 'command_move') {
+            const arrived = moveToward(unit, unit.commandTarget.x, unit.commandTarget.y, dt, gameState.gameSpeed);
+            if (arrived) {
+                unit.state = 'idle';
+                unit.commandTarget = null;
+            }
+            avoidBuildings(unit, gameState);
+            unit.sprite.x = unit.x;
+            unit.sprite.y = unit.y;
+            continue; // skip auto-AI
+        }
+
+        if (unit.state === 'command_attack') {
+            if (!unit.target || unit.target.hp <= 0) {
+                unit.state = 'idle';
+                unit.target = null;
+                // Don't continue — let normal AI take over this frame
+            } else {
+                const attackRange = unit.type.range * CONFIG.TILE_SIZE;
+                const d = dist(unit.x, unit.y, unit.target.x, unit.target.y);
+                if (d <= attackRange) {
+                    if (unit.attackCooldown <= 0) {
+                        unitAttack(unit, unit.target);
+                        unit.attackCooldown = 1;
+                        flashUnit(unit);
+                        if (unit.target.hp <= 0) {
+                            flashUnitGold(unit);
+                            removeEnemy(gameState, unit.target);
+                            unit.target = null;
+                            unit.state = 'idle';
+                        }
+                    }
+                } else {
+                    moveToward(unit, unit.target.x, unit.target.y, dt, gameState.gameSpeed);
+                }
+                avoidBuildings(unit, gameState);
+                unit.sprite.x = unit.x;
+                unit.sprite.y = unit.y;
+                continue;
+            }
         }
 
         // ── COMBAT — always react to enemies, day or night ──
@@ -376,10 +534,8 @@ export function updateUnits(gameState, dt) {
             }
         }
 
-        // When enemies exist on the map, expand detection to whole map for idle/patrol units
-        // so they actively seek out threats instead of waiting
         if (hasEnemies && (unit.state === 'idle' || unit.state === 'patrol' || unit.state === 'return')) {
-            effectiveDetection = CONFIG.MAP_WIDTH * CONFIG.TILE_SIZE; // detect across entire map
+            effectiveDetection = CONFIG.MAP_WIDTH * CONFIG.TILE_SIZE;
         }
 
         const enemy = findNearestEnemy(unit, gameState.enemies, effectiveDetection);
@@ -389,7 +545,6 @@ export function updateUnits(gameState, dt) {
             const d = dist(unit.x, unit.y, enemy.x, enemy.y);
 
             if (d <= attackRange) {
-                // In attack range — attack
                 unit.state = 'attack';
                 unit.target = enemy;
                 if (unit.attackCooldown <= 0) {
@@ -406,7 +561,6 @@ export function updateUnits(gameState, dt) {
                     }
                 }
             } else {
-                // Chase enemy
                 unit.state = 'chase';
                 unit.target = enemy;
                 moveToward(unit, enemy.x, enemy.y, dt, gameState.gameSpeed);
@@ -432,7 +586,6 @@ export function updateUnits(gameState, dt) {
                 if (unit._waitTimer > 0) {
                     unit._waitTimer -= dt * gameState.gameSpeed;
                 } else {
-                    // Archers prefer towers
                     const towerTarget = (unit.typeKey === 'ARCHER' || unit.typeKey === 'MUSKETEER')
                         ? findUnoccupiedTower(gameState, unit)
                         : null;
@@ -451,6 +604,9 @@ export function updateUnits(gameState, dt) {
                 }
             }
         }
+
+        // Building collision avoidance
+        avoidBuildings(unit, gameState);
 
         // Update sprite position
         unit.sprite.x = unit.x;
@@ -475,6 +631,14 @@ export function updateUnits(gameState, dt) {
             if (unit._hpBar.parent) unit._hpBar.parent.removeChild(unit._hpBar);
             unit._hpBar.destroy();
             unit._hpBar = null;
+        }
+    }
+
+    // Sort unit layer by Y for proper depth
+    if (gameState.unitLayer) {
+        gameState.unitLayer.sortableChildren = true;
+        for (const unit of gameState.units) {
+            if (unit.sprite) unit.sprite.zIndex = unit.y;
         }
     }
 
@@ -528,6 +692,16 @@ export function removeDeadUnits(gameState) {
     for (let i = gameState.units.length - 1; i >= 0; i--) {
         const unit = gameState.units[i];
         if (unit.hp <= 0) {
+            // Remove from selection if selected
+            if (unit._selected && gameState.selectedUnits) {
+                const selIdx = gameState.selectedUnits.indexOf(unit);
+                if (selIdx !== -1) gameState.selectedUnits.splice(selIdx, 1);
+            }
+            // Clean up selection ring
+            if (unit._selectionRing) {
+                if (unit._selectionRing.parent) unit._selectionRing.parent.removeChild(unit._selectionRing);
+                unit._selectionRing.destroy();
+            }
             if (unit._hpBar && unit._hpBar.parent) {
                 unit._hpBar.parent.removeChild(unit._hpBar);
                 unit._hpBar.destroy();
